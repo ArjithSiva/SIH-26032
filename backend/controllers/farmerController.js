@@ -1,6 +1,7 @@
 const Farmer = require('../models/Farmer');
 const Centre = require('../models/Centre');
 const { issueOTP, verifyOTP } = require('../utils/otpSimulator');
+const { storeFile } = require('../lib/fileStore');
 
 // A farmer may only edit their own profile; staff (officer/admin) can view
 // or edit on a farmer's behalf, matching the brief's "registered through an
@@ -107,7 +108,13 @@ async function submitLandRecords(req, res) {
     // a document on file from before, keep it rather than wiping it out.
     let leaseDocumentPath = existing.leaseDocumentPath;
     if (req.file) {
-      leaseDocumentPath = `/uploads/lease-documents/${req.file.filename}`;
+      leaseDocumentPath = await storeFile({
+        buffer: req.file.buffer,
+        originalname: req.file.originalname,
+        folder: 'lease-documents',
+        prefix: req.params.id,
+        detectedMime: req.file.detectedMime,
+      });
     }
     if (tenure !== 'owned' && !leaseDocumentPath) {
       return res.status(400).json({ message: 'A lease/rental agreement upload is required for leased or rented land' });

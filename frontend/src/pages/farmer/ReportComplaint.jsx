@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import api, { API_BASE_URL } from '../../api/api.js';
+import api from '../../api/api.js';
+import { resolveFileUrl } from '../../utils/fileUrl.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
@@ -8,10 +9,7 @@ import { MotionForm, MotionDiv, sectionMotion, cardMotion } from '../../componen
 
 const MAX_FILES = 3;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB, matches the backend limit
-// API_BASE_URL is e.g. "http://localhost:5000/api" - uploaded files are
-// served from the server root at /uploads/..., not under /api.
-const UPLOADS_BASE_URL = API_BASE_URL.replace(/\/api\/?$/, '');
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4MB, matches the backend/Vercel limit
 
 const STATUS_KEYS = {
   open: 'reportComplaint.status.open',
@@ -194,7 +192,7 @@ export default function ReportComplaint() {
                     {c.attachments.map((a, i) => (
                       <a
                         key={a}
-                        href={`${UPLOADS_BASE_URL}/uploads/${a}`}
+                        href={resolveFileUrl(a)}
                         target="_blank"
                         rel="noreferrer"
                         className="text-small text-primary underline"

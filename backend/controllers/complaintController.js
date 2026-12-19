@@ -1,6 +1,5 @@
-const path = require('path');
 const Complaint = require('../models/Complaint');
-const { UPLOAD_ROOT } = require('../middleware/upload');
+const { storeFile } = require('../lib/fileStore');
 
 // POST /api/complaints  { farmerId, centreId, bookingId?, category, message } + attachments[] (multipart)
 async function fileComplaint(req, res) {
@@ -13,15 +12,24 @@ async function fileComplaint(req, res) {
       return res.status(400).json({ message: 'farmerId, centreId and message are required' });
     }
 
-    // Stored as forward-slash relative paths (not OS-specific) so they
-    // resolve the same way whether the server runs on Windows or Linux -
-    // the frontend/admin view just prefixes these with /uploads/.
-    const attachments = (req.files || []).map((f) =>
-      path.relative(UPLOAD_ROOT, f.path).split(path.sep).join('/')
-    );
-    if (attachments.length === 0) {
+    const files = req.files || [];
+    if (files.length === 0) {
       return res.status(400).json({ message: 'Attach at least one supporting document or photo' });
     }
+
+    // Stored as either a full https:// Cloudinary URL or a /uploads/... path
+    // (local dev fallback). Frontend renders both via utils/fileUrl.js.
+    const attachments = await Promise.all(
+      files.map((f) =>
+        storeFile({
+          buffer: f.buffer,
+          originalname: f.originalname,
+          folder: 'complaint-attachments',
+          prefix: req.user?.id || 'anon',
+          detectedMime: f.detectedMime,
+        })
+      )
+    );
 
     const complaint = await Complaint.create({
       farmer: farmerId,
