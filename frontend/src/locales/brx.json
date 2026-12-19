@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "अखानि खैफोद आरो दिहुनथाइ",
   "agriAi.tab.vision": "फट 'चेक खालाम",
   "agriAi.tab.voice": "रिंसार हेफाजाबगिरि",
-  "agriAi.tab.insights": "नेथ 'आरो एम. एस. पि. नि मोनदांथिफोर"
+  "agriAi.tab.insights": "नेथ 'आरो एम. एस. पि. नि मोनदांथिफोर",
+  "qrGatePass.shareWhatsapp": "वाट्सआपआव सेयार खालाम",
+  "officerScanner.title": "स्केन गेट पास किउ. आर",
+  "officerScanner.openButton": "स्केन किउ. आर",
+  "officerScanner.manualLabel": "नङाबा आखायजों टकेनखौ सो",
+  "officerScanner.checkInNow": "चेक इन आबादारि",
+  "centreMap.title": "रायजोनाङै दि. पि. सि. मानसावगारि",
+  "centreMap.subtitle": "तामिलनाडुआव गासिबो उदां टि. एन. सि. एस. सि. थोंजों बुथुमनाय मिरुफोरखौ नायबिजिर।",
+  "centreMap.viewButton": "रायजोनि मानसावगारिखौ नाय",
+  "centreMap.navLabel": "दि. पि. सि. मानसावगारि",
+  "kiosk.liveBoard": "लाइभ यार्ड टकेन बर्ड",
+  "kiosk.nowServing": "दा सिबिगासिनो",
+  "kiosk.nextUp": "उननि",
+  "kiosk.openButton": "यार्ड कियस्क",
+  "adminDashboard.tab.analytics": "एनालाइटिक्स"
 }

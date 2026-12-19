@@ -1,4 +1,6 @@
-import { useEffect, useState, useCallback } from 'react';
+import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
+import { Link } from 'react-router-dom';
+import { Camera, Monitor } from 'lucide-react';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLiveQueue } from '../../hooks/useLiveQueue.js';
@@ -6,6 +8,8 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { MotionDiv, MotionForm, cardMotion, sectionMotion } from '../../components/motion.js';
+
+const OfficerQRScanner = lazy(() => import('../../components/OfficerQRScanner.jsx'));
 
 const NEXT_STAGE = {
   checked_in: 'weighing',
@@ -366,6 +370,7 @@ export default function OfficerDashboard() {
   const { t } = useLanguage();
   const [date, setDate] = useState(todayISO());
   const [tab, setTab] = useState('queue'); // queue | settings
+  const [scannerOpen, setScannerOpen] = useState(false);
   const {
     data: queueData,
     error: liveError,
@@ -374,14 +379,50 @@ export default function OfficerDashboard() {
   const error = liveError || '';
   const load = useCallback(() => refreshLive(), [refreshLive]);
 
+  const kioskCode = session.profile.codePrefix || session.profile.centreCode || '';
+
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-h1">{session.profile.centreName || session.profile.name}</h1>
-        {tab === 'queue' && (
-          <input type="date" className="field-input w-auto" value={date} onChange={(e) => setDate(e.target.value)} />
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          {tab === 'queue' && (
+            <>
+              <button
+                type="button"
+                onClick={() => setScannerOpen(true)}
+                className="btn-primary inline-flex items-center gap-1.5 text-small"
+              >
+                <Camera className="h-4 w-4" aria-hidden="true" />
+                <span>{t('officerScanner.openButton')}</span>
+              </button>
+              <input type="date" className="field-input w-auto" value={date} onChange={(e) => setDate(e.target.value)} />
+            </>
+          )}
+          {kioskCode && (
+            <Link
+              to={`/kiosk/${encodeURIComponent(kioskCode)}`}
+              className="btn-outline inline-flex items-center gap-1.5 text-small"
+            >
+              <Monitor className="h-4 w-4" aria-hidden="true" />
+              <span>{t('kiosk.openButton')}</span>
+            </Link>
+          )}
+        </div>
       </div>
+
+      {scannerOpen && (
+        <Suspense fallback={null}>
+          <OfficerQRScanner
+            bookings={queueData?.bookings || []}
+            onCheckInBooking={async (bookingId) => {
+              await api.post(`/queue/${bookingId}/check-in`);
+              refreshLive();
+            }}
+            onClose={() => setScannerOpen(false)}
+          />
+        </Suspense>
+      )}
 
       {session.profile.mustChangePassword && (
         <p className="mt-3 rounded bg-accent-light px-3 py-2 text-p2 text-accent-dark">

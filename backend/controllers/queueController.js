@@ -167,4 +167,61 @@ async function getCentreQueueLive(req, res) {
   }
 }
 
-module.exports = { getCentreQueue, getCentreQueueLive, checkIn, callNext, markAbsent };
+// GET /api/queue/kiosk/:centreCode (public, strictly non-PII for yard TV display)
+async function getPublicKioskQueue(req, res) {
+  try {
+    const centreCode = String(req.params.centreCode || '').trim();
+    const date = String(req.query.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const escaped = centreCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    const centre = await Centre.findOne({
+      codePrefix: new RegExp(`^${escaped}$`, 'i'),
+    })
+      .select('name codePrefix district taluk openingTime closingTime slotDurationMinutes capacityPerSlot')
+      .lean();
+
+    if (!centre) {
+      return res.status(404).json({ message: 'Centre not found' });
+    }
+
+    const bookings = await Booking.find({ centre: centre._id, date })
+      .select('token crop startTime endTime queueStatus procurementStage checkedInAt calledAt -_id')
+      .sort({ calledAt: -1, checkedInAt: 1, startTime: 1 })
+      .lean();
+
+    const slots = await ensureSlotsForDate(
+      await Centre.findById(centre._id),
+      date
+    ).catch(() => []);
+
+    const nowServing = bookings.filter((b) => b.queueStatus === 'processing');
+    const nextUp = bookings
+      .filter((b) => b.queueStatus === 'waiting')
+      .slice(0, 8);
+
+    const payload = {
+      centre,
+      date,
+      summary: {
+        totalBooked: bookings.length,
+        waiting: bookings.filter((b) => b.queueStatus === 'waiting').length,
+        processing: nowServing.length,
+        completed: bookings.filter((b) => b.queueStatus === 'completed').length,
+      },
+      nowServing,
+      nextUp,
+      slots: (slots || []).map((s) => ({
+        startTime: s.startTime,
+        endTime: s.endTime,
+        bookedCount: s.bookedCount,
+        capacity: s.capacity,
+        status: s.status,
+      })),
+    };
+
+    return sendWithETag(req, res, payload);
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.message || 'Could not load kiosk display' });
+  }
+}
+
+module.exports = { getCentreQueue, getCentreQueueLive, getPublicKioskQueue, checkIn, callNext, markAbsent };

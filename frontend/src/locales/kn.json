@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "ಮಳೆಯ ಅಪಾಯ ಮತ್ತು ಇಳುವರಿ",
   "agriAi.tab.vision": "ಫೋಟೋ ಚೆಕ್",
   "agriAi.tab.voice": "ಧ್ವನಿ ಸಹಾಯಕ",
-  "agriAi.tab.insights": "ಕಾಯಿರಿ ಮತ್ತು ಎಂಎಸ್ಪಿ ಒಳನೋಟಗಳು"
+  "agriAi.tab.insights": "ಕಾಯಿರಿ ಮತ್ತು ಎಂಎಸ್ಪಿ ಒಳನೋಟಗಳು",
+  "qrGatePass.shareWhatsapp": "ವಾಟ್ಸಾಪ್ನಲ್ಲಿ ಹಂಚಿಕೊಳ್ಳಿ",
+  "officerScanner.title": "ಸ್ಕ್ಯಾನ್ ಗೇಟ್ ಪಾಸ್ ಕ್ಯೂಆರ್",
+  "officerScanner.openButton": "ಕ್ಯೂ. ಆರ್. ಅನ್ನು ಸ್ಕ್ಯಾನ್ ಮಾಡಿ",
+  "officerScanner.manualLabel": "ಅಥವಾ ಟೋಕನ್ ಅನ್ನು ಕೈಯಿಂದ ನಮೂದಿಸಿ",
+  "officerScanner.checkInNow": "ಚೆಕ್ ಇನ್ ರೈತ",
+  "centreMap.title": "ರಾಜ್ಯವ್ಯಾಪಿ ಡಿಪಿಸಿ ನಕ್ಷೆ",
+  "centreMap.subtitle": "ತಮಿಳುನಾಡಿನಾದ್ಯಂತ ಎಲ್ಲಾ ಮುಕ್ತ ಟಿ. ಎನ್. ಸಿ. ಎಸ್. ಸಿ ನೇರ ಖರೀದಿ ಕೇಂದ್ರಗಳನ್ನು ಅನ್ವೇಷಿಸಿ.",
+  "centreMap.viewButton": "ರಾಜ್ಯವ್ಯಾಪಿ ನಕ್ಷೆಯನ್ನು ವೀಕ್ಷಿಸಿ",
+  "centreMap.navLabel": "ಡಿಪಿಸಿ ನಕ್ಷೆ",
+  "kiosk.liveBoard": "ಲೈವ್ ಯಾರ್ಡ್ ಟೋಕನ್ ಬೋರ್ಡ್",
+  "kiosk.nowServing": "ಈಗ ಸೇವೆ ಸಲ್ಲಿಸಲಾಗುತ್ತಿದೆ",
+  "kiosk.nextUp": "ಮುಂದೆ",
+  "kiosk.openButton": "ಯಾರ್ಡ್ ಕಿಯೋಸ್ಕ್",
+  "adminDashboard.tab.analytics": "ವಿಶ್ಲೇಷಣೆ"
 }

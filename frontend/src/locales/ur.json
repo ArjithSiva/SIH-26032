@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "بارش کا خطرہ اور پیداوار",
   "agriAi.tab.vision": "فوٹو چیک کریں",
   "agriAi.tab.voice": "وائس اسسٹنٹ",
-  "agriAi.tab.insights": "انتظار کریں اور ایم ایس پی کی بصیرت"
+  "agriAi.tab.insights": "انتظار کریں اور ایم ایس پی کی بصیرت",
+  "qrGatePass.shareWhatsapp": "وٹس ایپ پر شیئر کریں",
+  "officerScanner.title": "اسکین گیٹ پاس کیو آر",
+  "officerScanner.openButton": "اسکین کیو آر",
+  "officerScanner.manualLabel": "یا دستی طور پر ٹوکن درج کریں",
+  "officerScanner.checkInNow": "چیک ان کسان",
+  "centreMap.title": "ریاست گیر ڈی پی سی نقشہ",
+  "centreMap.subtitle": "پورے تمل ناڈو میں تمام کھلے ٹی این سی ایس سی براہ راست خریداری مراکز تلاش کریں۔",
+  "centreMap.viewButton": "ریاستی نقشہ دیکھیں",
+  "centreMap.navLabel": "ڈی پی سی نقشہ",
+  "kiosk.liveBoard": "لائیو یارڈ ٹوکن بورڈ",
+  "kiosk.nowServing": "اب خدمت کر رہے ہیں",
+  "kiosk.nextUp": "اگلا اوپر",
+  "kiosk.openButton": "یارڈ کیوسک",
+  "adminDashboard.tab.analytics": "تجزیات"
 }

@@ -57,7 +57,9 @@ export default function PwaManager() {
             exit={{ opacity: 0, y: 16 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-4 left-4 right-20 z-40 flex items-center justify-between gap-2.5 rounded-lg border-2 border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md"
+            className={`fixed left-4 right-20 z-40 flex items-center justify-between gap-2.5 rounded-lg border-2 border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md ${
+              import.meta.env.VITE_DEMO_MODE === 'true' ? 'bottom-16' : 'bottom-4'
+            }`}
           >
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />

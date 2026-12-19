@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-19T15:57:45.324Z",
-  "totalKeys": 695,
+  "generatedAt": "2026-12-19T16:01:24.074Z",
+  "totalKeys": 709,
   "anyFailures": false,
   "failedLangs": [],
   "placeholderWarnings": [],
@@ -8,154 +8,154 @@
     {
       "lang": "as",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "bn",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "brx",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "doi",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "gu",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "hi",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "kn",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ks",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "kok",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mai",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ml",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mni",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mr",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ne",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "or",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "pa",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sa",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sat",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sd",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ta",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "te",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ur",
       "status": "ok",
-      "translated": 10,
+      "translated": 14,
       "pending": 0,
       "failed": 0
     }

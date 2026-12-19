@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "वर्षा जोखिम र उत्पादन",
   "agriAi.tab.vision": "फोटो जाँच गर्नुहोस्",
   "agriAi.tab.voice": "आवाज सहायक",
-  "agriAi.tab.insights": "पर्खनुहोस् र एमएसपी अन्तर्दृष्टिहरू"
+  "agriAi.tab.insights": "पर्खनुहोस् र एमएसपी अन्तर्दृष्टिहरू",
+  "qrGatePass.shareWhatsapp": "ह्वाट्सआपमा साझा गर्नुहोस्",
+  "officerScanner.title": "स्क्यान गेट पास क्युआर",
+  "officerScanner.openButton": "क्युआर स्क्यान गर्नुहोस्",
+  "officerScanner.manualLabel": "वा मैन्युअल रूपमा टोकन प्रविष्ट गर्नुहोस्",
+  "officerScanner.checkInNow": "चेक इन किसान",
+  "centreMap.title": "राज्यव्यापी डिपिसी नक्सा",
+  "centreMap.subtitle": "तमिलनाडुभरि सबै खुला टिएनसिएससी प्रत्यक्ष खरिद केन्द्रहरू अन्वेषण गर्नुहोस्।",
+  "centreMap.viewButton": "राज्यव्यापी नक्सा हेर्नुहोस्",
+  "centreMap.navLabel": "डिपिसी नक्सा",
+  "kiosk.liveBoard": "लाइभ यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "अहिले सेवा गर्दै",
+  "kiosk.nextUp": "अर्को माथि",
+  "kiosk.openButton": "यार्ड कियोस्क",
+  "adminDashboard.tab.analytics": "विश्लेषण"
 }

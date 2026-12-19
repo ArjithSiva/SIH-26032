@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "বৃষ্টির ঝুঁকি ও ফলন",
   "agriAi.tab.vision": "ফটো চেক",
   "agriAi.tab.voice": "ভয়েস সহকারী",
-  "agriAi.tab.insights": "অপেক্ষা করুন এবং এমএসপি অন্তর্দৃষ্টি"
+  "agriAi.tab.insights": "অপেক্ষা করুন এবং এমএসপি অন্তর্দৃষ্টি",
+  "qrGatePass.shareWhatsapp": "হোয়াটসঅ্যাপে শেয়ার করুন",
+  "officerScanner.title": "স্ক্যান গেট পাস কিউআর",
+  "officerScanner.openButton": "কিউআর স্ক্যান করুন",
+  "officerScanner.manualLabel": "অথবা স্বহস্তে টোকেন লিখুন",
+  "officerScanner.checkInNow": "চেক ইন কৃষক",
+  "centreMap.title": "রাজ্যব্যাপী ডিপিসি মানচিত্র",
+  "centreMap.subtitle": "তামিলনাড়ু জুড়ে সমস্ত খোলা টিএনসিএসসি ডাইরেক্ট প্রকিউরমেন্ট সেন্টারগুলি অন্বেষণ করুন।",
+  "centreMap.viewButton": "রাজ্যব্যাপী মানচিত্র দেখুন",
+  "centreMap.navLabel": "ডিপিসি মানচিত্র",
+  "kiosk.liveBoard": "লাইভ ইয়ার্ড টোকেন বোর্ড",
+  "kiosk.nowServing": "এখন সেবা করা হচ্ছে",
+  "kiosk.nextUp": "পরবর্তী",
+  "kiosk.openButton": "ইয়ার্ড কিয়স্ক",
+  "adminDashboard.tab.analytics": "বিশ্লেষণ"
 }

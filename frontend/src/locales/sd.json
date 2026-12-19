@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "برسات جو خطرو ۽ پیداوار",
   "agriAi.tab.vision": "فوٽو چیڪ",
   "agriAi.tab.voice": "آواز اسسٽنٽ",
-  "agriAi.tab.insights": "انتظار ڪریو ۽ ایم ایس پی بصیرت"
+  "agriAi.tab.insights": "انتظار ڪریو ۽ ایم ایس پی بصیرت",
+  "qrGatePass.shareWhatsapp": "واتساپ تی شیئر ڪریو",
+  "officerScanner.title": "اسڪن گیٽ پاس ڪی آر",
+  "officerScanner.openButton": "اسڪائین ڪیو آر",
+  "officerScanner.manualLabel": "یا دستی طئور ٽوڪن داخل ڪریو",
+  "officerScanner.checkInNow": "فارمر ۾ چیڪ ڪریو",
+  "centreMap.title": "ریاستی ڊی پی سی نقشو",
+  "centreMap.subtitle": "تامل ناڊو ۾ سڀنی کلیل TNCSC سڌی خریداری سینٽرن جی ڳولا ڪریو",
+  "centreMap.viewButton": "ریاست جو نقشو ڏسو",
+  "centreMap.navLabel": "ڊی پی سی نقشو",
+  "kiosk.liveBoard": "لائیو یارڊ ٽوڪن بورڊ",
+  "kiosk.nowServing": "ہاڻی خدمت ڪری رھیو آھی",
+  "kiosk.nextUp": "اگلا مٿی",
+  "kiosk.openButton": "یارڊ ڪوسڪ",
+  "adminDashboard.tab.analytics": "تجزیا"
 }

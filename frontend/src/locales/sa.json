@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "वर्षा-अपायः तथा उत्पादनम्",
   "agriAi.tab.vision": "छायाचित्र-परीक्षणम्",
   "agriAi.tab.voice": "ध्वनि-सहायकः",
-  "agriAi.tab.insights": "प्रतीक्षां तथा एम्. एस्. पि. अन्तर्दृष्टयः"
+  "agriAi.tab.insights": "प्रतीक्षां तथा एम्. एस्. पि. अन्तर्दृष्टयः",
+  "qrGatePass.shareWhatsapp": "वाट्सप् मध्ये सहभागयन्तु",
+  "officerScanner.title": "स्कान् गेट् पास् क्यू. आर्",
+  "officerScanner.openButton": "क्यू. आर्. स्कान् कुरु",
+  "officerScanner.manualLabel": "अथवा हस्तेन टोकन् प्रविशतु",
+  "officerScanner.checkInNow": "चेक-इन् कृषकः",
+  "centreMap.title": "राज्यव्यापी डी. पी. सी. मानचित्रम्",
+  "centreMap.subtitle": "सम्पूर्णे तमिल्नाडु-राज्ये सर्वाणि मुक्तानि टी. एन्. सी. एस्. सी. प्रत्यक्ष-क्रयणकेन्द्राणि अन्वेषयतु।",
+  "centreMap.viewButton": "राज्यव्यापि मानचित्रं पश्यतु",
+  "centreMap.navLabel": "डी पी सी मानचित्रम्",
+  "kiosk.liveBoard": "लैव् यार्ड् टोकन् बोर्ड्",
+  "kiosk.nowServing": "इदानीं सेवते",
+  "kiosk.nextUp": "अग्रिमम्",
+  "kiosk.openButton": "यार्ड कियोस्क्",
+  "adminDashboard.tab.analytics": "विश्लेषणम्"
 }

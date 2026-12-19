@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { A11yProvider, useA11y } from './context/A11yContext.jsx';
@@ -5,7 +6,9 @@ import Navbar from './components/Navbar.jsx';
 import PwaManager from './components/PwaManager.jsx';
 import Footer from './components/Footer.jsx';
 import NotificationSimulatorPanel from './components/NotificationSimulatorPanel.jsx';
+import DemoQuickSwitch from './components/DemoQuickSwitch.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
+import { SkeletonCard } from './components/Skeleton.jsx';
 import usePageTitle from './hooks/usePageTitle.js';
 
 import Landing from './pages/Landing.jsx';
@@ -24,6 +27,9 @@ import ReportComplaint from './pages/farmer/ReportComplaint.jsx';
 import TrackBooking from './pages/farmer/TrackBooking.jsx';
 import FarmerProfile from './pages/farmer/Profile.jsx';
 import AgriAI from './pages/AgriAI.jsx';
+
+const CentreMap = lazy(() => import('./pages/CentreMap.jsx'));
+const KioskDisplay = lazy(() => import('./pages/KioskDisplay.jsx'));
 
 import OfficerLogin from './pages/officer/Login.jsx';
 import OfficerDashboard from './pages/officer/Dashboard.jsx';
@@ -54,6 +60,22 @@ function AppShell() {
                 <Route path="/welcome" element={<Landing />} />
                 <Route path="/about" element={<About />} />
                 <Route path="/centres/schedules" element={<CentreSchedules />} />
+                <Route
+                  path="/centres/map"
+                  element={
+                    <Suspense fallback={<div className="mx-auto max-w-6xl p-6"><SkeletonCard lines={4} /></div>}>
+                      <CentreMap />
+                    </Suspense>
+                  }
+                />
+                <Route
+                  path="/kiosk/:centreCode"
+                  element={
+                    <Suspense fallback={<div className="mx-auto max-w-6xl p-6"><SkeletonCard lines={4} /></div>}>
+                      <KioskDisplay />
+                    </Suspense>
+                  }
+                />
 
                 <Route path="/farmer/register" element={<FarmerRegister />} />
                 <Route path="/farmer/login" element={<FarmerLogin />} />
@@ -77,6 +99,7 @@ function AppShell() {
           </AnimatePresence>
         </main>
         <Footer />
+        <DemoQuickSwitch />
         <NotificationSimulatorPanel />
       </div>
     </MotionConfig>

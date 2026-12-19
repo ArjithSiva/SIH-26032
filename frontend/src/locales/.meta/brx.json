@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "Rain Risk & Yield",
   "agriAi.tab.vision": "Photo Check",
   "agriAi.tab.voice": "Voice Assistant",
-  "agriAi.tab.insights": "Wait & MSP Insights"
+  "agriAi.tab.insights": "Wait & MSP Insights",
+  "qrGatePass.shareWhatsapp": "Share on WhatsApp",
+  "officerScanner.title": "Scan Gate Pass QR",
+  "officerScanner.openButton": "Scan QR",
+  "officerScanner.manualLabel": "Or enter token manually",
+  "officerScanner.checkInNow": "Check In Farmer",
+  "centreMap.title": "Statewide DPC Map",
+  "centreMap.subtitle": "Explore all open TNCSC Direct Procurement Centres across Tamil Nadu.",
+  "centreMap.viewButton": "View Statewide Map",
+  "centreMap.navLabel": "DPC Map",
+  "kiosk.liveBoard": "Live Yard Token Board",
+  "kiosk.nowServing": "Now Serving",
+  "kiosk.nextUp": "Next Up",
+  "kiosk.openButton": "Yard Kiosk",
+  "adminDashboard.tab.analytics": "Analytics"
 }

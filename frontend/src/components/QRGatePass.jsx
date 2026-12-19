@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
+import { Printer, Share2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { saveOfflineGatePass, loadOfflineGatePass } from '../utils/offlineCache.js';
 import { MotionDiv } from './motion.js';
@@ -33,6 +34,20 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
       });
   }, [booking]);
 
+  const shareText = [
+    `HarvQ DPC Gate Pass`,
+    `Token: ${booking.token}`,
+    `Centre: ${booking.centre?.name || 'TNCSC DPC'}`,
+    `Date & Slot: ${booking.date} | ${booking.startTime}-${booking.endTime}`,
+    booking.crop ? `Crop: ${booking.crop}` : null,
+    booking.plannedQuantity ? `Quantity: ${booking.plannedQuantity} ${booking.unit || 'bag'}(s)` : null,
+    booking.estimatedValue ? `Est. MSP: Rs.${Number(booking.estimatedValue).toLocaleString('en-IN')}` : null,
+    `Track: ${window.location.origin}/farmer/track/${booking.token}`,
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
+
   return (
     // initial/animate (not whileInView) - this card must be reliably fully
     // visible for window.print() below, so its entrance can't depend on an
@@ -43,7 +58,7 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
-      <div className="flex items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
+      <div className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-p2-strong text-white">{t('qrGatePass.title')}</h2>
@@ -55,13 +70,25 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
           </div>
           <p className="text-[11px] text-white/80">HarvQ · TNCSC Direct Procurement Centre</p>
         </div>
-        <button
-          type="button"
-          onClick={() => window.print()}
-          className="btn border border-white/50 bg-white/10 px-3 py-1.5 text-small text-white hover:bg-white/20 print:hidden"
-        >
-          {t('qrGatePass.print')}
-        </button>
+        <div className="flex shrink-0 items-center gap-2 print:hidden">
+          <a
+            href={whatsappUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="btn inline-flex items-center gap-1.5 border border-accent-light/70 bg-accent-bright px-3 py-1.5 text-small font-bold text-ink no-underline hover:bg-accent-light"
+          >
+            <Share2 className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('qrGatePass.shareWhatsapp')}</span>
+          </a>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="btn inline-flex items-center gap-1.5 border border-white/50 bg-white/10 px-3 py-1.5 text-small text-white hover:bg-white/20"
+          >
+            <Printer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{t('qrGatePass.print')}</span>
+          </button>
+        </div>
       </div>
 
       <div className="p-5">
