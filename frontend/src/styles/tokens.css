@@ -1,0 +1,42 @@
+/* ==========================================================================
+   HarvQ Design System Tokens — Option A: Earthy Modern Civic-Agri
+   Locked in Phase 2 Design Render Gate (SIH PS 26032 · Dec 2026)
+   Optimized for high outdoor-sunlight contrast & DBIM-grade legibility.
+   ========================================================================== */
+
+:root {
+  /* Surfaces */
+  --harvq-bg: #FAF8F3;          /* Warm rice-husk / parchment base */
+  --harvq-surface: #FFFFFF;     /* Crisp card surface */
+  --harvq-surface-alt: #F2EDE2; /* Subtle warm band / table header */
+
+  /* Brand */
+  --harvq-primary: #14532D;       /* Deep paddy green */
+  --harvq-primary-dark: #0F3F22;  /* Hover / pressed paddy green */
+  --harvq-primary-light: #E6F0E8; /* Soft leaf tint */
+
+  /* Harvest Accent */
+  --harvq-accent: #B45309;        /* Harvest terracotta / deep turmeric */
+  --harvq-accent-bright: #D97706; /* Harvest turmeric gold */
+  --harvq-accent-light: #FEF3C7;  /* Soft grain-gold highlight */
+
+  /* Neutrals */
+  --harvq-ink: #1C1917;           /* Crisp dark stone ink (AA/AAA) */
+  --harvq-muted: #57534E;         /* Warm readable muted stone */
+  --harvq-border: #DDD5C7;        /* Warm hairline border */
+  --harvq-border-strong: #C2B7A3; /* Stronger control border */
+
+  /* Semantic */
+  --harvq-danger: #991B1B;
+  --harvq-danger-light: #FEE2E2;
+  --harvq-success: #166534;
+  --harvq-success-light: #DCFCE7;
+
+  /* Geometry & Motion */
+  --harvq-radius-sm: 6px;
+  --harvq-radius: 10px;
+  --harvq-radius-lg: 16px;
+  --harvq-shadow-sm: 0 1px 3px rgba(28, 25, 23, 0.06), 0 1px 2px rgba(28, 25, 23, 0.04);
+  --harvq-shadow-md: 0 10px 24px -6px rgba(20, 83, 45, 0.12), 0 4px 8px -4px rgba(28, 25, 23, 0.06);
+  --harvq-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}

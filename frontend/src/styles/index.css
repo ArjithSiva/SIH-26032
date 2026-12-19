@@ -1,15 +1,19 @@
+@import './tokens.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   html {
-    @apply bg-paper text-ink font-sans;
+    @apply bg-paper text-ink font-sans antialiased;
+    scroll-behavior: smooth;
   }
 
   body {
-    /* DBIM standard: body text is left-aligned by default. */
     text-align: left;
+    background-color: var(--harvq-bg);
+    color: var(--harvq-ink);
   }
 
   h1, h2, h3, h4 {
@@ -21,11 +25,14 @@
   }
 
   :focus-visible {
-    outline: 2px solid #08745B;
+    outline: 2px solid var(--harvq-primary);
     outline-offset: 2px;
   }
 
   @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
     *, *::before, *::after {
       animation-duration: 0.001ms !important;
       animation-iteration-count: 1 !important;
@@ -33,32 +40,31 @@
     }
   }
 
-  /* Standard "skip to main content" pattern: invisible until it receives
-     keyboard focus, so sighted mouse users never see it but keyboard/
-     screen-reader users can jump past the nav on every page. */
   .skip-link {
     @apply sr-only;
   }
   .skip-link:focus {
-    @apply not-sr-only fixed left-3 top-3 z-50 rounded bg-primary px-4 py-2 text-white;
+    @apply not-sr-only fixed left-3 top-3 z-50 rounded bg-primary px-4 py-2 text-white shadow-card-hover;
+  }
+
+  dialog {
+    @apply rounded-lg border border-border-strong bg-surface p-0 text-ink shadow-card-hover;
+  }
+  dialog::backdrop {
+    background: rgba(28, 25, 23, 0.45);
   }
 }
 
 @layer components {
-  /* DBIM type scale — mobile sizes are the base (Tailwind is mobile-first),
-     desktop sizes apply from the md breakpoint up. Weight choices follow the
-     standard's allowed sets: headings step down Bold -> SemiBold -> Medium;
-     Paragraph 1 defaults to Regular with a Bold variant; Paragraph 2 defaults
-     to Regular with SemiBold/Bold variants; Small text defaults to Regular
-     with a SemiBold variant. */
+  /* DBIM type scale */
   .text-h1 {
-    @apply text-[24px] font-bold leading-tight md:text-[36px];
+    @apply text-[26px] font-bold leading-tight tracking-[-0.02em] md:text-[38px];
   }
   .text-h2 {
-    @apply text-[20px] font-semibold leading-tight md:text-[24px];
+    @apply text-[20px] font-bold leading-tight tracking-[-0.015em] md:text-[26px];
   }
   .text-h3 {
-    @apply text-[16px] font-medium leading-snug md:text-[20px];
+    @apply text-[16px] font-semibold leading-snug md:text-[20px];
   }
   .text-p1 {
     @apply text-[14px] font-normal leading-relaxed md:text-[16px];
@@ -67,7 +73,7 @@
     @apply text-p1 font-bold;
   }
   .text-p2 {
-    @apply text-[12px] font-normal leading-relaxed md:text-[14px];
+    @apply text-[13px] font-normal leading-relaxed md:text-[14px];
   }
   .text-p2-medium {
     @apply text-p2 font-semibold;
@@ -76,16 +82,15 @@
     @apply text-p2 font-bold;
   }
   .text-small {
-    @apply text-[10px] font-normal leading-normal md:text-[12px];
+    @apply text-[11px] font-normal leading-normal md:text-[12px];
   }
   .text-small-strong {
     @apply text-small font-semibold;
   }
 
-  /* Table alignment per DBIM standard: left-align text, right-align
-     numbers, center-align column headers. */
+  /* DBIM Table Alignment */
   .table-header {
-    @apply text-center text-p2-medium;
+    @apply bg-surface-alt text-center text-p2-medium text-ink;
   }
   .table-cell-text {
     @apply text-left text-p1;
@@ -94,37 +99,54 @@
     @apply text-right text-p1 tabular-nums;
   }
 
+  /* Buttons */
   .btn {
-    @apply inline-flex items-center justify-center rounded px-5 py-2.5 text-p2 font-bold transition-all duration-150 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+    @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 text-p2 font-bold transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
   }
   .btn-primary {
-    @apply btn bg-primary text-white hover:bg-primary-dark;
+    @apply btn bg-primary text-white hover:bg-primary-dark shadow-sm;
   }
   .btn-accent {
-    @apply btn bg-accent text-ink hover:bg-accent-dark hover:text-white;
+    @apply btn bg-accent text-white hover:bg-accent-dark shadow-sm;
   }
   .btn-outline {
-    @apply btn border border-primary text-primary hover:bg-primary-light;
+    @apply btn border-[1.5px] border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary-light hover:text-primary;
   }
+  .btn-ghost {
+    @apply btn bg-transparent text-primary hover:bg-primary-light;
+  }
+
+  /* Cards — crisp outdoor contrast + warm lift on hover */
   .card {
-    @apply bg-surface border border-border rounded-lg p-5 shadow-sm shadow-ink/5 transition-all duration-200;
+    @apply bg-surface border border-border rounded-lg p-5 shadow-card transition-all duration-200;
   }
-  a.card:hover, button.card:hover {
-    @apply -translate-y-1 shadow-lg shadow-ink/10;
+  .card-hover:hover,
+  a.card:hover,
+  button.card:hover {
+    @apply -translate-y-0.5 border-border-strong shadow-card-hover;
   }
+
+  /* Inputs */
   .field-label {
     @apply block text-sm font-bold text-ink mb-1.5;
   }
   .field-input {
-    @apply w-full rounded border border-border bg-white px-3 py-2.5 text-ink placeholder:text-muted transition-colors duration-150 focus:border-primary focus:ring-1 focus:ring-primary;
-  }
-  .badge {
-    @apply inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-bold;
+    @apply w-full rounded border-[1.5px] border-border-strong bg-white px-3.5 py-2.5 text-ink placeholder:text-muted transition-colors duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-surface-alt disabled:text-muted;
   }
 
-  /* Keep Google's Website Translator widget compact instead of its default
-     bulky styling - the widget's own markup isn't ours to restructure, so
-     this is scoped, minimal CSS rather than a component rewrite. */
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-bold tracking-wide;
+  }
+
+  /* Warm skeleton loader */
+  .skeleton {
+    background: linear-gradient(90deg, #F2EDE2 25%, #FAF8F3 50%, #F2EDE2 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded;
+  }
+
+  /* Google Website Translator compact override */
   .gt-widget .goog-te-gadget {
     font-family: inherit !important;
     font-size: 0 !important;
