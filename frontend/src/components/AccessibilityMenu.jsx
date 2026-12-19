@@ -55,7 +55,7 @@ export default function AccessibilityMenu() {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
             transition={{ duration: 0.16, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute right-0 z-50 mt-2 w-72 rounded-lg border-[1.5px] border-border-strong bg-surface p-4 text-ink shadow-card-hover"
+            className="fixed inset-x-3 top-12 z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border-[1.5px] border-border-strong bg-surface p-4 text-ink shadow-card-hover sm:absolute sm:inset-x-auto sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80"
           >
             <div className="mb-3 flex items-center justify-between border-b border-border pb-2">
               <h2 className="text-p2-strong text-ink">Accessibility</h2>

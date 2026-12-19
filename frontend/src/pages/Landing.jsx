@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar } from 'lucide-react';
+import { ArrowRight, Calendar, CheckCircle2, Download } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePWA } from '../context/PWAContext.jsx';
 import { AnimatedContent, FadeContent, CountUp, SplitText } from '../components/reactbits/index.js';
 
 const HOW_IT_WORKS = [
@@ -38,6 +39,7 @@ const TOKEN_PARTS = [
 
 export default function Landing() {
   const { t } = useLanguage();
+  const { isStandalone, triggerInstall } = usePWA();
   const [stats, setStats] = useState({ centres: 873, districts: 22, crops: [] });
 
   useEffect(() => {
@@ -99,18 +101,24 @@ export default function Landing() {
                   {t('home.cta.register')}
                 </Link>
                 <Link
-                  to="/farmer/login"
+                  to="/ivr"
                   className="btn border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20"
                 >
-                  {t('home.cta.login')}
-                </Link>
-                <Link
-                  to="/ivr"
-                  className="btn border-[1.5px] border-accent-light/50 bg-transparent text-accent-light hover:bg-white/10"
-                >
-                  Try IVR Simulator
+                  Try IVR Demo
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={triggerInstall}
+                  className="btn border-[1.5px] border-accent-light/60 bg-transparent text-accent-light hover:bg-white/10"
+                >
+                  {isStandalone ? (
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Download className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  <span>{isStandalone ? 'App Installed' : 'Install App'}</span>
+                </button>
               </div>
               <Link
                 to="/centres/schedules"

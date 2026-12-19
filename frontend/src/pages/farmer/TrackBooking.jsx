@@ -13,11 +13,13 @@ import {
 } from 'lucide-react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePWA } from '../../context/PWAContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { SkeletonCard } from '../../components/Skeleton.jsx';
+import { loadOfflineGatePass } from '../../utils/offlineCache.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 
 const PIPELINE = [
@@ -53,6 +55,7 @@ const STAGE_ICONS = {
 export default function TrackBooking() {
   const { token } = useParams();
   const { t } = useLanguage();
+  const { online } = usePWA();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [betterSlot, setBetterSlot] = useState(null);
@@ -62,8 +65,24 @@ export default function TrackBooking() {
   const load = useCallback(() => {
     api
       .get(`/bookings/token/${token}`)
-      .then(({ data: resData }) => setData(resData))
-      .catch(() => setError(t('trackBooking.error.notFound')));
+      .then(({ data: resData }) => {
+        setError('');
+        setData(resData);
+      })
+      .catch(() => {
+        const cached = loadOfflineGatePass(token);
+        if (cached?.booking) {
+          setError('');
+          setData({
+            booking: cached.booking,
+            queue: { aheadCount: 0, estimatedWaitMinutes: 0, currentlyProcessing: null },
+            estimatedPaymentDate: cached.booking.estimatedPaymentDate || null,
+            offlineSnapshot: true,
+          });
+        } else {
+          setError(t('trackBooking.error.notFound'));
+        }
+      });
   }, [token, t]);
 
   useEffect(() => {
@@ -208,11 +227,12 @@ export default function TrackBooking() {
               </div>
               <button
                 type="button"
-                disabled={rescheduling}
                 onClick={handleReschedule}
-                className="btn-accent shrink-0 px-4 py-2 text-small"
+                disabled={rescheduling || !online}
+                title={!online ? 'Needs internet' : undefined}
+                className="btn-accent shrink-0 px-4 py-2 text-small disabled:opacity-60"
               >
-                {rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
+                {!online ? 'Needs internet' : rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
               </button>
             </div>
           )}
@@ -221,12 +241,13 @@ export default function TrackBooking() {
             <div className="mt-4 flex justify-end">
               <button
                 type="button"
-                disabled={cancelling}
+                disabled={cancelling || !online}
+                title={!online ? 'Needs internet' : undefined}
                 onClick={handleCancel}
-                className="inline-flex items-center gap-1.5 rounded border-[1.5px] border-danger/40 bg-surface px-3.5 py-2 text-small font-bold text-danger transition-colors hover:bg-danger-light"
+                className="inline-flex items-center gap-1.5 rounded border-[1.5px] border-danger/40 bg-surface px-3.5 py-2 text-small font-bold text-danger transition-colors hover:bg-danger-light disabled:opacity-60"
               >
                 <XCircle className="h-4 w-4" aria-hidden="true" />
-                <span>{cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}</span>
+                <span>{!online ? 'Needs internet' : cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}</span>
               </button>
             </div>
           )}
@@ -318,7 +339,7 @@ export default function TrackBooking() {
 
       {/* Tactile Option A QR Gate Pass */}
       <div className="mt-6">
-        <QRGatePass booking={booking} />
+        <QRGatePass booking={booking} offlineSnapshot={Boolean(data.offlineSnapshot || !online)} />
       </div>
     </div>
   );

@@ -1,14 +1,32 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { X } from 'lucide-react';
 import api from '../api/api.js';
 import { useLiveNotifications } from '../hooks/useLiveNotifications.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
+const DISMISSED_IDS_KEY = 'harvq-notif-centre-dismissed-ids';
+
+function loadDismissedIds() {
+  try {
+    const raw = localStorage.getItem(DISMISSED_IDS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
+
 // Generic "my notifications" list + Clear button, reused for farmer, officer,
 // and admin notification centres. Uses ETag / 304 polling (paused when tab is
 // hidden or offline) so live updates work on Vercel serverless without sockets.
-export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'notificationCentre.title', emptyKey = 'notificationCentre.empty' }) {
+export default function NotificationCentre({
+  fetchUrl,
+  clearUrl,
+  titleKey = 'notificationCentre.title',
+  emptyKey = 'notificationCentre.empty',
+}) {
   const { t } = useLanguage();
-  const { notifications, refresh, setNotifications } = useLiveNotifications({
+  const { notifications, setNotifications } = useLiveNotifications({
     enabled: Boolean(fetchUrl),
     mode: 'scoped',
     intervalMs: 6000,
@@ -16,6 +34,7 @@ export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'not
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState('');
+  const [dismissedIds, setDismissedIds] = useState(loadDismissedIds);
 
   useEffect(() => {
     let active = true;
@@ -36,6 +55,23 @@ export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'not
     };
   }, [fetchUrl, t, setNotifications]);
 
+  const visibleNotifications = useMemo(() => {
+    const dismissedSet = new Set(dismissedIds);
+    return notifications.filter((n) => !n._id || !dismissedSet.has(n._id));
+  }, [notifications, dismissedIds]);
+
+  function handleDismissOne(id) {
+    if (!id) return;
+    setDismissedIds((prev) => {
+      if (prev.includes(id)) return prev;
+      const next = [...prev, id].slice(-200);
+      try {
+        localStorage.setItem(DISMISSED_IDS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  }
+
   async function handleClear() {
     if (!window.confirm(t('notificationCentre.clearConfirm'))) return;
     setClearing(true);
@@ -54,8 +90,13 @@ export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'not
     <div className="card">
       <div className="flex items-center justify-between">
         <h2 className="text-p1 font-semibold text-primary">{t(titleKey)}</h2>
-        {notifications.length > 0 && (
-          <button type="button" disabled={clearing} onClick={handleClear} className="text-small text-danger underline">
+        {visibleNotifications.length > 0 && (
+          <button
+            type="button"
+            disabled={clearing}
+            onClick={handleClear}
+            className="text-small text-danger underline"
+          >
             {clearing ? t('notificationCentre.clearing') : t('notificationCentre.clear')}
           </button>
         )}
@@ -65,13 +106,23 @@ export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'not
 
       {loading ? (
         <p className="mt-3 text-p2 text-muted">{t('common.loading')}</p>
-      ) : notifications.length === 0 ? (
+      ) : visibleNotifications.length === 0 ? (
         <p className="mt-3 text-p2 text-muted">{t(emptyKey)}</p>
       ) : (
         <div className="mt-3 max-h-96 space-y-2 overflow-y-auto">
-          {notifications.map((n) => (
+          {visibleNotifications.map((n) => (
             <div key={n._id} className="rounded border border-border p-3">
-              <p className="mb-1 text-small text-muted">{new Date(n.createdAt).toLocaleString()}</p>
+              <div className="mb-1 flex items-center justify-between gap-2">
+                <p className="text-small text-muted">{new Date(n.createdAt).toLocaleString()}</p>
+                <button
+                  type="button"
+                  onClick={() => handleDismissOne(n._id)}
+                  aria-label="Dismiss notification"
+                  className="rounded p-0.5 text-muted hover:bg-surface-alt hover:text-ink"
+                >
+                  <X className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
               <p className="text-p2 text-ink">{n.message}</p>
             </div>
           ))}

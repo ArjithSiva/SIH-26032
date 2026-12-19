@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { saveOfflineGatePass, loadOfflineGatePass } from '../utils/offlineCache.js';
 import { MotionDiv } from './motion.js';
 
 /**
@@ -10,16 +11,27 @@ import { MotionDiv } from './motion.js';
  * details (crop, estimated amount, slot) for a quick visual check without
  * scanning at all.
  */
-export default function QRGatePass({ booking }) {
+export default function QRGatePass({ booking, offlineSnapshot = false }) {
   const { t } = useLanguage();
   const [qrDataUrl, setQrDataUrl] = useState(null);
+  const [usingCachedQr, setUsingCachedQr] = useState(false);
 
   useEffect(() => {
     const url = `${window.location.origin}/farmer/track/${booking.token}`;
     QRCode.toDataURL(url, { margin: 1, width: 220 })
-      .then(setQrDataUrl)
-      .catch(() => setQrDataUrl(null));
-  }, [booking.token]);
+      .then((dataUrl) => {
+        setQrDataUrl(dataUrl);
+        setUsingCachedQr(false);
+        saveOfflineGatePass(booking.token, { booking, qrDataUrl: dataUrl });
+      })
+      .catch(() => {
+        const cached = loadOfflineGatePass(booking.token);
+        if (cached?.qrDataUrl) {
+          setQrDataUrl(cached.qrDataUrl);
+          setUsingCachedQr(true);
+        }
+      });
+  }, [booking]);
 
   return (
     // initial/animate (not whileInView) - this card must be reliably fully
@@ -31,9 +43,16 @@ export default function QRGatePass({ booking }) {
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
-      <div className="flex items-center justify-between bg-primary px-5 py-3 text-white">
-        <div>
-          <h2 className="text-p2-strong text-white">{t('qrGatePass.title')}</h2>
+      <div className="flex items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
+        <div className="min-w-0">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-p2-strong text-white">{t('qrGatePass.title')}</h2>
+            {(offlineSnapshot || usingCachedQr) && (
+              <span className="rounded-full bg-accent-bright px-2 py-0.5 text-[10px] font-bold text-ink">
+                Saved offline copy
+              </span>
+            )}
+          </div>
           <p className="text-[11px] text-white/80">HarvQ · TNCSC Direct Procurement Centre</p>
         </div>
         <button
