@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "ᱱᱟᱶᱟ ᱵᱚᱠᱤᱝ ᱾",
   "farmerDashboard.empty": "ᱱᱤᱛ ᱦᱟᱹᱵᱤᱡ ᱡᱟᱦᱟᱱ ᱨᱤᱦᱤᱴ ᱵᱟᱝ ᱦᱩᱭ ᱟᱠᱟᱱᱟ ᱾ ᱠᱩᱭᱤᱭᱟᱨ ᱜᱮᱴ ᱯᱟᱥ ᱧᱟᱢ ᱞᱟᱹᱜᱤᱫ ᱟᱢᱟᱜ ᱯᱳᱭᱞᱳ ᱠᱤᱨᱤᱧ ᱨᱮᱭᱟᱜ ᱥᱞᱟᱴ ᱵᱚᱠ ᱢᱮ ᱾",
   "paymentStatus.totalPaid": "ᱜᱩᱴ ᱠᱟᱹᱣᱰᱤ ᱮᱢᱚᱜ ᱾",
-  "paymentStatus.totalPending": "ᱴᱮᱠᱟᱣ ᱫᱚᱦᱚ/ᱯᱚᱨᱮᱥᱮᱥᱤᱝ ᱾"
+  "paymentStatus.totalPending": "ᱴᱮᱠᱟᱣ ᱫᱚᱦᱚ/ᱯᱚᱨᱮᱥᱮᱥᱤᱝ ᱾",
+  "nav.agriAi": "ᱟᱜᱨᱤ ᱮ ᱟᱭ",
+  "agriAi.kicker": "ᱦᱟᱭᱵᱨᱤᱰ AI ᱥᱩᱭᱮᱴ · ᱡᱮᱢᱤᱱᱤ + ᱜᱨᱳᱠ",
+  "agriAi.title": "ᱦᱟᱨᱵᱷᱤᱠᱤᱭᱩ ᱟᱜᱨᱤ ᱮ ᱟᱭ ᱮᱥᱥᱴᱮᱱᱴ ᱾",
+  "agriAi.subtitle": "ᱦᱚᱭᱦᱩᱫ ᱨᱮᱭᱟᱜ ᱜᱚᱲᱚ ᱛᱮ ᱛᱟᱹᱢᱤᱞᱱᱟᱰᱩ ᱨᱮᱭᱟᱜ ᱪᱟᱥ ᱨᱮᱭᱟᱜ ᱪᱟᱪᱟᱞᱟᱣ, ᱢᱟᱲᱟᱝ ᱠᱷᱚᱱ ᱠᱤᱨᱤᱧ ᱟᱠᱟᱱ ᱮᱢᱚᱱ ᱪᱮᱠ, ᱵᱷᱚᱭᱮᱥ ᱠᱤᱭᱩ ᱟᱨ ᱮ, ᱟᱨ ᱮᱢ ᱮᱥ ᱯᱤ ᱨᱮᱭᱟᱜ ᱡᱩᱭᱟᱹᱱ ᱟᱱ ᱵᱟᱰᱟᱭ ᱾",
+  "agriAi.disclaimer": "AIᱼ ᱮᱥᱮᱨᱟᱱ ᱩᱯᱟᱹᱭᱼ ᱟᱢᱟᱜ ᱛᱷᱟᱭᱤ ᱪᱟᱥ ᱚᱯᱷᱤᱥᱟᱨ/ᱰᱤᱯᱤ ᱥᱤ ᱥᱟᱞᱟᱜ ᱵᱤᱰᱟᱹᱣ ᱢᱮ ᱾",
+  "agriAi.tab.crops": "ᱯᱷᱚᱞᱮ ᱯᱚᱨᱟᱢᱚᱥᱤᱭᱟᱹ ᱾",
+  "agriAi.tab.weather": "ᱫᱟᱜ ᱨᱮᱭᱟᱜ ᱦᱤᱫᱤᱡ ᱟᱨ ᱟᱨᱡᱟᱣ ᱾",
+  "agriAi.tab.vision": "ᱪᱤᱛᱟᱹᱨ ᱪᱮᱠ ᱢᱮ ᱾",
+  "agriAi.tab.voice": "ᱵᱷᱚᱭᱤᱥ ᱮᱥᱥᱴᱮᱱᱴ ᱾",
+  "agriAi.tab.insights": "ᱨᱤᱦᱤᱴ ᱢᱮ ᱟᱨ ᱮᱢ ᱮᱥ ᱯᱤ ᱨᱮᱭᱟᱜ ᱚᱱᱩᱢᱟᱹᱱ ᱾"
 }

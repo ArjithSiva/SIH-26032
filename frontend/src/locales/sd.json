@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "نئین بکنگ",
   "farmerDashboard.empty": "اڃا تائین ڪا بکنگ ناہی ھڪ ڪی آر گیٽ پاس حاصل ڪرڻ لاء پنھنجو پہریون خریداری سلاٽ بک ڪریو",
   "paymentStatus.totalPaid": "ڪل ادا ڪیل",
-  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ"
+  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ",
+  "nav.agriAi": "ایگری ای",
+  "agriAi.kicker": "ھائبرڊ AI سوٽ · Gemini + Groq",
+  "agriAi.title": "HarvQ Agri AI اسسٽنٽ",
+  "agriAi.subtitle": "موسم جی مدد سان تامل ناڊو فصل جی ھدایت، اڳ-خریداری اناج جی چڪاس، آواز سوال ۽ جواب، ۽ لائیو ایم ایس پی بصیرت",
+  "agriAi.disclaimer": "AI-مدد ڪیل ھدایت-پنھنجی مڪانی زرعی آفیسر/DPC سان تصدیق ڪریو",
+  "agriAi.tab.crops": "فصل سفارش",
+  "agriAi.tab.weather": "برسات جو خطرو ۽ پیداوار",
+  "agriAi.tab.vision": "فوٽو چیڪ",
+  "agriAi.tab.voice": "آواز اسسٽنٽ",
+  "agriAi.tab.insights": "انتظار ڪریو ۽ ایم ایس پی بصیرت"
 }

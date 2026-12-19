@@ -23,6 +23,7 @@ import PaymentStatus from './pages/farmer/PaymentStatus.jsx';
 import ReportComplaint from './pages/farmer/ReportComplaint.jsx';
 import TrackBooking from './pages/farmer/TrackBooking.jsx';
 import FarmerProfile from './pages/farmer/Profile.jsx';
+import AgriAI from './pages/AgriAI.jsx';
 
 import OfficerLogin from './pages/officer/Login.jsx';
 import OfficerDashboard from './pages/officer/Dashboard.jsx';
@@ -62,6 +63,7 @@ function AppShell() {
                 <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
                 <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
                 <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
+                <Route path="/farmer/ai" element={<ProtectedRoute roles={['farmer']}><AgriAI /></ProtectedRoute>} />
                 <Route path="/farmer/track/:token" element={<TrackBooking />} />
 
                 <Route path="/staff/login" element={<StaffLogin />} />

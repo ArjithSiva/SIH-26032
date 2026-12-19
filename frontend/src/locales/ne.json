@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "नयाँ आरक्षण",
   "farmerDashboard.empty": "अहिलेसम्म कुनै बुकिङ छैन। क्युआर गेट पास प्राप्त गर्न आफ्नो पहिलो खरिद स्लट बुक गर्नुहोस्।",
   "paymentStatus.totalPaid": "कुल भुक्तान",
-  "paymentStatus.totalPending": "विचाराधीन/प्रशोधन"
+  "paymentStatus.totalPending": "विचाराधीन/प्रशोधन",
+  "nav.agriAi": "कृषि एआई",
+  "agriAi.kicker": "हाइब्रिड एआई सुइट · मिथुन + ग्रोक",
+  "agriAi.title": "हार्वक्यू एग्री एआई सहायक",
+  "agriAi.subtitle": "मौसम-समर्थित तमिलनाडु बाली मार्गदर्शन, पूर्व-खरीद अन्न जाँच, आवाज प्रश्न र उत्तर, र प्रत्यक्ष एमएसपी अन्तरदृष्टि।",
+  "agriAi.disclaimer": "एआई-सहयोगी मार्गदर्शन-आफ्नो स्थानीय कृषि अधिकारी/डिपिसीसँग प्रमाणित गर्नुहोस्।",
+  "agriAi.tab.crops": "फसल सिफारिसकर्ता",
+  "agriAi.tab.weather": "वर्षा जोखिम र उत्पादन",
+  "agriAi.tab.vision": "फोटो जाँच गर्नुहोस्",
+  "agriAi.tab.voice": "आवाज सहायक",
+  "agriAi.tab.insights": "पर्खनुहोस् र एमएसपी अन्तर्दृष्टिहरू"
 }

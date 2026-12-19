@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "ಹೊಸ ಬುಕ್ಕಿಂಗ್",
   "farmerDashboard.empty": "ಇನ್ನೂ ಬುಕ್ಕಿಂಗ್ ಆಗಿಲ್ಲ. ಕ್ಯೂಆರ್ ಗೇಟ್ ಪಾಸ್ ಪಡೆಯಲು ನಿಮ್ಮ ಮೊದಲ ಖರೀದಿ ಸ್ಲಾಟ್ ಅನ್ನು ಕಾಯ್ದಿರಿಸಿ.",
   "paymentStatus.totalPaid": "ಒಟ್ಟು ಪಾವತಿಸಿದ ಮೊತ್ತ",
-  "paymentStatus.totalPending": "ಬಾಕಿ/ಸಂಸ್ಕರಣೆ"
+  "paymentStatus.totalPending": "ಬಾಕಿ/ಸಂಸ್ಕರಣೆ",
+  "nav.agriAi": "ಅಗ್ರಿ ಎಐ",
+  "agriAi.kicker": "ಹೈಬ್ರಿಡ್ ಎಐ ಸೂಟ್ · ಜೆಮಿನಿ + ಗ್ರೋಕ್",
+  "agriAi.title": "ಹಾರ್ವ್ಕ್ಯೂ ಅಗ್ರಿ ಎಐ ಸಹಾಯಕ",
+  "agriAi.subtitle": "ಹವಾಮಾನ-ಬೆಂಬಲಿತ ತಮಿಳುನಾಡು ಬೆಳೆ ಮಾರ್ಗದರ್ಶನ, ಪೂರ್ವ-ಖರೀದಿ ಧಾನ್ಯದ ತಪಾಸಣೆ, ಧ್ವನಿ ಪ್ರಶ್ನೋತ್ತರ ಮತ್ತು ಲೈವ್ ಎಂಎಸ್ಪಿ ಒಳನೋಟಗಳು.",
+  "agriAi.disclaimer": "ಎಐ-ನೆರವಿನ ಮಾರ್ಗದರ್ಶನ-ನಿಮ್ಮ ಸ್ಥಳೀಯ ಕೃಷಿ ಅಧಿಕಾರಿ/ಡಿಪಿಸಿಯೊಂದಿಗೆ ಪರಿಶೀಲಿಸಿ.",
+  "agriAi.tab.crops": "ಬೆಳೆ ಶಿಫಾರಸು",
+  "agriAi.tab.weather": "ಮಳೆಯ ಅಪಾಯ ಮತ್ತು ಇಳುವರಿ",
+  "agriAi.tab.vision": "ಫೋಟೋ ಚೆಕ್",
+  "agriAi.tab.voice": "ಧ್ವನಿ ಸಹಾಯಕ",
+  "agriAi.tab.insights": "ಕಾಯಿರಿ ಮತ್ತು ಎಂಎಸ್ಪಿ ಒಳನೋಟಗಳು"
 }

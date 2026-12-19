@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "ਨਵੀਂ ਬੁਕਿੰਗ",
   "farmerDashboard.empty": "ਹਾਲੇ ਤੱਕ ਕੋਈ ਬੁਕਿੰਗ ਨਹੀਂ ਹੋਈ। ਕਿਊ. ਆਰ. ਗੇਟ ਪਾਸ ਪ੍ਰਾਪਤ ਕਰਨ ਲਈ ਆਪਣਾ ਪਹਿਲਾ ਖਰੀਦ ਸਲੋਟ ਬੁੱਕ ਕਰੋ।",
   "paymentStatus.totalPaid": "ਕੁੱਲ ਭੁਗਤਾਨ",
-  "paymentStatus.totalPending": "ਬਕਾਇਆ/ਪ੍ਰੋਸੈਸਿੰਗ"
+  "paymentStatus.totalPending": "ਬਕਾਇਆ/ਪ੍ਰੋਸੈਸਿੰਗ",
+  "nav.agriAi": "ਖੇਤੀਬਾਡ਼ੀ ਏਆਈ",
+  "agriAi.kicker": "ਹਾਈਬ੍ਰਿਡ ਏ. ਆਈ. ਸੂਟ · ਜੈਮਿਨੀ + ਗ੍ਰੋਕ",
+  "agriAi.title": "ਹਾਰਵਕਯੂ ਐਗਰੀ ਏ. ਆਈ. ਸਹਾਇਕ",
+  "agriAi.subtitle": "ਮੌਸਮ-ਸਮਰਥਿਤ ਤਾਮਿਲਨਾਡੂ ਫਸਲ ਮਾਰਗਦਰਸ਼ਨ, ਪੂਰਵ-ਖਰੀਦ ਅਨਾਜ ਜਾਂਚ, ਆਵਾਜ਼ ਪ੍ਰਸ਼ਨ ਅਤੇ ਉੱਤਰ, ਅਤੇ ਲਾਈਵ ਐੱਮ. ਐੱਸ. ਪੀ. ਅੰਤਰਦ੍ਰਿਸ਼ਟੀ।",
+  "agriAi.disclaimer": "ਏਆਈ-ਸਹਾਇਕ ਮਾਰਗਦਰਸ਼ਨ-ਆਪਣੇ ਸਥਾਨਕ ਖੇਤੀਬਾਡ਼ੀ ਅਧਿਕਾਰੀ/ਡੀ. ਪੀ. ਸੀ. ਨਾਲ ਤਸਦੀਕ ਕਰੋ।",
+  "agriAi.tab.crops": "ਫਸਲਾਂ ਦੀ ਸਿਫਾਰਸ਼",
+  "agriAi.tab.weather": "ਮੀਂਹ ਦਾ ਖ਼ਤਰਾ ਅਤੇ ਪੈਦਾਵਾਰ",
+  "agriAi.tab.vision": "ਫੋਟੋ ਚੈੱਕ",
+  "agriAi.tab.voice": "ਆਵਾਜ਼ ਸਹਾਇਕ",
+  "agriAi.tab.insights": "ਉਡੀਕ ਕਰੋ ਅਤੇ ਐੱਮਐੱਸਪੀ ਅੰਤਰਦ੍ਰਿਸ਼ਟੀ"
 }

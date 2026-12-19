@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "نئی بکنگ",
   "farmerDashboard.empty": "ابھی تک کوئی بکنگ نہیں ہوئی۔ کیو آر گیٹ پاس حاصل کرنے کے لیے اپنا پہلا پروکیورمنٹ سلاٹ بک کریں۔",
   "paymentStatus.totalPaid": "کل ادا شدہ",
-  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ"
+  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ",
+  "nav.agriAi": "ایگری اے آئی",
+  "agriAi.kicker": "ہائبرڈ اے آئی سویٹ · جیمنی + گروک",
+  "agriAi.title": "ہاروق ایگری اے آئی اسسٹنٹ",
+  "agriAi.subtitle": "موسم کی حمایت یافتہ تمل ناڈو کی فصل کی رہنمائی، قبل از خریداری اناج کی جانچ، صوتی سوال و جواب، اور لائیو ایم ایس پی بصیرت۔",
+  "agriAi.disclaimer": "اے آئی کی مدد سے رہنمائی-اپنے مقامی زرعی افسر/ڈی پی سی سے تصدیق کریں۔",
+  "agriAi.tab.crops": "فصل کی سفارش",
+  "agriAi.tab.weather": "بارش کا خطرہ اور پیداوار",
+  "agriAi.tab.vision": "فوٹو چیک کریں",
+  "agriAi.tab.voice": "وائس اسسٹنٹ",
+  "agriAi.tab.insights": "انتظار کریں اور ایم ایس پی کی بصیرت"
 }

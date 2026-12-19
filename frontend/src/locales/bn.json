@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "নতুন বুকিং",
   "farmerDashboard.empty": "এখনও কোনও বুকিং হয়নি। কিউআর গেট পাস পেতে আপনার প্রথম ক্রয় স্লট বুক করুন।",
   "paymentStatus.totalPaid": "মোট প্রদত্ত অর্থ",
-  "paymentStatus.totalPending": "মুলতুবি/প্রক্রিয়াকরণ"
+  "paymentStatus.totalPending": "মুলতুবি/প্রক্রিয়াকরণ",
+  "nav.agriAi": "কৃষি এআই",
+  "agriAi.kicker": "হাইব্রিড এআই স্যুট · জেমিনি + গ্রোক",
+  "agriAi.title": "হারভকিউ অ্যাগ্রি এআই সহকারী",
+  "agriAi.subtitle": "আবহাওয়া-সমর্থিত তামিলনাড়ু ফসল নির্দেশিকা, প্রাক-ক্রয় শস্য পরীক্ষা, ভয়েস প্রশ্নোত্তর এবং লাইভ এমএসপি অন্তর্দৃষ্টি।",
+  "agriAi.disclaimer": "এআই-সমর্থিত নির্দেশিকা-আপনার স্থানীয় কৃষি কর্মকর্তা/ডিপিসির সাথে যাচাই করুন।",
+  "agriAi.tab.crops": "শস্য সুপারিশকারী",
+  "agriAi.tab.weather": "বৃষ্টির ঝুঁকি ও ফলন",
+  "agriAi.tab.vision": "ফটো চেক",
+  "agriAi.tab.voice": "ভয়েস সহকারী",
+  "agriAi.tab.insights": "অপেক্ষা করুন এবং এমএসপি অন্তর্দৃষ্টি"
 }

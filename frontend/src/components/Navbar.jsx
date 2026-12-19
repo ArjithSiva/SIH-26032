@@ -132,6 +132,7 @@ export default function Navbar() {
           { to: '/farmer/book', label: t('nav.bookSlot') },
           { to: '/farmer/bookings', label: t('nav.myBookings') },
           { to: '/farmer/payments', label: t('nav.payments') },
+          { to: '/farmer/ai', label: t('nav.agriAi') },
           { to: '/farmer/complaint', label: t('nav.reportIssue') },
         ]
       : !session
@@ -149,6 +150,7 @@ export default function Navbar() {
           { to: '/farmer/book', label: t('nav.bookSlot') },
           { to: '/farmer/bookings', label: t('nav.myBookings') },
           { to: '/farmer/payments', label: t('nav.payments') },
+          { to: '/farmer/ai', label: t('nav.agriAi') },
           { to: '/farmer/complaint', label: t('nav.reportIssue') },
         ]
       : [];

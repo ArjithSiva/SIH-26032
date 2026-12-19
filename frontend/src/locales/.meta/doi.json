@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "New Booking",
   "farmerDashboard.empty": "No bookings yet. Book your first procurement slot to get a QR Gate Pass.",
   "paymentStatus.totalPaid": "Total Paid",
-  "paymentStatus.totalPending": "Pending / Processing"
+  "paymentStatus.totalPending": "Pending / Processing",
+  "nav.agriAi": "Agri AI",
+  "agriAi.kicker": "Hybrid AI Suite · Gemini + Groq",
+  "agriAi.title": "HarvQ Agri AI Assistant",
+  "agriAi.subtitle": "Weather-backed Tamil Nadu crop guidance, pre-procurement grain checks, voice Q&A, and live MSP insights.",
+  "agriAi.disclaimer": "AI-assisted guidance — verify with your local agri officer / DPC.",
+  "agriAi.tab.crops": "Crop Recommender",
+  "agriAi.tab.weather": "Rain Risk & Yield",
+  "agriAi.tab.vision": "Photo Check",
+  "agriAi.tab.voice": "Voice Assistant",
+  "agriAi.tab.insights": "Wait & MSP Insights"
 }
