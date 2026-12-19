@@ -1,4 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
+import ThemedSelect from './ThemedSelect.jsx';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTHS = [
@@ -42,7 +44,7 @@ function parseNumericDate(str) {
 
 /**
  * Option A Earthy Modern Civic-Agri calendar-only date picker.
- * Includes fast Month & Year dropdown jumps (great for DOBs & future dates)
+ * Uses custom ThemedSelect Month & Year dropdowns (zero native <select> popups)
  * AND a synced numeric DD/MM/YYYY input obeying min/max bounds.
  * Intentionally no 7-day quick buttons.
  */
@@ -71,9 +73,14 @@ export default function ThemedDatePicker({
     const start = Math.min(minYear, maxYear);
     const end = Math.max(minYear, maxYear);
     const years = [];
-    for (let y = end; y >= start; y -= 1) years.push(y);
+    for (let y = end; y >= start; y -= 1) years.push({ value: String(y), label: String(y) });
     return years;
   }, [minYear, maxYear]);
+
+  const monthOptions = useMemo(
+    () => MONTHS.map((m, idx) => ({ value: String(idx), label: m })),
+    []
+  );
 
   const [open, setOpen] = useState(false);
   const [numericText, setNumericText] = useState(() => formatNumeric(value));
@@ -123,7 +130,7 @@ export default function ThemedDatePicker({
       return;
     }
     const iso = parseNumericDate(raw);
-    if (!iso) return; // Wait until full valid DD/MM/YYYY is entered
+    if (!iso) return;
     if (isOutOfRange(iso)) {
       setNumericError('Date is outside allowed range');
       return;
@@ -174,57 +181,49 @@ export default function ThemedDatePicker({
           onClick={() => !disabled && setOpen((v) => !v)}
           className="absolute right-2 rounded p-1.5 text-primary transition-colors hover:bg-primary-light"
         >
-          <svg width="18" height="18" viewBox="0 0 20 20" fill="none" aria-hidden="true">
-            <rect x="3" y="4.5" width="14" height="12.5" rx="2" stroke="currentColor" strokeWidth="1.8" />
-            <path d="M3 8.5h14M7 2.5v3M13 2.5v3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-          </svg>
+          <Calendar className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
 
       {numericError && <p className="mt-1 text-[12px] font-medium text-danger">{numericError}</p>}
 
       {open && (
-        <div className="absolute z-40 mt-1.5 w-[296px] rounded-lg border-[1.5px] border-border-strong bg-surface p-3 shadow-card-hover animate-pop-in">
-          {/* Fast Month + Year Jump Controls */}
+        <div className="absolute z-40 mt-1.5 w-[312px] rounded-lg border-[1.5px] border-border-strong bg-surface p-3 shadow-card-hover animate-pop-in">
+          {/* Custom Option A Month + Year Dropdowns (zero native <select>) */}
           <div className="mb-2.5 flex items-center gap-1.5">
             <button
               type="button"
               onClick={() => setViewDate(new Date(year, month - 1, 1))}
-              className="rounded border border-border px-2 py-1 text-p2 font-bold text-ink hover:bg-surface-alt"
+              className="rounded border border-border-strong bg-paper p-1.5 text-ink hover:border-primary hover:bg-primary-light hover:text-primary"
               aria-label="Previous month"
             >
-              ‹
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
 
-            <select
-              aria-label="Select month"
-              value={month}
-              onChange={(e) => setViewDate(new Date(year, Number(e.target.value), 1))}
-              className="flex-1 rounded border border-border-strong bg-paper px-2 py-1 text-[13px] font-semibold text-ink focus:border-primary focus:outline-none"
-            >
-              {MONTHS.map((m, idx) => (
-                <option key={m} value={idx}>{m}</option>
-              ))}
-            </select>
+            <ThemedSelect
+              ariaLabel="Select month"
+              value={String(month)}
+              options={monthOptions}
+              onChange={(m) => setViewDate(new Date(year, Number(m), 1))}
+              className="flex-1 [&_button]:px-2.5 [&_button]:py-1.5 [&_button]:text-[13px] [&_button]:font-semibold"
+            />
 
-            <select
-              aria-label="Select year"
-              value={year}
-              onChange={(e) => setViewDate(new Date(Number(e.target.value), month, 1))}
-              className="w-[82px] rounded border border-border-strong bg-paper px-2 py-1 font-mono text-[13px] font-semibold text-ink focus:border-primary focus:outline-none"
-            >
-              {yearOptions.map((y) => (
-                <option key={y} value={y}>{y}</option>
-              ))}
-            </select>
+            <ThemedSelect
+              ariaLabel="Select year"
+              value={String(year)}
+              options={yearOptions}
+              searchable={yearOptions.length > 8}
+              onChange={(y) => setViewDate(new Date(Number(y), month, 1))}
+              className="w-[88px] [&_button]:px-2 [&_button]:py-1.5 [&_button]:font-mono [&_button]:text-[13px] [&_button]:font-semibold"
+            />
 
             <button
               type="button"
               onClick={() => setViewDate(new Date(year, month + 1, 1))}
-              className="rounded border border-border px-2 py-1 text-p2 font-bold text-ink hover:bg-surface-alt"
+              className="rounded border border-border-strong bg-paper p-1.5 text-ink hover:border-primary hover:bg-primary-light hover:text-primary"
               aria-label="Next month"
             >
-              ›
+              <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
 

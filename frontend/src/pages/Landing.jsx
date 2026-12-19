@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { ArrowRight, Calendar } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { AnimatedContent, FadeContent, CountUp, SplitText } from '../components/reactbits/index.js';
@@ -69,13 +70,13 @@ export default function Landing() {
         <img
           src="/images/hero-paddy-field.jpg"
           alt="Lush green paddy fields in Tamil Nadu during harvest season"
-          className="absolute inset-0 h-full w-full object-cover opacity-25"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
           className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(105deg, rgba(20, 83, 45, 0.96) 0%, rgba(20, 83, 45, 0.88) 55%, rgba(20, 83, 45, 0.62) 100%)',
+              'linear-gradient(90deg, rgba(20, 83, 45, 0.78) 0%, rgba(20, 83, 45, 0.48) 55%, rgba(20, 83, 45, 0.16) 100%)',
           }}
         />
 
@@ -107,14 +108,17 @@ export default function Landing() {
                   to="/ivr"
                   className="btn border-[1.5px] border-accent-light/50 bg-transparent text-accent-light hover:bg-white/10"
                 >
-                  Try IVR Simulator →
+                  Try IVR Simulator
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
               </div>
               <Link
                 to="/centres/schedules"
-                className="mt-4 inline-block text-p2 font-bold text-accent-light underline underline-offset-4 hover:text-white"
+                className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/20 px-4 py-1.5 text-p2 font-semibold text-white no-underline backdrop-blur-[2px] transition-colors hover:border-accent-light hover:bg-white/20"
               >
-                {t('nav.centres')} (no login required) →
+                <Calendar className="h-4 w-4 text-accent-light" aria-hidden="true" />
+                <span>{t('nav.centres')} (no login required)</span>
+                <ArrowRight className="h-4 w-4 text-accent-light" aria-hidden="true" />
               </Link>
             </FadeContent>
           </div>

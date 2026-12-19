@@ -58,20 +58,21 @@ export default function About() {
 
   return (
     <div className="bg-paper text-ink">
-      {/* Header Band */}
-      <section className="relative overflow-hidden border-b border-border bg-primary text-white">
+      {/* Full-Bleed Edge-to-Edge Header Band (no inner tinted box) */}
+      <section className="relative w-full overflow-hidden border-b border-border bg-primary text-white">
         <img
-          src="/images/hero-paddy-field.jpg"
-          alt="Green paddy fields in Tamil Nadu"
-          className="absolute inset-0 h-full w-full object-cover opacity-20"
+          src="/images/about-banner.jpg"
+          alt="Golden-hour green rice sheaves in a paddy field"
+          className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
-          className="relative mx-auto max-w-6xl px-5 py-14 md:py-18"
+          className="absolute inset-0"
           style={{
             background:
-              'linear-gradient(105deg, rgba(20, 83, 45, 0.92) 0%, rgba(20, 83, 45, 0.78) 100%)',
+              'linear-gradient(90deg, rgba(20, 83, 45, 0.72) 0%, rgba(20, 83, 45, 0.42) 55%, rgba(20, 83, 45, 0.12) 100%)',
           }}
-        >
+        />
+        <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-20">
           <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
             {t('about.eyebrow') || 'About HarvQ'}
           </p>
@@ -119,8 +120,8 @@ export default function About() {
         <AnimatedContent>
           <div className="grid overflow-hidden rounded-lg border border-border bg-surface shadow-card md:grid-cols-2">
             <img
-              src="/images/harvest-grains.jpg"
-              alt="Harvested paddy crop being collected in an Indian farm field"
+              src="/images/about-ground-reality.jpg"
+              alt="Farmers transplanting paddy seedlings in Tamil Nadu"
               loading="lazy"
               className="h-64 w-full object-cover md:h-full"
             />
@@ -195,8 +196,8 @@ export default function About() {
               </div>
             </div>
             <img
-              src="/images/mandi-sacks.jpg"
-              alt="Rice grain sacks ready for procurement"
+              src="/images/about-procurement.jpg"
+              alt="Ripening grain stalks in farmland ready for harvest"
               loading="lazy"
               className="h-52 w-full rounded-lg object-cover"
             />
