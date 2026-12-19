@@ -18,8 +18,12 @@ function classifyCapabilities(id) {
   if (/whisper/.test(lower)) return ['stt'];
   if (/guard|tts|orpheus|embed|rerank|playai|distil/i.test(lower)) return [];
   const caps = ['chat', 'json'];
-  if (/vision|llama-4-scout|llama-4-maverick|llava/i.test(lower)) caps.push('vision');
+  if (/vision|\bvl\b|qwen3\.8|muse-spark|llama-4-scout|llama-4-maverick|llava/i.test(lower)) caps.push('vision');
   return caps;
+}
+
+function isReasoningModel(id) {
+  return /qwen3|gpt-oss|deepseek-r1|reasoning/i.test(id);
 }
 
 function scoreModel(id, caps) {
@@ -124,6 +128,7 @@ async function generate({
         temperature,
         max_tokens: maxTokens,
         ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
+        ...(jsonMode && isReasoningModel(model.id) ? { reasoning_format: 'hidden' } : {}),
       };
 
       const { data } = await axios.post(`${BASE_URL}/chat/completions`, body, {

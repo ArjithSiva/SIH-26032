@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "नवीन आरक्षण",
   "farmerDashboard.empty": "अद्याप आरक्षण झालेले नाही. क्यू. आर. गेट पास मिळवण्यासाठी तुमचा पहिला खरेदीचा स्लॉट बुक करा.",
   "paymentStatus.totalPaid": "एकूण भरणा",
-  "paymentStatus.totalPending": "प्रलंबित/प्रक्रिया"
+  "paymentStatus.totalPending": "प्रलंबित/प्रक्रिया",
+  "nav.agriAi": "कृषी एआय",
+  "agriAi.kicker": "संकरीत ए. आय. सूट · मिथुन + ग्रोक",
+  "agriAi.title": "हार्वक्यू एग्री ए. आय. सहाय्यक",
+  "agriAi.subtitle": "हवामान-समर्थित तामिळनाडू पीक मार्गदर्शन, पूर्व-खरेदी धान्य तपासणी, आवाजी प्रश्न आणि उत्तर आणि थेट एमएसपी अंतर्दृष्टी.",
+  "agriAi.disclaimer": "ए. आय.-सहाय्यित मार्गदर्शन-तुमच्या स्थानिक कृषी अधिकारी/डी. पी. सी. कडे पडताळणी करा.",
+  "agriAi.tab.crops": "पीक शिफारस",
+  "agriAi.tab.weather": "पावसाचा धोका आणि उत्पादन",
+  "agriAi.tab.vision": "फोटो तपासा",
+  "agriAi.tab.voice": "आवाज सहाय्यक",
+  "agriAi.tab.insights": "प्रतीक्षा आणि एम. एस. पी. अंतर्दृष्टी"
 }

@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "નવું બુકિંગ",
   "farmerDashboard.empty": "હજુ સુધી કોઈ બુકિંગ થયું નથી. ક્યુ. આર. ગેટ પાસ મેળવવા માટે તમારો પહેલો ખરીદીનો સ્લોટ બુક કરો.",
   "paymentStatus.totalPaid": "કુલ ચૂકવેલ રકમ",
-  "paymentStatus.totalPending": "બાકી/પ્રક્રિયા"
+  "paymentStatus.totalPending": "બાકી/પ્રક્રિયા",
+  "nav.agriAi": "કૃષિ એઆઇ",
+  "agriAi.kicker": "હાઇબ્રિડ AI સ્યુટ · જેમિની + ગ્રોક",
+  "agriAi.title": "હાર્વક્યુ એગ્રી એઆઇ સહાયક",
+  "agriAi.subtitle": "હવામાન આધારિત તમિલનાડુ પાક માર્ગદર્શન, પૂર્વ-પ્રાપ્તિ અનાજની તપાસ, અવાજ પ્રશ્નોત્તર અને જીવંત એમ. એસ. પી. આંતરદૃષ્ટિ.",
+  "agriAi.disclaimer": "એ. આઈ. સહાયિત માર્ગદર્શન-તમારા સ્થાનિક કૃષિ અધિકારી/ડી. પી. સી. સાથે ચકાસો.",
+  "agriAi.tab.crops": "પાકની ભલામણ",
+  "agriAi.tab.weather": "વરસાદનું જોખમ અને ઉપજ",
+  "agriAi.tab.vision": "ફોટો તપાસો",
+  "agriAi.tab.voice": "અવાજ સહાયક",
+  "agriAi.tab.insights": "રાહ જુઓ અને એમએસપી આંતરદૃષ્ટિ"
 }

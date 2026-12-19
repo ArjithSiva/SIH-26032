@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "নতুন বুকিং",
   "farmerDashboard.empty": "এতিয়ালৈকে কোনো বুকিং হোৱা নাই। কিউ. আৰ. গেট পাছ পাবলৈ আপোনাৰ প্ৰথম ক্ৰয় স্লট বুক কৰক।",
   "paymentStatus.totalPaid": "মুঠ পৰিশোধ কৰা",
-  "paymentStatus.totalPending": "বাকী/প্ৰক্ৰিয়াকৰণ"
+  "paymentStatus.totalPending": "বাকী/প্ৰক্ৰিয়াকৰণ",
+  "nav.agriAi": "কৃষি এআই",
+  "agriAi.kicker": "হাইব্ৰিড এআই চুইট · জেমিনি + গ্ৰক",
+  "agriAi.title": "হাৰ্ভকিউ এগ্ৰি এআই সহকাৰী",
+  "agriAi.subtitle": "বতৰ-সমৰ্থিত তামিলনাডু শস্য নিৰ্দেশনা, পূৰ্ব-ক্ৰয় শস্য পৰীক্ষা, ভইচ প্ৰশ্ন আৰু উত্তৰ, আৰু লাইভ এমএছপি অন্তৰ্দৃষ্টি।",
+  "agriAi.disclaimer": "এআই-সহায়ক নিৰ্দেশনা-আপোনাৰ স্থানীয় কৃষি বিষয়া/ডিপিসিৰ সৈতে পৰীক্ষা কৰক।",
+  "agriAi.tab.crops": "শস্য পৰামৰ্শদাতা",
+  "agriAi.tab.weather": "বৰষুণৰ আশংকা আৰু উৎপাদন",
+  "agriAi.tab.vision": "ফটো পৰীক্ষা কৰক",
+  "agriAi.tab.voice": "কণ্ঠ সহায়ক",
+  "agriAi.tab.insights": "অপেক্ষা আৰু এমএছপি অন্তৰ্দৃষ্টি"
 }

@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "نوٚو بکنگ۔",
   "farmerDashboard.empty": "وینکینس چھنہٕ کانٛہہ بک۔ کیو آر گیٹ پاس حٲصل کرنہٕ باپتھ کٔرو پنن گۄڈنیوک خریدٲری سلاٹ بک۔",
   "paymentStatus.totalPaid": "کل ادا شدہ رقم",
-  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ"
+  "paymentStatus.totalPending": "زیر التواء/پروسیسنگ",
+  "nav.agriAi": "اگری اے۔",
+  "agriAi.kicker": "ہائبرڈ AI سویٹ · Gemini + Groq",
+  "agriAi.title": "ہاروق ایگری اے آۓ اسسٹنٹ",
+  "agriAi.subtitle": "موسم کہ مدتہٕ سۭتہ تامل ناڈوٗ فصلٕچ ہدایت، خریدٲری برٛونٛہہ اناجٕچ جانچ، آوازس منٛز سوال و جواب، تہٕ ایم ایس پی ہٕچ جٲیز بصیرت۔",
+  "agriAi.disclaimer": "اے آٮٔی یٕک مدتہٕ سۭتۍ ہیٚچھناو پننہ مقٲمی زرعی افسرس/ڈی پی سی یس سۭتۍ تصدیٖق کٔرتھ۔",
+  "agriAi.tab.crops": "فصلہٕ تجویز کرن وول",
+  "agriAi.tab.weather": "بارشک خطرٕ تہٕ پٲداوار",
+  "agriAi.tab.vision": "فوٹو چیک۔",
+  "agriAi.tab.voice": "وائس اسسٹنٹ",
+  "agriAi.tab.insights": "ٹھہرو تہٕ ایم ایس پی انسائٹس"
 }

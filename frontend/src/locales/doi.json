@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "नमीं बुकिंग",
   "farmerDashboard.empty": "अजें तक्कर कोई बुकिंग नेईं होई ऐ। क्यू. आर. गेट पास हासल करने आस्तै अपनी पैह्ली खरीद स्लॉट बुक करो।",
   "paymentStatus.totalPaid": "कुल भुगतान कीता गेआ",
-  "paymentStatus.totalPending": "बकाया/प्रक्रिया"
+  "paymentStatus.totalPending": "बकाया/प्रक्रिया",
+  "nav.agriAi": "ऐग्री एआई",
+  "agriAi.kicker": "हाइब्रिड एआई सूट · मिथुन + ग्रोक",
+  "agriAi.title": "हार्वक्यू एग्री एआई सहायक",
+  "agriAi.subtitle": "मौसम-समर्थित तमिलनाडु फसल मार्गदर्शन, पूर्व-खरीद अनाज जांच, अवाज सवाल-जवाब, ते लाइव एम. एस. पी. अंतर्दृष्टि।",
+  "agriAi.disclaimer": "एआई-मददगार मार्गदर्शन-अपने स्थानी खेतीबाड़ी अधिकारी/डी. पी. सी. कन्नै तसदीक करो।",
+  "agriAi.tab.crops": "फसल अनुशंसा",
+  "agriAi.tab.weather": "बरखा दा खतरा ते उपज",
+  "agriAi.tab.vision": "फोटो चैक्क करो",
+  "agriAi.tab.voice": "अवाज सहायक",
+  "agriAi.tab.insights": "इंतजार करो ते एम. एस. पी. अंतर्दृष्टि"
 }

@@ -683,5 +683,15 @@
   "farmerDashboard.newBooking": "नवी आरक्षण",
   "farmerDashboard.empty": "अजून बुकींग जावंक ना. क्यू. आर. गेट पास मेळोवपा खातीर तुमचो पयलो खरेदी स्लॉट बूक करात.",
   "paymentStatus.totalPaid": "वट्ट फारीक केल्लें",
-  "paymentStatus.totalPending": "प्रलंबित/प्रक्रिया"
+  "paymentStatus.totalPending": "प्रलंबित/प्रक्रिया",
+  "nav.agriAi": "कृषी एआय",
+  "agriAi.kicker": "हायब्रीड एआय सूट · जेमिनी + ग्रॉक",
+  "agriAi.title": "हार्वक्यू एग्री एआय सहाय्यक",
+  "agriAi.subtitle": "हवामान-समर्थीत तमिळनाडू पीक मार्गदर्शन, खरेदी पयलीं धान्य तपासणी, आवाजी प्रश्नोत्तर, आनी थेट एम. एस. पी. अंतर्दृष्टी.",
+  "agriAi.disclaimer": "ए. आय. च्या आदारान मार्गदर्शन-तुमच्या थळाव्या कृषी अधिकाऱ्या कडेन/डी. पी. सी. कडेन खात्री करात.",
+  "agriAi.tab.crops": "पीक सुचोवणी",
+  "agriAi.tab.weather": "पावसाचो धोको आनी उत्पन्न",
+  "agriAi.tab.vision": "फोटो तपास",
+  "agriAi.tab.voice": "आवाज सहाय्यक",
+  "agriAi.tab.insights": "वाट पळयात आनी एमएसपी अंतर्दृष्टी"
 }
