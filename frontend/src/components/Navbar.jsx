@@ -160,6 +160,7 @@ export default function Navbar() {
     { to: '/about', label: t('nav.about') },
     ...(!session ? [{ to: '/farmer/register', label: t('nav.register') }] : []),
     { to: '/centres/schedules', label: t('nav.centres') },
+    { to: '/centres/map', label: t('centreMap.navLabel') },
     { to: '/ivr', label: t('nav.ivrDemo') },
   ];
 

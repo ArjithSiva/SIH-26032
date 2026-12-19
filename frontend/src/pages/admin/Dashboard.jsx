@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { resolveFileUrl } from '../../utils/fileUrl.js';
@@ -7,8 +7,11 @@ import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { MotionDiv, MotionForm, MotionButton, cardMotion, cardMotionTap, sectionMotion } from '../../components/motion.js';
 
+const AdminAnalytics = lazy(() => import('../../components/AdminAnalytics.jsx'));
+
 const TAB_KEYS = [
   { key: 'Overview', label: 'adminDashboard.tab.overview' },
+  { key: 'Analytics', label: 'adminDashboard.tab.analytics' },
   { key: 'Centres', label: 'adminDashboard.tab.centres' },
   { key: 'Crop rates', label: 'adminDashboard.tab.cropRates' },
   { key: 'Complaints', label: 'adminDashboard.tab.complaints' },
@@ -898,6 +901,11 @@ export default function AdminDashboard() {
 
       <div className="mt-6">
         {tab === 'Overview' && <OverviewTab t={t} />}
+        {tab === 'Analytics' && (
+          <Suspense fallback={<div className="card text-p2 text-muted">{t('common.loading')}</div>}>
+            <AdminAnalytics t={t} />
+          </Suspense>
+        )}
         {tab === 'Centres' && <CentresTab t={t} />}
         {tab === 'Crop rates' && <CropRatesTab t={t} />}
         {tab === 'Complaints' && <ComplaintsTab t={t} />}

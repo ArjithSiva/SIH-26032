@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "વરસાદનું જોખમ અને ઉપજ",
   "agriAi.tab.vision": "ફોટો તપાસો",
   "agriAi.tab.voice": "અવાજ સહાયક",
-  "agriAi.tab.insights": "રાહ જુઓ અને એમએસપી આંતરદૃષ્ટિ"
+  "agriAi.tab.insights": "રાહ જુઓ અને એમએસપી આંતરદૃષ્ટિ",
+  "qrGatePass.shareWhatsapp": "વોટ્સઅપ પર શેર કરો",
+  "officerScanner.title": "સ્કેન ગેટ પાસ ક્યુઆર",
+  "officerScanner.openButton": "સ્કેન ક્યુઆર",
+  "officerScanner.manualLabel": "અથવા ટોકન જાતે દાખલ કરો",
+  "officerScanner.checkInNow": "ચેક ઇન ખેડૂત",
+  "centreMap.title": "રાજ્યવ્યાપી ડી. પી. સી. નકશો",
+  "centreMap.subtitle": "સમગ્ર તમિલનાડુમાં તમામ ખુલ્લા ટી. એન. સી. એસ. સી. પ્રત્યક્ષ ખરીદી કેન્દ્રોનું અન્વેષણ કરો.",
+  "centreMap.viewButton": "રાજ્યવ્યાપી નકશો જુઓ",
+  "centreMap.navLabel": "ડીપીસી નકશો",
+  "kiosk.liveBoard": "લાઇવ યાર્ડ ટોકન બોર્ડ",
+  "kiosk.nowServing": "હવે સેવા આપી રહ્યા છીએ",
+  "kiosk.nextUp": "આગળ",
+  "kiosk.openButton": "યાર્ડ કિઓસ્ક",
+  "adminDashboard.tab.analytics": "વિશ્લેષણ"
 }

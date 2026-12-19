@@ -220,6 +220,23 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
+## Phase 7 progress (branch `phase-7-sih-extras`, pending merge)
+- **All 6 SIH High-Impact Extras Built (100% free-tier, Option A styled, zero emojis, zero native `<select>`):**
+  1. **WhatsApp-Shareable Gate Pass (`frontend/src/components/QRGatePass.jsx`):** Added Option A **Share on WhatsApp** button (`https://wa.me/?text=...` with token, centre, date, slot, crop, est. MSP) beside `window.print()`.
+  2. **Officer Camera QR Scanner (`frontend/src/components/OfficerQRScanner.jsx`, lazy-loaded in `officer/Dashboard.jsx`):** Headless `Html5Qrcode` scanner with clean teardown (`stop()` + `clear()`), camera error handling, manual token fallback, and 1-tap check-in wired to `/api/queue/:bookingId/check-in`.
+  3. **Interactive Statewide DPC Map (`frontend/src/pages/CentreMap.jsx`, route `/centres/map`, lazy-loaded):** Leaflet + OpenStreetMap with **Canvas `L.circleMarker`** for smooth 873-centre rendering, District/Crop `ThemedSelect` filters, popups (hours, crops, directions, Book Slot), plus **View Statewide Map** in `CentreSchedules.jsx` and mobile drawer **DPC Map**.
+  4. **DPC Yard Live Token TV / Kiosk (`frontend/src/pages/KioskDisplay.jsx`, route `/kiosk/:centreCode`, lazy-loaded):** Public, strictly non-PII `GET /api/queue/kiosk/:centreCode` endpoint (`backend/controllers/queueController.js`, `backend/routes/queueRoutes.js`) with ETag polling, fullscreen toggle, clock, **Now Serving**, and **Next Up**. Linked via **Yard Kiosk** on `officer/Dashboard.jsx`.
+  5. **Admin Analytics Charts (`frontend/src/components/AdminAnalytics.jsx`, lazy-loaded in `admin/Dashboard.jsx`):** Recharts **Analytics** tab (top districts bar chart, complaint categories pie, payment status pie) in Option A palette.
+  6. **Env-Gated SIH Judge Demo Quick-Switch Bar (`frontend/src/components/DemoQuickSwitch.jsx`):** Rendered strictly when `VITE_DEMO_MODE === 'true'` (documented in `frontend/.env.example`), hidden while mobile drawer is open (`UIContext`).
+- **22-Language Delta Pass & Lazy Build Verification:**
+  - All 14 new Phase 7 keys translated across all 22 locales in **56s** (`709/709 OK`, `missing=0`, `placeholderMismatches=0`).
+  - Verified `emojis=0`, `0` real native `<select>`, `node --check` on touched backend files, and `cd frontend && npm run build` passed in `7.32s`:
+    - `KioskDisplay`: `6.19 kB` (`1.93 kB` gz)
+    - `CentreMap`: `154.51 kB` (`45.36 kB` gz) + `15.04 kB` CSS
+    - `OfficerQRScanner`: `339.16 kB` (`101.67 kB` gz)
+    - `AdminAnalytics`: `459.44 kB` (`131.96 kB` gz)
+    - `index`: `1,635.76 kB` (`537.33 kB` gz)
+
 ## Phase 5 progress (branch `phase-5-ai`, merged into `main`)
 - **Hybrid AI Backend (`backend/services/ai/`, `backend/routes/aiRoutes.js`, `backend/models/AiQuota.js`):**
   - Dynamic runtime model discovery (`GET /api/ai/models`, 1h cache, capability tags: `chat`, `json`, `vision`, `stt`) — zero hardcoded model IDs, zero faked responses.

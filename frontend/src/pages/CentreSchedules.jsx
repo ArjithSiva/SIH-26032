@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Clock, Search, Wheat } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { Clock, Map as MapIcon, Search, Wheat } from 'lucide-react';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import MapButton from '../components/MapButton.jsx';
@@ -128,10 +129,16 @@ export default function CentreSchedules() {
     <div className="mx-auto max-w-6xl px-5 py-8 md:py-10 animate-fade-in">
       <BackToHomeButton to={isFarmer ? '/farmer/home' : '/welcome'} label={isFarmer ? t('nav.home') : 'Back to Home'} />
 
-      <div className="border-b border-border pb-5">
-        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Direct Procurement Centres</p>
-        <h1 className="mt-1 text-h1">{t('centreSchedules.title')}</h1>
-        <p className="mt-1 text-p2 text-muted">{t('centreSchedules.subtitle')}</p>
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Direct Procurement Centres</p>
+          <h1 className="mt-1 text-h1">{t('centreSchedules.title')}</h1>
+          <p className="mt-1 text-p2 text-muted">{t('centreSchedules.subtitle')}</p>
+        </div>
+        <Link to="/centres/map" className="btn-primary inline-flex items-center gap-2 shrink-0">
+          <MapIcon className="h-4 w-4" aria-hidden="true" />
+          <span>{t('centreMap.viewButton')}</span>
+        </Link>
       </div>
 
       {isFarmer && myCentres.length > 0 && (

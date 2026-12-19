@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "पावसाचो धोको आनी उत्पन्न",
   "agriAi.tab.vision": "फोटो तपास",
   "agriAi.tab.voice": "आवाज सहाय्यक",
-  "agriAi.tab.insights": "वाट पळयात आनी एमएसपी अंतर्दृष्टी"
+  "agriAi.tab.insights": "वाट पळयात आनी एमएसपी अंतर्दृष्टी",
+  "qrGatePass.shareWhatsapp": "व्हॉटसअॅपाचेर शेअर कर",
+  "officerScanner.title": "स्कॅन गेट पास क्यू. आर",
+  "officerScanner.openButton": "क्यू. आर. स्कॅन कर",
+  "officerScanner.manualLabel": "वा हातान टोकन घाल",
+  "officerScanner.checkInNow": "चेक इन शेतकार",
+  "centreMap.title": "राज्यव्यापी डी. पी. सी. नकाश",
+  "centreMap.subtitle": "तमिळनाडूंतलीं सगळीं उक्तीं टी. एन. सी. एस. सी. थेट खरेदी केंद्रां सोदून काड.",
+  "centreMap.viewButton": "राज्याचो नकाशो पळय",
+  "centreMap.navLabel": "डी. पी. सी. नकाश",
+  "kiosk.liveBoard": "लायव्ह यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "आतां सेवा करता",
+  "kiosk.nextUp": "फुडें",
+  "kiosk.openButton": "यार्ड कियोस्क",
+  "adminDashboard.tab.analytics": "विश्लेशण"
 }

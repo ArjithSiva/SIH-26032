@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "बरखा दा खतरा ते उपज",
   "agriAi.tab.vision": "फोटो चैक्क करो",
   "agriAi.tab.voice": "अवाज सहायक",
-  "agriAi.tab.insights": "इंतजार करो ते एम. एस. पी. अंतर्दृष्टि"
+  "agriAi.tab.insights": "इंतजार करो ते एम. एस. पी. अंतर्दृष्टि",
+  "qrGatePass.shareWhatsapp": "वाट्सऐप पर शेयर करो",
+  "officerScanner.title": "स्कैन गेट पास क्यू आर",
+  "officerScanner.openButton": "स्कैन क्यू आर",
+  "officerScanner.manualLabel": "जां मैन्युअल रूप कन्नै टोकन दर्ज करो",
+  "officerScanner.checkInNow": "चैक्क-इन किसान",
+  "centreMap.title": "राज्यव्यापी डी. पी. सी. नक्शा",
+  "centreMap.subtitle": "पूरे तमिलनाडु च सारे खु 'ल्ले टी. ऐन्न. सी. ऐस्स. सी. डायरेक्ट प्रोक्योरमेंट सेंटरें दा पता लाओ।",
+  "centreMap.viewButton": "राज्यव्यापी नक्शा दस्सो",
+  "centreMap.navLabel": "डीपीसी नक्शा",
+  "kiosk.liveBoard": "लाइव यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "हून सेवा करा दा ऐ",
+  "kiosk.nextUp": "अगला अगला",
+  "kiosk.openButton": "यार्ड कियोस्क",
+  "adminDashboard.tab.analytics": "विश्लेषिकी"
 }

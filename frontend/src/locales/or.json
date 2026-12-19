@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "ବର୍ଷା ଆଶଙ୍କା ଏବଂ ଉତ୍ପାଦନ",
   "agriAi.tab.vision": "ଫଟୋ ଯାଞ୍ଚ କରନ୍ତୁ",
   "agriAi.tab.voice": "ସ୍ୱର ସହାୟକ",
-  "agriAi.tab.insights": "ଅପେକ୍ଷା କରନ୍ତୁ ଏବଂ ଏମ୍. ଏସ୍. ପି. ଅନ୍ତର୍ଦୃଷ୍ଟି"
+  "agriAi.tab.insights": "ଅପେକ୍ଷା କରନ୍ତୁ ଏବଂ ଏମ୍. ଏସ୍. ପି. ଅନ୍ତର୍ଦୃଷ୍ଟି",
+  "qrGatePass.shareWhatsapp": "ହ୍ୱାଟ୍ସଆପ୍ରେ ସେୟାର କରନ୍ତୁ",
+  "officerScanner.title": "ସ୍କାନ୍ ଗେଟ୍ ପାସ୍ କ୍ୟୁ. ଆର୍",
+  "officerScanner.openButton": "କ୍ୟୁ. ଆର୍. ସ୍କାନ୍ କରନ୍ତୁ",
+  "officerScanner.manualLabel": "କିମ୍ବା ହାତ ଦ୍ୱାରା ଟୋକେନ୍ ପ୍ରବେଶ କରାନ୍ତୁ",
+  "officerScanner.checkInNow": "କୃଷକଙ୍କୁ ଯାଞ୍ଚ କରନ୍ତୁ",
+  "centreMap.title": "ରାଜ୍ୟବ୍ୟାପୀ ଡିପିସି ମାନଚିତ୍ର",
+  "centreMap.subtitle": "ତାମିଲନାଡ଼ୁରେ ଥିବା ସମସ୍ତ ଖୋଲା ଟି. ଏନ୍. ସି. ଏସ୍. ସି. ପ୍ରତ୍ୟକ୍ଷ କ୍ରୟ କେନ୍ଦ୍ରଗୁଡ଼ିକୁ ଅନ୍ୱେଷଣ କରନ୍ତୁ।",
+  "centreMap.viewButton": "ରାଜ୍ୟବ୍ୟାପୀ ମାନଚିତ୍ର ଦେଖନ୍ତୁ",
+  "centreMap.navLabel": "ଡିପିସି ମାନଚିତ୍ର",
+  "kiosk.liveBoard": "ଲାଇଭ ୟାର୍ଡ ଟୋକେନ୍ ବୋର୍ଡ",
+  "kiosk.nowServing": "ଏବେ ସେବା କରୁଛି",
+  "kiosk.nextUp": "ପରବର୍ତ୍ତୀ",
+  "kiosk.openButton": "ୟାର୍ଡ କିଓସ୍କ",
+  "adminDashboard.tab.analytics": "ବିଶ୍ଳେଷଣ"
 }

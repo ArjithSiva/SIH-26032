@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "ᱫᱟᱜ ᱨᱮᱭᱟᱜ ᱦᱤᱫᱤᱡ ᱟᱨ ᱟᱨᱡᱟᱣ ᱾",
   "agriAi.tab.vision": "ᱪᱤᱛᱟᱹᱨ ᱪᱮᱠ ᱢᱮ ᱾",
   "agriAi.tab.voice": "ᱵᱷᱚᱭᱤᱥ ᱮᱥᱥᱴᱮᱱᱴ ᱾",
-  "agriAi.tab.insights": "ᱨᱤᱦᱤᱴ ᱢᱮ ᱟᱨ ᱮᱢ ᱮᱥ ᱯᱤ ᱨᱮᱭᱟᱜ ᱚᱱᱩᱢᱟᱹᱱ ᱾"
+  "agriAi.tab.insights": "ᱨᱤᱦᱤᱴ ᱢᱮ ᱟᱨ ᱮᱢ ᱮᱥ ᱯᱤ ᱨᱮᱭᱟᱜ ᱚᱱᱩᱢᱟᱹᱱ ᱾",
+  "qrGatePass.shareWhatsapp": "ᱳᱭᱟᱴᱥᱯᱟᱯ ᱨᱮ ᱥᱮᱭᱟᱨ ᱢᱮ ᱾",
+  "officerScanner.title": "ᱥᱠᱮᱱ ᱜᱮᱴ ᱯᱟᱥ ᱠᱩᱭᱤᱭᱟᱨ ᱾",
+  "officerScanner.openButton": "ᱠᱩᱭᱤᱭᱟᱨ ᱥᱠᱮᱱ ᱢᱮ ᱾",
+  "officerScanner.manualLabel": "ᱵᱟᱝᱠᱷᱟᱱ ᱴᱳᱠᱮᱱ ᱫᱚ ᱟᱡᱛᱮ ᱚᱞ ᱢᱮ ᱾",
+  "officerScanner.checkInNow": "ᱪᱤᱠ ᱤᱱ ᱯᱷᱟᱨᱢᱟᱨ ᱾",
+  "centreMap.title": "ᱯᱚᱱᱚᱛ ᱨᱮᱭᱟᱜ ᱰᱤᱯᱤ ᱥᱤ ᱢᱮᱯ ᱾",
+  "centreMap.subtitle": "ᱛᱟᱹᱢᱤᱞᱱᱟᱰᱩ ᱨᱮᱭᱟᱜ ᱥᱟᱱᱟᱢ ᱪᱷᱟᱹᱲ ᱴᱤ ᱮᱱ ᱥᱤ ᱮᱥ ᱥᱤ ᱥᱚᱨᱟᱥᱚᱨᱤ ᱠᱤᱨᱤᱧ ᱛᱟᱞᱢᱟᱠᱚ ᱛᱚᱞᱟᱥ ᱢᱮ ᱾",
+  "centreMap.viewButton": "ᱯᱚᱱᱚᱛ ᱨᱮᱭᱟᱜ ᱢᱮᱯ ᱧᱮᱞ ᱢᱮ ᱾",
+  "centreMap.navLabel": "ᱰᱤᱯᱤ ᱥᱤ ᱢᱮᱯ ᱾",
+  "kiosk.liveBoard": "ᱞᱤᱵᱷ ᱤᱭᱟᱨᱰ ᱴᱳᱠᱮᱱ ᱵᱳᱨᱰ",
+  "kiosk.nowServing": "ᱱᱤᱛ ᱥᱟᱨᱵᱷᱟᱨ ᱦᱩᱭᱩᱜ ᱠᱟᱱᱟ ᱾",
+  "kiosk.nextUp": "ᱛᱟᱭᱚᱢ ᱛᱮᱱᱟᱜ ᱾",
+  "kiosk.openButton": "ᱤᱭᱟᱨᱰ ᱠᱤᱭᱳᱥᱠ",
+  "adminDashboard.tab.analytics": "ᱚᱱᱚᱞᱤᱠᱤᱥ ᱾"
 }

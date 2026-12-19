@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "पावसाचा धोका आणि उत्पादन",
   "agriAi.tab.vision": "फोटो तपासा",
   "agriAi.tab.voice": "आवाज सहाय्यक",
-  "agriAi.tab.insights": "प्रतीक्षा आणि एम. एस. पी. अंतर्दृष्टी"
+  "agriAi.tab.insights": "प्रतीक्षा आणि एम. एस. पी. अंतर्दृष्टी",
+  "qrGatePass.shareWhatsapp": "व्हॉटसअपवर शेअर करा",
+  "officerScanner.title": "गेट पास क्यू. आर. स्कॅन करा",
+  "officerScanner.openButton": "क्यू. आर. स्कॅन करा",
+  "officerScanner.manualLabel": "किंवा स्वहस्ते टोकन प्रविष्ट करा",
+  "officerScanner.checkInNow": "चेक इन शेतकरी",
+  "centreMap.title": "राज्यव्यापी डी. पी. सी. नकाशा",
+  "centreMap.subtitle": "तामिळनाडूमधील सर्व खुल्या टी. एन. सी. एस. सी. थेट खरेदी केंद्रांचा शोध घ्या.",
+  "centreMap.viewButton": "राज्यव्यापी नकाशा पहा",
+  "centreMap.navLabel": "डीपीसी नकाशा",
+  "kiosk.liveBoard": "लाईव्ह यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "आता सेवा करत आहे",
+  "kiosk.nextUp": "पुढील वर",
+  "kiosk.openButton": "यार्ड किऑस्क",
+  "adminDashboard.tab.analytics": "विश्लेषण"
 }

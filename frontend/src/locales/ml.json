@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "മഴയുടെ അപകടസാധ്യതയും വിളവും",
   "agriAi.tab.vision": "ഫോട്ടോ ചെക്ക്",
   "agriAi.tab.voice": "വോയ്സ് അസിസ്റ്റന്റ്",
-  "agriAi.tab.insights": "കാത്തിരിക്കുക & എം. എസ്. പി ഉൾക്കാഴ്ചകൾ"
+  "agriAi.tab.insights": "കാത്തിരിക്കുക & എം. എസ്. പി ഉൾക്കാഴ്ചകൾ",
+  "qrGatePass.shareWhatsapp": "വാട്ട്സ്ആപ്പിൽ പങ്കുവയ്ക്കുക",
+  "officerScanner.title": "സ്കാൻ ഗേറ്റ് പാസ് ക്യുആർ",
+  "officerScanner.openButton": "ക്യുആർ സ്കാൻ ചെയ്യുക",
+  "officerScanner.manualLabel": "അല്ലെങ്കിൽ ടോക്കൺ സ്വമേധയാ നൽകുക",
+  "officerScanner.checkInNow": "ചെക്ക് ഇൻ കർഷകൻ",
+  "centreMap.title": "സംസ്ഥാനവ്യാപക ഡിപിസി ഭൂപടം",
+  "centreMap.subtitle": "തമിഴ്നാട്ടിലുടനീളമുള്ള എല്ലാ തുറന്ന ടിഎൻസിഎസ്സി നേരിട്ടുള്ള സംഭരണ കേന്ദ്രങ്ങളും പര്യവേക്ഷണം ചെയ്യുക.",
+  "centreMap.viewButton": "സംസ്ഥാനവ്യാപകമായ ഭൂപടം കാണുക",
+  "centreMap.navLabel": "ഡിപിസി മാപ്പ്",
+  "kiosk.liveBoard": "ലൈവ് യാർഡ് ടോക്കൺ ബോർഡ്",
+  "kiosk.nowServing": "ഇപ്പോൾ സേവിക്കുന്നു",
+  "kiosk.nextUp": "അടുത്തത്",
+  "kiosk.openButton": "യാർഡ് കിയോസ്ക്",
+  "adminDashboard.tab.analytics": "വിശകലനം"
 }

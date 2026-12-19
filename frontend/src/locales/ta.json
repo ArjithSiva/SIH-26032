@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "மழை அபாயம் மற்றும் விளைச்சல்",
   "agriAi.tab.vision": "புகைப்படச் சரிபார்ப்பு",
   "agriAi.tab.voice": "குரல் உதவியாளர்",
-  "agriAi.tab.insights": "காத்திருங்கள் & எம். எஸ். பி நுண்ணறிவு"
+  "agriAi.tab.insights": "காத்திருங்கள் & எம். எஸ். பி நுண்ணறிவு",
+  "qrGatePass.shareWhatsapp": "வாட்ஸ்அப்பில் பகிரவும்",
+  "officerScanner.title": "ஸ்கேன் கேட் பாஸ் கியூஆர்",
+  "officerScanner.openButton": "ஸ்கேன் கியூஆர்",
+  "officerScanner.manualLabel": "அல்லது கையால் டோக்கனை உள்ளிடவும்",
+  "officerScanner.checkInNow": "விவசாயியை சரிபார்க்கவும்",
+  "centreMap.title": "மாநில அளவிலான டி. பி. சி வரைபடம்",
+  "centreMap.subtitle": "தமிழ்நாடு முழுவதும் உள்ள அனைத்து திறந்தவெளி டிஎன்சிஎஸ்சி நேரடி கொள்முதல் மையங்களையும் ஆராயுங்கள்.",
+  "centreMap.viewButton": "மாநிலம் தழுவிய வரைபடத்தைக் காண்க",
+  "centreMap.navLabel": "டி. பி. சி வரைபடம்",
+  "kiosk.liveBoard": "லைவ் யார்ட் டோக்கன் பலகை",
+  "kiosk.nowServing": "இப்போது சேவை செய்கிறார்",
+  "kiosk.nextUp": "அடுத்தது",
+  "kiosk.openButton": "யார்டு கியோஸ்க்",
+  "adminDashboard.tab.analytics": "பகுப்பாய்வு"
 }

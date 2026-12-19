@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "बरखाक खतरा आ उपज",
   "agriAi.tab.vision": "फोटो चेक करू",
   "agriAi.tab.voice": "आवाज सहायक",
-  "agriAi.tab.insights": "प्रतीक्षा आ एम. एस. पी. अंतर्दृष्टि"
+  "agriAi.tab.insights": "प्रतीक्षा आ एम. एस. पी. अंतर्दृष्टि",
+  "qrGatePass.shareWhatsapp": "वाट्सऐप पर शेयर करू",
+  "officerScanner.title": "स्कैन गेट पास क्यू आर",
+  "officerScanner.openButton": "स्कैन क्यू. आर",
+  "officerScanner.manualLabel": "वा टोकन हाथसँ दर्ज करू",
+  "officerScanner.checkInNow": "चेक इन किसान",
+  "centreMap.title": "राज्यव्यापी डीपीसी मानचित्र",
+  "centreMap.subtitle": "पूरा तमिलनाडुमे सबटा खुला टीएनसीएससी प्रत्यक्ष खरीद केंद्रक अन्वेषण करू।",
+  "centreMap.viewButton": "राज्यव्यापी मानचित्र देखू",
+  "centreMap.navLabel": "डीपीसी मानचित्र",
+  "kiosk.liveBoard": "लाइव यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "आब सेवा करैत छी",
+  "kiosk.nextUp": "अगिला",
+  "kiosk.openButton": "यार्ड कियोस्क",
+  "adminDashboard.tab.analytics": "विश्लेषण"
 }

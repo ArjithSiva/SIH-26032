@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "వర్ష ప్రమాదం మరియు దిగుబడి",
   "agriAi.tab.vision": "ఫోటో చెక్",
   "agriAi.tab.voice": "వాయిస్ అసిస్టెంట్",
-  "agriAi.tab.insights": "వేచి ఉండండి & ఎంఎస్పి అంతర్దృష్టులు"
+  "agriAi.tab.insights": "వేచి ఉండండి & ఎంఎస్పి అంతర్దృష్టులు",
+  "qrGatePass.shareWhatsapp": "వాట్సాప్లో షేర్ చేయండి",
+  "officerScanner.title": "స్కాన్ గేట్ పాస్ క్యూఆర్",
+  "officerScanner.openButton": "క్యూఆర్ స్కాన్ చేయండి",
+  "officerScanner.manualLabel": "లేదా టోకెన్ను మానవీయంగా నమోదు చేయండి",
+  "officerScanner.checkInNow": "చెక్ ఇన్ రైతు",
+  "centreMap.title": "రాష్ట్రవ్యాప్త డిపిసి మ్యాప్",
+  "centreMap.subtitle": "తమిళనాడు అంతటా అన్ని ఓపెన్ టిఎన్సిఎస్సి డైరెక్ట్ ప్రొక్యూర్మెంట్ సెంటర్లను అన్వేషించండి.",
+  "centreMap.viewButton": "రాష్ట్రవ్యాప్త పటాన్ని చూడండి",
+  "centreMap.navLabel": "డిపిసి మ్యాప్",
+  "kiosk.liveBoard": "లైవ్ యార్డ్ టోకెన్ బోర్డు",
+  "kiosk.nowServing": "ఇప్పుడు సేవలందిస్తున్నారు",
+  "kiosk.nextUp": "తదుపరి అప్",
+  "kiosk.openButton": "యార్డ్ కియోస్క్",
+  "adminDashboard.tab.analytics": "విశ్లేషణలు"
 }

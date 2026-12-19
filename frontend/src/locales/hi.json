@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "वर्षा का जोखिम और उपज",
   "agriAi.tab.vision": "फोटो चेक करें",
   "agriAi.tab.voice": "आवाज सहायक",
-  "agriAi.tab.insights": "प्रतीक्षा करें और एम. एस. पी. अंतर्दृष्टि"
+  "agriAi.tab.insights": "प्रतीक्षा करें और एम. एस. पी. अंतर्दृष्टि",
+  "qrGatePass.shareWhatsapp": "वॉट्सऐप पर शेयर करें",
+  "officerScanner.title": "स्कैन गेट पास क्यू. आर",
+  "officerScanner.openButton": "स्कैन क्यू. आर",
+  "officerScanner.manualLabel": "या टोकन को हाथ से दर्ज करें",
+  "officerScanner.checkInNow": "चेक इन किसान",
+  "centreMap.title": "राज्यव्यापी डी. पी. सी. मानचित्र",
+  "centreMap.subtitle": "पूरे तमिलनाडु में सभी खुले टी. एन. सी. एस. सी. प्रत्यक्ष खरीद केंद्रों का अन्वेषण करें।",
+  "centreMap.viewButton": "राज्यव्यापी मानचित्र देखें",
+  "centreMap.navLabel": "डीपीसी नक्शा",
+  "kiosk.liveBoard": "लाइव यार्ड टोकन बोर्ड",
+  "kiosk.nowServing": "अब सेवा कर रहे हैं",
+  "kiosk.nextUp": "अगला ऊपर",
+  "kiosk.openButton": "यार्ड कियोस्क",
+  "adminDashboard.tab.analytics": "विश्लेषण"
 }

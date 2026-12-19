@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "ਮੀਂਹ ਦਾ ਖ਼ਤਰਾ ਅਤੇ ਪੈਦਾਵਾਰ",
   "agriAi.tab.vision": "ਫੋਟੋ ਚੈੱਕ",
   "agriAi.tab.voice": "ਆਵਾਜ਼ ਸਹਾਇਕ",
-  "agriAi.tab.insights": "ਉਡੀਕ ਕਰੋ ਅਤੇ ਐੱਮਐੱਸਪੀ ਅੰਤਰਦ੍ਰਿਸ਼ਟੀ"
+  "agriAi.tab.insights": "ਉਡੀਕ ਕਰੋ ਅਤੇ ਐੱਮਐੱਸਪੀ ਅੰਤਰਦ੍ਰਿਸ਼ਟੀ",
+  "qrGatePass.shareWhatsapp": "ਵਟਸਐਪ 'ਤੇ ਸਾਂਝਾ ਕਰੋ",
+  "officerScanner.title": "ਸਕੈਨ ਗੇਟ ਪਾਸ ਕਿਊ ਆਰ",
+  "officerScanner.openButton": "ਸਕੈਨ ਕਿਊ. ਆਰ",
+  "officerScanner.manualLabel": "ਜਾਂ ਟੋਕਨ ਹੱਥੀਂ ਦਰਜ ਕਰੋ",
+  "officerScanner.checkInNow": "ਕਿਸਾਨ ਵਿੱਚ ਜਾਂਚ ਕਰੋ",
+  "centreMap.title": "ਰਾਜ ਵਿਆਪੀ ਡੀ. ਪੀ. ਸੀ. ਨਕਸ਼ਾ",
+  "centreMap.subtitle": "ਪੂਰੇ ਤਾਮਿਲਨਾਡੂ ਵਿੱਚ ਸਾਰੇ ਖੁੱਲ੍ਹੇ ਟੀਐੱਨਸੀਐੱਸਸੀ ਸਿੱਧੇ ਖਰੀਦ ਕੇਂਦਰਾਂ ਦੀ ਪਡ਼ਚੋਲ ਕਰੋ।",
+  "centreMap.viewButton": "ਰਾਜ ਵਿਆਪੀ ਨਕਸ਼ਾ ਵੇਖੋ",
+  "centreMap.navLabel": "ਡੀ. ਪੀ. ਸੀ ਨਕਸ਼ਾ",
+  "kiosk.liveBoard": "ਲਾਈਵ ਯਾਰਡ ਟੋਕਨ ਬੋਰਡ",
+  "kiosk.nowServing": "ਹੁਣ ਸੇਵਾ ਕਰ ਰਿਹਾ ਹੈ",
+  "kiosk.nextUp": "ਅਗਲਾ ਉਪਰ",
+  "kiosk.openButton": "ਯਾਰਡ ਕਿਓਸਕ",
+  "adminDashboard.tab.analytics": "ਵਿਸ਼ਲੇਸ਼ਣ"
 }

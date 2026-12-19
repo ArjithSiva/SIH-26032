@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "بارشک خطرٕ تہٕ پٲداوار",
   "agriAi.tab.vision": "فوٹو چیک۔",
   "agriAi.tab.voice": "وائس اسسٹنٹ",
-  "agriAi.tab.insights": "ٹھہرو تہٕ ایم ایس پی انسائٹس"
+  "agriAi.tab.insights": "ٹھہرو تہٕ ایم ایس پی انسائٹس",
+  "qrGatePass.shareWhatsapp": "وٹس ایپ پؠٹھ کر شییر۔",
+  "officerScanner.title": "اسکین گیٹ پاس کیو آر",
+  "officerScanner.openButton": "کیو آر سکین کر۔",
+  "officerScanner.manualLabel": "یا کٔرو دستی طور ٹوکن دٲخل۔",
+  "officerScanner.checkInNow": "چیک ان فارمر۔",
+  "centreMap.title": "ریاستی ڈی پی سی نقشہ",
+  "centreMap.subtitle": "پوٗرٕ تامل ناڈوس منٛز کٔرو تمام یلہٕ ٹی این سی ایس سی ڈایریکٹ پروکیورمنٹ سینٹر دریافت۔",
+  "centreMap.viewButton": "ریاستی نقشہ وچھیو۔",
+  "centreMap.navLabel": "ڈی پی سی نقشہ",
+  "kiosk.liveBoard": "لائیو یارڈ ٹوکن بورڈ",
+  "kiosk.nowServing": "وۄنۍ چھ خدمت کران۔",
+  "kiosk.nextUp": "امہ پتہٕ۔",
+  "kiosk.openButton": "یارڈ کیوسک",
+  "adminDashboard.tab.analytics": "تجزیہ۔"
 }

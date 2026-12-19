@@ -693,5 +693,19 @@
   "agriAi.tab.weather": "বৰষুণৰ আশংকা আৰু উৎপাদন",
   "agriAi.tab.vision": "ফটো পৰীক্ষা কৰক",
   "agriAi.tab.voice": "কণ্ঠ সহায়ক",
-  "agriAi.tab.insights": "অপেক্ষা আৰু এমএছপি অন্তৰ্দৃষ্টি"
+  "agriAi.tab.insights": "অপেক্ষা আৰু এমএছপি অন্তৰ্দৃষ্টি",
+  "qrGatePass.shareWhatsapp": "হোৱাট্ছআপত শ্বেয়াৰ কৰক",
+  "officerScanner.title": "স্কেন গেট পাছ কিউ. আৰ",
+  "officerScanner.openButton": "কিউ. আৰ. স্কেন কৰক",
+  "officerScanner.manualLabel": "অথবা টোকেন হাতেৰে প্ৰৱেশ কৰক",
+  "officerScanner.checkInNow": "চেক ইন কৃষক",
+  "centreMap.title": "ৰাজ্যিক ডি. পি. চি. মানচিত্ৰ",
+  "centreMap.subtitle": "সমগ্ৰ তামিলনাডুত সকলো মুকলি টিএনচিএছচি প্ৰত্যক্ষ ক্ৰয় কেন্দ্ৰ অন্বেষণ কৰক।",
+  "centreMap.viewButton": "ৰাজ্যিক মানচিত্ৰ চাওক",
+  "centreMap.navLabel": "ডিপিচিৰ মানচিত্ৰ",
+  "kiosk.liveBoard": "লাইভ য়াৰ্ড টোকেন ব \"ৰ্ড",
+  "kiosk.nowServing": "এতিয়া সেৱা আগবঢ়াই থকা হৈছে",
+  "kiosk.nextUp": "পৰৱৰ্তী",
+  "kiosk.openButton": "য়াৰ্ড কিয়স্ক",
+  "adminDashboard.tab.analytics": "বিশ্লেষণ"
 }
