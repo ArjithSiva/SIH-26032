@@ -229,7 +229,14 @@ Key files worth knowing about:
 - **Phase 1 follow-up notes**:
   - Add `app.set('trust proxy', 1)` in `backend/app.js` when deploying behind Vercel so `express-rate-limit` keys on the real client IP instead of lumping proxied users together.
   - Consider adding a short-lived IVR session token (issued after mobile lookup) to further harden `/api/ivr/bookings*` in Phase 1.
-- **Pending live verification (0.4)**: `frontend/` build passed (`vite build` in 3.98s). `npm run db:init -- --confirm`, Atlas smoke tests, and `npm run test:bhashini` are blocked because `backend/.env` was not found at `D:\Project\SIH-26032-main\backend\.env`.
+- **Live verification (0.4 — PASSED):**
+  - `backend/.env` confirmed ignored by `.gitignore:9:backend/.env` (never staged or committed).
+  - `npm run db:init -- --confirm` connected to `ac-cr27c1t-shard-00-00.pxev4ix.mongodb.net/harvq` and is idempotent (run 2: `created 0, updated 874`, 1 sample booking unchanged).
+  - Source data note: `dpc-open-full.json` has 874 rows containing 1 exact duplicate (`Thanjavur|Thiruvidaimaruthur|Sathanur`, identical lat/lng), so `harvq.centres` holds **873 unique active DPC centres** with zero duplicates.
+  - Demo farmers verified: `9876543210` (`Murugan S`, `registrationComplete: false`), `9876543211` (`Kavitha R`, `registrationComplete: true`, 1 sample booking).
+  - `npm run test:bhashini`: **SUCCESS** — Pipeline Config active (`ai4bharat/indictrans-v2-all-gpu--t4` translation + `ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4` TTS).
+  - Live Atlas smoke tests: **all passed** (registration/OTP, multipart lease PDF upload, booking, cross-farmer 403s, cancel capacity release, check-in order matching `checkedInAt`, cross-centre officer 403s, absent capacity release, non-spoofable IVR `channel: 'ivr'` + sanitized GET responses). All temporary test records and PDF were deleted afterward.
+  - Frontend build (`npm run build`): passed (`vite build` in 3.98s).
 
 ## Next steps (pick up here)
 - Confirm Bhashini Manager's Approval has cleared; run
