@@ -1,0 +1,102 @@
+{
+  "seasons": [
+    { "id": "kuruvai", "name": "Kuruvai", "months": [6, 7, 8, 9], "label": "June – September (Short-term, Cauvery Delta)" },
+    { "id": "samba", "name": "Samba", "months": [8, 9, 10, 11, 12, 1], "label": "August – January (Long-term main season)" },
+    { "id": "thaladi", "name": "Thaladi", "months": [9, 10, 11, 12, 1, 2], "label": "September – February (Second crop after Kuruvai)" },
+    { "id": "navarai", "name": "Navarai", "months": [12, 1, 2, 3, 4], "label": "December – April (Winter/Early Summer)" },
+    { "id": "summer", "name": "Chithirai / Summer", "months": [3, 4, 5, 6], "label": "March – June (Irrigated Summer crop)" }
+  ],
+  "crops": [
+    {
+      "crop": "Paddy",
+      "category": "Cereal",
+      "seasons": ["kuruvai", "samba", "thaladi", "navarai"],
+      "varieties": ["ADT 43", "ADT 53", "CO 51", "CR 1009 Sub 1", "BPT 5204"],
+      "soils": ["alluvial", "clay", "loam"],
+      "waterNeed": "high",
+      "durationDays": 115,
+      "avgBagsPerAcre": 42,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 17,
+      "dpcEligible": true
+    },
+    {
+      "crop": "Maize",
+      "category": "Coarse Cereal",
+      "seasons": ["kuruvai", "samba", "navarai", "summer"],
+      "varieties": ["CO 6", "CO 8", "COH (M) 8", "NK 6240"],
+      "soils": ["red", "loam", "black", "sandy"],
+      "waterNeed": "medium",
+      "durationDays": 105,
+      "avgBagsPerAcre": 38,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 14,
+      "dpcEligible": true
+    },
+    {
+      "crop": "Groundnut",
+      "category": "Oilseed",
+      "seasons": ["kuruvai", "navarai", "summer"],
+      "varieties": ["TMV 7", "TMV 13", "VRI 8", "CO 7"],
+      "soils": ["sandy", "red", "loam"],
+      "waterNeed": "low",
+      "durationDays": 105,
+      "avgBagsPerAcre": 18,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 8,
+      "dpcEligible": true
+    },
+    {
+      "crop": "Blackgram",
+      "category": "Pulse",
+      "seasons": ["thaladi", "navarai", "summer"],
+      "varieties": ["VBN 8", "VBN 10", "ADT 5", "CO 6"],
+      "soils": ["clay", "loam", "black", "alluvial"],
+      "waterNeed": "low",
+      "durationDays": 70,
+      "avgBagsPerAcre": 8,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 12,
+      "dpcEligible": false
+    },
+    {
+      "crop": "Greengram",
+      "category": "Pulse",
+      "seasons": ["kuruvai", "navarai", "summer"],
+      "varieties": ["VBN 3", "CO 8", "ADT 3"],
+      "soils": ["loam", "red", "sandy", "alluvial"],
+      "waterNeed": "low",
+      "durationDays": 65,
+      "avgBagsPerAcre": 7,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 12,
+      "dpcEligible": false
+    },
+    {
+      "crop": "Ragi",
+      "category": "Millet",
+      "seasons": ["kuruvai", "samba", "navarai"],
+      "varieties": ["CO 15", "ML 365", "Paiyur 2"],
+      "soils": ["red", "loam", "sandy"],
+      "waterNeed": "low",
+      "durationDays": 100,
+      "avgBagsPerAcre": 20,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 12,
+      "dpcEligible": false
+    },
+    {
+      "crop": "Sesame",
+      "category": "Oilseed",
+      "seasons": ["navarai", "summer", "kuruvai"],
+      "varieties": ["TMV 7", "VRI 3", "SVPR 1"],
+      "soils": ["sandy", "loam", "red"],
+      "waterNeed": "low",
+      "durationDays": 85,
+      "avgBagsPerAcre": 6,
+      "bagWeightKg": 50,
+      "optimalMoisturePct": 8,
+      "dpcEligible": false
+    }
+  ]
+}

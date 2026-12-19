@@ -33,4 +33,14 @@ const ivrLimiter = rateLimit({
   message: { message: 'Too many IVR requests. Please wait a moment and try again.' },
 });
 
-module.exports = { apiLimiter, authLimiter, ivrLimiter };
+// Limiter for AI endpoints (protects free-tier Groq/Gemini quotas).
+const aiLimiter = rateLimit({
+  windowMs: 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: userOrIpKey,
+  message: { message: 'Too many AI requests. Please wait a moment and try again.' },
+});
+
+module.exports = { apiLimiter, authLimiter, ivrLimiter, aiLimiter };

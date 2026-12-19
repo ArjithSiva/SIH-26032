@@ -220,6 +220,24 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
+## Phase 5 progress (branch `phase-5-ai`, pending merge)
+- **Hybrid AI Backend (`backend/services/ai/`, `backend/routes/aiRoutes.js`, `backend/models/AiQuota.js`):**
+  - Dynamic runtime model discovery (`GET /api/ai/models`, 1h cache, capability tags: `chat`, `json`, `vision`, `stt`) — zero hardcoded model IDs, zero faked responses.
+  - Task routing & automatic failover: `chat` → Groq primary / Gemini fallback; `json`, `vision`, `tamil` → Gemini primary / Groq fallback; `stt` → Groq Whisper primary.
+  - Mongo-backed per-user daily quota (`AiQuota`, default `AI_DAILY_QUOTA=50/day`), `zod` input validation, `requireAuth`, `aiLimiter` (20 req/min/user), and env vars documented in `backend/.env.example`.
+- **TNAU Dataset & Live Open-Meteo (`backend/data/tnCrops.json`, `backend/services/ai/weatherService.js`):**
+  - Added Tamil Nadu seasons (*Kuruvai*, *Samba*, *Thaladi*, *Navarai*, *Summer*) with varieties, soils, water needs, avg bags/acre, and moisture % targets.
+  - Integrated live Open-Meteo 16-day forecast (30-min cache, district centroids) with low/moderate/high rain-risk classification mapped to HarvQ's 30-day calendar.
+- **Farmer AI Suite UI (`frontend/src/pages/AgriAI.jsx`, route `/farmer/ai`):**
+  - Built in Option A styling (zero emojis, zero native `<select>`, `ThemedSelect`, `BackToHomeButton`, `MotionConfig`-aware transitions, AI disclaimer banner on every tab).
+  - 5 tabs: Crop & Variety Recommender, Rain Risk & Yield/Bag Estimator, Crop Disease & Grain-Quality Photo Check (client-side ≤ 1 MB JPEG compression), Voice-First Regional Agri Assistant (`MediaRecorder` → `/api/ai/stt`), and Wait-Time & Official MSP Insights.
+  - Added `Agri AI` to farmer-only nav (desktop + right-side swipeable mobile drawer) and `en.json` keys.
+- **Live Verification Results:**
+  - Gemini discovery: `ok: true` (`35` models). Note: `generateContent` returned `HTTP 403` (*"Gemini API free tier is not available for this project"*), and the router automatically failed over to Groq! Adding a Gemini-eligible free-tier project key will re-enable Gemini Vision directly.
+  - Groq discovery: `ok: true` (`6` models: `whisper-large-v3-turbo`, `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`, `whisper-large-v3`, `allam-2-7b`).
+  - Live Chat (`qwen/qwen3.8-27b`), JSON failover (`qwen/qwen3.8-27b`, fixed `400` retry-next-model in `groq.js`), Tamil failover (`openai/gpt-oss-120b`), forced failover, and Open-Meteo 16-day Thanjavur forecast all **PASSED**.
+  - Verified `emojis=0`, `0` real native `<select>`, `node --check` on all 8 backend files, and `cd frontend && npm run build` passed in `4.16s` (`29 entries, 4254.99 KiB`).
+
 ## Phase 4 progress (branch `phase-4-i18n`, merged into `main`)
 - **All 22 Eighth Schedule Locales Translated Live via Bhashini:** `en.json` grew from 586 to **685 keys** (removed stray phone emoji from `home.cta.installApp.label` and added keys for `Navbar`, `PwaManager`, `AccessibilityMenu`, `BackToHomeButton`, `Landing`, `About`, `farmer/Home`, `farmer/Dashboard`, `farmer/PaymentStatus`, `QRGatePass`, `TrackBooking`, and `BookSlot`). All 22 target locales (`as`, `bn`, `brx`, `doi`, `gu`, `hi`, `kn`, `kok`, `ks`, `mai`, `ml`, `mni`, `mr`, `ne`, `or`, `pa`, `sa`, `sat`, `sd`, `ta`, `te`, `ur`) are now **685/685 OK, `missing=0`, `pending=0`, `failed=0`** in `frontend/src/locales/.meta/report.json`.
 - **Konkani (`kok` → `gom`) Fix & Circuit Breaker (`backend/utils/bhashiniClient.js`, `scripts/generateTranslations.js`):** Live probe confirmed `ai4bharat/indictrans-v2-all-gpu--t4` rejects `kok` (`DHRUVA-101` HTTP 500) and accepts `gom` (Goan Konkani). Mapped local locale `kok` → `gom` inside `bhashiniClient.js` while saving to `frontend/src/locales/kok.json`. Added retry/backoff with jitter, recursive chunk-halving fallback, per-language circuit breaker, `translatedKeySet` deduplicated counting (fixing the `725/685` log quirk on `or`), `--langs=` / `--failed-only` / `--placeholder` CLI flags, and automatic `{param}` `placeholderWarnings` reporting.

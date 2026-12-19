@@ -5,7 +5,7 @@ const express = require('express');
 const cors = require('cors');
 const helmet = require('helmet');
 const { UPLOAD_ROOT } = require('./middleware/upload');
-const { apiLimiter, authLimiter, ivrLimiter } = require('./middleware/rateLimit');
+const { apiLimiter, authLimiter, ivrLimiter, aiLimiter } = require('./middleware/rateLimit');
 const { connectMongo } = require('./lib/mongo');
 
 const authRoutes = require('./routes/authRoutes');
@@ -21,6 +21,7 @@ const adminRoutes = require('./routes/adminRoutes');
 const geoRoutes = require('./routes/geoRoutes');
 const farmerRoutes = require('./routes/farmerRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
+const aiRoutes = require('./routes/aiRoutes');
 
 // Fail fast if JWT_SECRET is missing (or too short in production).
 if (!process.env.JWT_SECRET) {
@@ -111,6 +112,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/farmers', farmerRoutes);
 app.use('/api/complaints', complaintRoutes);
+app.use('/api/ai', aiLimiter, aiRoutes);
 
 // Optional single-port local-demo mode: serve the frontend's built dist/ folder.
 if (process.env.SERVE_FRONTEND === 'true') {

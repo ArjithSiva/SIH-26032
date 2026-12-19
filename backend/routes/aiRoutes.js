@@ -1,0 +1,368 @@
+const express = require('express');
+const multer = require('multer');
+const { z } = require('zod');
+const { requireAuth } = require('../middleware/auth');
+const AiQuota = require('../models/AiQuota');
+const CropRate = require('../models/CropRate');
+const Centre = require('../models/Centre');
+const Booking = require('../models/Booking');
+const tnCrops = require('../data/tnCrops.json');
+const { discoverAllModels, runTask, transcribeAudio } = require('../services/ai/router');
+const { getForecast16Days } = require('../services/ai/weatherService');
+
+const router = express.Router();
+
+const AI_DISCLAIMER = 'AI-assisted guidance — verify with your local agri officer / DPC.';
+const DAILY_QUOTA_LIMIT = Number(process.env.AI_DAILY_QUOTA) || 50;
+
+const memoryUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 4 * 1024 * 1024 },
+});
+
+function todayKey() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+async function consumeQuota(req, task) {
+  const userId = String(req.user?.id || req.user?.sub || req.ip || 'anon');
+  const dateKey = todayKey();
+  const doc = await AiQuota.findOneAndUpdate(
+    { userId, dateKey },
+    { $inc: { count: 1 }, $set: { lastTask: task } },
+    { new: true, upsert: true }
+  );
+  if (doc.count > DAILY_QUOTA_LIMIT) {
+    const err = new Error(`Daily AI quota reached (${DAILY_QUOTA_LIMIT}/day). Please try again tomorrow.`);
+    err.status = 429;
+    throw err;
+  }
+  return { used: doc.count, limit: DAILY_QUOTA_LIMIT, remaining: Math.max(0, DAILY_QUOTA_LIMIT - doc.count) };
+}
+
+function handleAiError(res, err) {
+  const status = err.status || 500;
+  return res.status(status).json({
+    message: err.message || 'AI service unavailable. Please retry.',
+    ...(err.providerErrors ? { providerErrors: err.providerErrors } : {}),
+    disclaimer: AI_DISCLAIMER,
+  });
+}
+
+// Schemas
+const recommendSchema = z.object({
+  district: z.string().trim().min(2).max(80).default('Thanjavur'),
+  season: z.string().trim().max(40).optional(),
+  soilType: z.enum(['alluvial', 'clay', 'loam', 'red', 'black', 'sandy', 'any']).default('any'),
+  waterAvailability: z.enum(['low', 'medium', 'high', 'any']).default('any'),
+  lang: z.string().trim().max(8).default('en'),
+});
+
+const chatSchema = z.object({
+  message: z.string().trim().min(2).max(1200),
+  history: z
+    .array(
+      z.object({
+        role: z.enum(['user', 'assistant']),
+        content: z.string().max(1500),
+      })
+    )
+    .max(10)
+    .optional(),
+  lang: z.string().trim().max(8).default('en'),
+  district: z.string().trim().max(80).optional(),
+});
+
+const visionSchema = z.object({
+  imageBase64: z.string().min(50).max(2_200_000),
+  imageMimeType: z.enum(['image/jpeg', 'image/png', 'image/webp']).default('image/jpeg'),
+  mode: z.enum(['disease', 'grain_quality']).default('disease'),
+  crop: z.string().trim().max(60).optional(),
+  lang: z.string().trim().max(8).default('en'),
+});
+
+// 1) Dynamic model discovery (cached 1h inside provider adapters).
+router.get('/models', requireAuth(), async (req, res) => {
+  try {
+    const forceRefresh = req.query.refresh === '1';
+    const catalog = await discoverAllModels({ forceRefresh });
+    return res.json(catalog);
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 2) Live Open-Meteo 16-day forecast + rain-risk summary.
+router.get('/weather', requireAuth(), async (req, res) => {
+  try {
+    const district = String(req.query.district || 'Thanjavur');
+    const forecast = await getForecast16Days(district);
+    return res.json({ ...forecast, disclaimer: AI_DISCLAIMER });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 3) Crop & Variety Recommender (deterministic TNAU scoring + Open-Meteo + DPC MSP + AI narrative).
+router.post('/recommend-crops', requireAuth(), async (req, res) => {
+  try {
+    const parsed = recommendSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: 'Invalid input', issues: parsed.error.issues });
+    }
+    const { district, season, soilType, waterAvailability, lang } = parsed.data;
+    const quota = await consumeQuota(req, 'recommend-crops');
+
+    const [forecast, cropRates, nearbyCentres] = await Promise.all([
+      getForecast16Days(district).catch(() => null),
+      CropRate.find().lean(),
+      Centre.find({ district: new RegExp(`^${district}$`, 'i'), status: { $ne: 'closed' } })
+        .select('name centreCode taluk crops')
+        .limit(8)
+        .lean(),
+    ]);
+
+    const rateMap = new Map(cropRates.map((r) => [String(r.crop || '').toLowerCase(), r]));
+    const currentMonth = new Date().getMonth() + 1;
+    const activeSeasonObj =
+      tnCrops.seasons.find((s) => s.id === season) ||
+      tnCrops.seasons.find((s) => s.months.includes(currentMonth)) ||
+      tnCrops.seasons[0];
+
+    const ranked = tnCrops.crops
+      .map((c) => {
+        let score = 0;
+        const reasons = [];
+        if (c.seasons.includes(activeSeasonObj.id)) {
+          score += 40;
+          reasons.push(`Fits ${activeSeasonObj.name} season`);
+        }
+        if (soilType !== 'any' && c.soils.includes(soilType)) {
+          score += 25;
+          reasons.push(`Suited for ${soilType} soil`);
+        }
+        if (waterAvailability !== 'any' && c.waterNeed === waterAvailability) {
+          score += 20;
+          reasons.push(`Matches ${waterAvailability} water availability`);
+        }
+        const msp = rateMap.get(c.crop.toLowerCase());
+        if (msp) {
+          score += 15;
+          reasons.push(`Official DPC MSP active (₹${msp.ratePerUnit}/${msp.unit || 'bag'})`);
+        }
+        const acceptingCentres = nearbyCentres.filter((ct) =>
+          (ct.crops || []).some((cr) => String(cr.crop || cr).toLowerCase() === c.crop.toLowerCase())
+        ).length;
+        return {
+          ...c,
+          score,
+          reasons,
+          officialMsp: msp ? { ratePerUnit: msp.ratePerUnit, unit: msp.unit || 'bag' } : null,
+          nearbyDpcCount: acceptingCentres,
+        };
+      })
+      .sort((a, b) => b.score - a.score);
+
+    const top3 = ranked.slice(0, 3);
+    const rainDays = (forecast?.days || []).filter((d) => d.risk === 'high').length;
+    const avgMaxTemp =
+      forecast?.days?.length
+        ? Math.round(forecast.days.reduce((s, d) => s + d.tempMax, 0) / forecast.days.length)
+        : null;
+
+    const systemPrompt =
+      'You are HarvQ Agri Advisor for Tamil Nadu farmers. Explain the pre-scored TNAU crop recommendations concisely in plain practical language. Never invent MSP prices; only cite the numbers provided. Reply in the requested language code if non-English.';
+
+    const aiResult = await runTask({
+      task: lang === 'ta' ? 'tamil' : 'chat',
+      systemPrompt,
+      messages: [
+        {
+          role: 'user',
+          content: JSON.stringify({
+            language: lang,
+            district,
+            season: activeSeasonObj.name,
+            soilType,
+            waterAvailability,
+            weatherSummary: { highRainDaysNext16: rainDays, avgMaxTempC: avgMaxTemp },
+            topRecommendations: top3.map((c) => ({
+              crop: c.crop,
+              varieties: c.varieties.slice(0, 3),
+              avgBagsPerAcre: c.avgBagsPerAcre,
+              officialMsp: c.officialMsp,
+              nearbyDpcCount: c.nearbyDpcCount,
+            })),
+          }),
+        },
+      ],
+      maxTokens: 600,
+    });
+
+    return res.json({
+      district,
+      season: activeSeasonObj,
+      recommendations: ranked,
+      nearbyCentres,
+      forecastSummary: forecast
+        ? {
+            highRainDays: rainDays,
+            avgMaxTempC: avgMaxTemp,
+            optimalDryDates: forecast.days.filter((d) => d.risk === 'low').slice(0, 5).map((d) => d.date),
+          }
+        : null,
+      aiSummary: aiResult.text,
+      meta: { provider: aiResult.provider, model: aiResult.model, failoverUsed: aiResult.failoverUsed, quota },
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 4) Disease / Pest & Pre-Procurement Grain-Quality Vision Analysis.
+router.post('/vision-check', requireAuth(), async (req, res) => {
+  try {
+    const parsed = visionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: 'Invalid image payload', issues: parsed.error.issues });
+    }
+    const { imageBase64, imageMimeType, mode, crop, lang } = parsed.data;
+    const quota = await consumeQuota(req, 'vision-check');
+
+    const modeInstruction =
+      mode === 'grain_quality'
+        ? 'Inspect the harvested grain sample for pre-procurement readiness: visible discoloration, moisture/fungal clumping, foreign matter, broken grains, and practical tips before hauling to a TNCSC DPC.'
+        : 'Inspect the crop leaf/plant photo for likely disease, pest damage, or nutrient deficiency and give immediate safe organic + standard first steps.';
+
+    const systemPrompt =
+      'You are HarvQ Agricultural Vision Assistant. Return ONLY valid JSON with keys: ' +
+      '{"likelyIssue": string, "confidence": "low"|"medium"|"high", "severity": "low"|"moderate"|"high", "observations": string[], "immediateSteps": string[], "procurementTips": string[]}. ' +
+      `Reply values in language "${lang}". ${modeInstruction}`;
+
+    const aiResult = await runTask({
+      task: 'vision',
+      jsonMode: true,
+      systemPrompt,
+      imageBase64,
+      imageMimeType,
+      messages: [
+        {
+          role: 'user',
+          content: `Analyze this ${crop || 'crop'} photo (${mode}). Return strictly JSON matching the schema.`,
+        },
+      ],
+      maxTokens: 700,
+    });
+
+    return res.json({
+      analysis: aiResult.data,
+      meta: { provider: aiResult.provider, model: aiResult.model, failoverUsed: aiResult.failoverUsed, quota },
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 5) Regional Agri & Booking Assistant Chat.
+router.post('/chat', requireAuth(), async (req, res) => {
+  try {
+    const parsed = chatSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ message: 'Invalid message', issues: parsed.error.issues });
+    }
+    const { message, history = [], lang, district } = parsed.data;
+    const quota = await consumeQuota(req, 'chat');
+
+    // Light live context for the logged-in farmer (read-only).
+    const [cropRates, recentBookings] = await Promise.all([
+      CropRate.find().lean(),
+      req.user?.role === 'farmer' && req.user?.id
+        ? Booking.find({ farmer: req.user.id }).sort({ createdAt: -1 }).limit(3).select('token date crop queueStatus paymentStatus').lean()
+        : Promise.resolve([]),
+    ]);
+
+    const contextNote = JSON.stringify({
+      language: lang,
+      district: district || 'Tamil Nadu',
+      officialMspRates: cropRates.map((r) => `${r.crop}: ₹${r.ratePerUnit}/${r.unit || 'bag'}`),
+      farmerRecentBookings: recentBookings,
+    });
+
+    const aiResult = await runTask({
+      task: lang === 'ta' ? 'tamil' : 'chat',
+      systemPrompt:
+        `You are HarvQ Agri Assistant helping Tamil Nadu farmers with crops, harvest drying, moisture, and HarvQ DPC slot booking. ` +
+        `Reply concisely in language code "${lang}". Live context (never invent missing bookings/prices): ${contextNote}`,
+      messages: [...history, { role: 'user', content: message }],
+      maxTokens: 700,
+    });
+
+    return res.json({
+      reply: aiResult.text,
+      meta: { provider: aiResult.provider, model: aiResult.model, failoverUsed: aiResult.failoverUsed, quota },
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 6) Voice-to-Text (Groq Whisper dynamic model discovery).
+router.post('/stt', requireAuth(), memoryUpload.single('audio'), async (req, res) => {
+  try {
+    if (!req.file?.buffer) {
+      return res.status(400).json({ message: 'Audio file is required' });
+    }
+    const quota = await consumeQuota(req, 'stt');
+    const result = await transcribeAudio({
+      audioBuffer: req.file.buffer,
+      filename: req.file.originalname || 'voice.webm',
+      mimeType: req.file.mimetype || 'audio/webm',
+      language: String(req.body?.language || '').slice(0, 2),
+    });
+    return res.json({
+      transcript: result.text,
+      meta: { provider: result.provider, model: result.model, quota },
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 7) Wait-Time & Official MSP Reference Insights.
+router.get('/insights', requireAuth(), async (req, res) => {
+  try {
+    const district = String(req.query.district || '');
+    const filter = district ? { district: new RegExp(`^${district}$`, 'i') } : {};
+    const [cropRates, centreCount] = await Promise.all([
+      CropRate.find().lean(),
+      Centre.countDocuments({ ...filter, status: { $ne: 'closed' } }),
+    ]);
+
+    // Transparent rule-based wait-time estimate (never ML black box).
+    const activeBookings = await Booking.countDocuments({
+      queueStatus: { $in: ['waiting', 'processing'] },
+    });
+    const estMinutesPerFarmer = 12;
+
+    return res.json({
+      centreCount,
+      activeBookingsStatewide: activeBookings,
+      estMinutesPerFarmer,
+      mspRates: cropRates.map((r) => ({
+        crop: r.crop,
+        ratePerUnit: r.ratePerUnit,
+        unit: r.unit || 'bag',
+        mandiReferenceNote: 'Official Admin MSP is authoritative; verify live local mandi auction rates separately.',
+      })),
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+module.exports = router;
