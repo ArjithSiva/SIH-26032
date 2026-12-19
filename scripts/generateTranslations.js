@@ -1,9 +1,10 @@
-// Uses whatever's already in process.env, but also reads backend/.env
-// directly first (a tiny inline parser, so this script has no dependency
-// on the `dotenv` package needing to be resolvable from this directory) -
-// so running `npm run generate:translations` from backend/ picks up
-// BHASHINI_USER_ID/BHASHINI_API_KEY from backend/.env automatically,
-// without needing them exported in your shell separately.
+// Loads backend/.env directly so running `npm run generate:translations`
+// from backend/ picks up BHASHINI_USER_ID / BHASHINI_API_KEY automatically.
+//
+// Supported CLI flags:
+//   --langs=ta,hi,te   Translate/retry only the listed language codes
+//   --failed-only      Skip languages already 100% up-to-date in .meta/<lang>.json
+//   --placeholder      Explicitly write English placeholders when Bhashini keys are missing
 const fs = require('fs');
 const path = require('path');
 
@@ -26,63 +27,84 @@ const { translateBatchChunked, isConfigured } = require('../backend/utils/bhashi
 
 const LOCALES_DIR = path.join(__dirname, '..', 'frontend', 'src', 'locales');
 const META_DIR = path.join(LOCALES_DIR, '.meta');
+const REPORT_PATH = path.join(META_DIR, 'report.json');
 const EN_PATH = path.join(LOCALES_DIR, 'en.json');
-// All 22 languages of the Eighth Schedule to the Constitution, plus English
-// as the source. The IVR simulator deliberately keeps its own separate,
-// hand-verified prompt set limited to en/ta/hi/te (see
-// backend/controllers/ivrController.js) - it is NOT affected by this list.
+
+// All 22 Eighth Schedule languages (IVR simulator keeps its own en/ta/hi/te set).
 const TARGET_LANGS = [
   'as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'ks', 'kok', 'mai', 'ml',
   'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur',
 ];
 
-// IMPORTANT: history of this file. It used to compare the current en.json
-// against ONE SHARED ".en.snapshot.json" written unconditionally after any
-// run where Bhashini keys were merely *present* (not after a run that
-// actually succeeded). That meant:
-//   - a single failed API call for one language got treated exactly like a
-//     successful translation and was never retried, and
-//   - success/failure for one language could never be told apart from any
-//     other language, because the snapshot was global, not per-language.
-// Fixed by keeping a small per-language "meta" file
-// (frontend/src/locales/.meta/<lang>.json) that records, for each key, the
-// exact English source text that was successfully translated to produce
-// the value currently sitting in <lang>.json. A key is only considered
-// "done" for a language if that meta file has it AND its recorded English
-// text still matches en.json. Anything else - never translated, source
-// text changed, or a previous attempt for THIS language failed - gets
-// retried on the next run, and a failure for one language can no longer
-// mask or be masked by another language's success.
+function parseArgs(argv) {
+  const langsArg = argv.find((a) => a.startsWith('--langs='));
+  const requestedLangs = langsArg
+    ? langsArg
+        .slice('--langs='.length)
+        .split(',')
+        .map((s) => s.trim())
+        .filter((s) => TARGET_LANGS.includes(s))
+    : TARGET_LANGS;
+
+  return {
+    langs: requestedLangs,
+    failedOnly: argv.includes('--failed-only'),
+    allowPlaceholder: argv.includes('--placeholder'),
+  };
+}
+
 function loadJsonSafe(p) {
-  try { return JSON.parse(fs.readFileSync(p, 'utf8')); } catch { return {}; }
+  try {
+    return JSON.parse(fs.readFileSync(p, 'utf8'));
+  } catch {
+    return {};
+  }
+}
+
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function run() {
+  const { langs, failedOnly, allowPlaceholder } = parseArgs(process.argv.slice(2));
   const en = JSON.parse(fs.readFileSync(EN_PATH, 'utf8'));
   const keys = Object.keys(en);
   const configured = isConfigured();
+  const langDelayMs = Number(process.env.BHASHINI_LANG_DELAY_MS ?? 800);
+
   fs.mkdirSync(META_DIR, { recursive: true });
 
   if (!configured) {
+    if (!allowPlaceholder) {
+      console.error(
+        '[generate:translations] ERROR: BHASHINI_USER_ID / BHASHINI_API_KEY not configured. ' +
+          'Refusing to silently overwrite locale files with English placeholders. ' +
+          'Configure keys in backend/.env, or pass --placeholder explicitly if you only want stubs.'
+      );
+      process.exitCode = 1;
+      return;
+    }
     console.warn(
-      '[generate:translations] BHASHINI_USER_ID/BHASHINI_API_KEY not set - writing English text into ' +
-        'every locale file as a placeholder so the app still builds. Re-run this once the keys are ' +
-        'configured to get real translations.'
+      '[generate:translations] --placeholder specified without Bhashini keys; writing English placeholders (NOT marked in .meta/).'
     );
-    for (const lang of TARGET_LANGS) {
+    for (const lang of langs) {
       const outPath = path.join(LOCALES_DIR, `${lang}.json`);
       fs.writeFileSync(outPath, JSON.stringify(en, null, 2) + '\n');
-      // Deliberately do NOT write a meta file here - an unconfigured
-      // placeholder run must never be trusted as "already translated" by a
-      // later configured run.
     }
-    console.log('[generate:translations] Done (placeholder mode).');
     return;
   }
 
+  if (langs.length === 0) {
+    console.error('[generate:translations] No valid target languages matched --langs=.');
+    process.exitCode = 1;
+    return;
+  }
+
+  const summary = [];
   let anyFailures = false;
 
-  for (const lang of TARGET_LANGS) {
+  for (let idx = 0; idx < langs.length; idx += 1) {
+    const lang = langs[idx];
     const outPath = path.join(LOCALES_DIR, `${lang}.json`);
     const metaPath = path.join(META_DIR, `${lang}.json`);
     const existing = loadJsonSafe(outPath);
@@ -91,57 +113,106 @@ async function run() {
     const toTranslateKeys = keys.filter((k) => meta[k] !== en[k]);
 
     if (toTranslateKeys.length === 0) {
-      console.log(`[generate:translations] ${lang}: translated 0/${keys.length} string(s) (already up to date).`);
+      if (!failedOnly) {
+        console.log(`[generate:translations] ${lang}: up to date (0/${keys.length} pending).`);
+      }
+      summary.push({ lang, status: 'ok', translated: 0, pending: 0, failed: 0 });
       continue;
     }
 
-    // Fill in any key that's never existed in this locale file at all (e.g.
-    // a brand-new key) with English as an interim value up front, so the
-    // output file stays complete/valid even if a chunk further down fails.
+    // Keep output JSON complete for every key even while partially translated,
+    // without marking untranslated keys as complete in .meta/<lang>.json.
     for (const k of keys) if (!(k in existing)) existing[k] = en[k];
 
     let translatedCount = 0;
+    let emptyReturnedCount = 0;
+
     const persistChunk = (chunkTexts, chunkTranslations, startIndex) => {
       chunkTexts.forEach((_, i) => {
         const k = toTranslateKeys[startIndex + i];
-        existing[k] = chunkTranslations[i];
-        meta[k] = en[k];
+        const value = chunkTranslations[i];
+        if (typeof value === 'string' && value.trim().length > 0) {
+          existing[k] = value;
+          meta[k] = en[k];
+          translatedCount += 1;
+        } else {
+          emptyReturnedCount += 1;
+        }
       });
-      translatedCount += chunkTexts.length;
-      // Persist after every chunk, not just at the end of the language -
-      // this way a chunk that fails later doesn't discard translations
-      // that already succeeded (see translateBatchChunked doc comment).
       fs.writeFileSync(outPath, JSON.stringify(existing, null, 2) + '\n');
       fs.writeFileSync(metaPath, JSON.stringify(meta, null, 2) + '\n');
     };
 
     try {
-      await translateBatchChunked(toTranslateKeys.map((k) => en[k]), lang, 'en', persistChunk);
-      console.log(`[generate:translations] ${lang}: translated ${translatedCount}/${keys.length} string(s).`);
+      const { failedItems } = await translateBatchChunked(
+        toTranslateKeys.map((k) => en[k]),
+        lang,
+        'en',
+        persistChunk
+      );
+      const remainingPending = keys.filter((k) => meta[k] !== en[k]).length;
+      const failedCount = failedItems.length + emptyReturnedCount;
+
+      if (failedCount > 0 || remainingPending > 0) {
+        anyFailures = true;
+        console.error(
+          `[generate:translations] ${lang}: PARTIAL/FAILED - translated ${translatedCount}/${toTranslateKeys.length}, ` +
+            `failed=${failedCount}, remainingPending=${remainingPending}`
+        );
+        summary.push({ lang, status: 'partial', translated: translatedCount, pending: remainingPending, failed: failedCount });
+      } else {
+        console.log(`[generate:translations] ${lang}: OK - translated ${translatedCount}/${keys.length} string(s).`);
+        summary.push({ lang, status: 'ok', translated: translatedCount, pending: 0, failed: 0 });
+      }
     } catch (err) {
       anyFailures = true;
-      // Whatever chunks succeeded before this one failed have already been
-      // written by persistChunk above. Keys not yet translated simply
-      // aren't in meta yet, so meta[k] !== en[k] still holds for them and
-      // they'll be retried (in fresh, hopefully smaller-context chunks) on
-      // the next run - only the genuinely-unfinished tail is redone.
+      const remainingPending = keys.filter((k) => meta[k] !== en[k]).length;
       console.error(
         `[generate:translations] ${lang}: FAILED after ${translatedCount}/${toTranslateKeys.length} pending string(s) - ${err.message}`
       );
+      summary.push({
+        lang,
+        status: 'failed',
+        translated: translatedCount,
+        pending: remainingPending,
+        failed: remainingPending,
+        error: err.message,
+      });
+    }
+
+    if (langDelayMs > 0 && idx < langs.length - 1) {
+      await sleep(langDelayMs);
     }
   }
 
+  const report = {
+    generatedAt: new Date().toISOString(),
+    totalKeys: keys.length,
+    anyFailures,
+    failedLangs: summary.filter((s) => s.status !== 'ok').map((s) => s.lang),
+    summary,
+  };
+  fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2) + '\n');
+
+  console.log('\n[generate:translations] Summary:');
+  for (const s of summary) {
+    console.log(`  ${s.lang.padEnd(4)}  ${s.status.toUpperCase().padEnd(7)}  translated=${s.translated}  pending=${s.pending}  failed=${s.failed}`);
+  }
+  console.log(`[generate:translations] Report written to ${path.relative(path.join(__dirname, '..'), REPORT_PATH)}`);
+
   if (anyFailures) {
     console.error(
-      '[generate:translations] One or more languages failed - see the FAILED lines above for the real ' +
-        'HTTP status/response from Bhashini. Nothing for a failed language was cached as done, so re-run ' +
-        'this command after addressing the cause and only the failed keys will be retried.'
+      '[generate:translations] Some languages have untranslated keys. Re-run with `--failed-only` or `--langs=' +
+        report.failedLangs.join(',') +
+        '` to resume cleanly.'
     );
+    process.exitCode = 1;
+  } else {
+    console.log('[generate:translations] All requested languages completed cleanly.');
   }
-  console.log('[generate:translations] Done.');
 }
 
 run().catch((err) => {
-  console.error('[generate:translations] Failed:', err.message);
+  console.error('[generate:translations] Fatal error:', err.message);
   process.exit(1);
 });
