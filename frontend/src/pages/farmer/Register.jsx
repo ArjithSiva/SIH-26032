@@ -515,15 +515,15 @@ export default function FarmerRegister() {
 
             <div>
               <label className="field-label">{t('register.land.tenureQuestion')}</label>
-              <select
-                className="field-input"
+              <ThemedSelect
                 value={landTenure}
-                onChange={(e) => { setLandTenure(e.target.value); setLeaseDocument(null); }}
-              >
-                <option value="owned">{t('register.land.owned')}</option>
-                <option value="leased">{t('register.land.leased')}</option>
-                <option value="rented">{t('register.land.rented')}</option>
-              </select>
+                onChange={(val) => { setLandTenure(val); setLeaseDocument(null); }}
+                options={[
+                  { value: 'owned', label: t('register.land.owned') },
+                  { value: 'leased', label: t('register.land.leased') },
+                  { value: 'rented', label: t('register.land.rented') },
+                ]}
+              />
             </div>
             {landTenure !== 'owned' && (
               <div className="animate-slide-up">
