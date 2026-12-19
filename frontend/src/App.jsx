@@ -1,5 +1,6 @@
 import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import Footer from './components/Footer.jsx';
 import NotificationSimulatorPanel from './components/NotificationSimulatorPanel.jsx';
@@ -26,52 +27,62 @@ import OfficerLogin from './pages/officer/Login.jsx';
 import OfficerDashboard from './pages/officer/Dashboard.jsx';
 import AdminDashboard from './pages/admin/Dashboard.jsx';
 
-export default function App() {
+function AppShell() {
   usePageTitle();
   const location = useLocation();
-  const prefersReduced = useReducedMotion();
+  const { prefs } = useA11y();
 
   return (
-    <div className="flex min-h-screen flex-col bg-paper">
-      <a href="#main-content" className="skip-link">Skip to main content</a>
-      <Navbar />
-      <main id="main-content" className="flex-1">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={prefersReduced ? false : { opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReduced ? undefined : { opacity: 0, y: -4 }}
-            transition={{ duration: prefersReduced ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <Routes location={location}>
-              <Route path="/" element={<Landing />} />
-              <Route path="/welcome" element={<Landing />} />
-              <Route path="/about" element={<About />} />
-              <Route path="/centres/schedules" element={<CentreSchedules />} />
+    <MotionConfig reducedMotion={prefs.reduceMotion ? 'always' : 'user'}>
+      <div className="flex min-h-screen flex-col bg-paper">
+        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <Navbar />
+        <main id="main-content" className="flex-1">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={location.pathname}
+              initial={{ opacity: 0, y: 6 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -4 }}
+              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <Routes location={location}>
+                <Route path="/" element={<Landing />} />
+                <Route path="/welcome" element={<Landing />} />
+                <Route path="/about" element={<About />} />
+                <Route path="/centres/schedules" element={<CentreSchedules />} />
 
-              <Route path="/farmer/register" element={<FarmerRegister />} />
-              <Route path="/farmer/login" element={<FarmerLogin />} />
-              <Route path="/farmer/home" element={<ProtectedRoute roles={['farmer']}><FarmerHome /></ProtectedRoute>} />
-              <Route path="/farmer/book" element={<ProtectedRoute roles={['farmer']}><BookSlot /></ProtectedRoute>} />
-              <Route path="/farmer/bookings" element={<ProtectedRoute roles={['farmer']}><MyBookings /></ProtectedRoute>} />
-              <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
-              <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
-              <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
-              <Route path="/farmer/track/:token" element={<TrackBooking />} />
+                <Route path="/farmer/register" element={<FarmerRegister />} />
+                <Route path="/farmer/login" element={<FarmerLogin />} />
+                <Route path="/farmer/home" element={<ProtectedRoute roles={['farmer']}><FarmerHome /></ProtectedRoute>} />
+                <Route path="/farmer/book" element={<ProtectedRoute roles={['farmer']}><BookSlot /></ProtectedRoute>} />
+                <Route path="/farmer/bookings" element={<ProtectedRoute roles={['farmer']}><MyBookings /></ProtectedRoute>} />
+                <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
+                <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
+                <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
+                <Route path="/farmer/track/:token" element={<TrackBooking />} />
 
-              <Route path="/staff/login" element={<StaffLogin />} />
-              <Route path="/officer/login" element={<OfficerLogin />} />
-              <Route path="/officer/dashboard" element={<ProtectedRoute roles={['officer']}><OfficerDashboard /></ProtectedRoute>} />
-              <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+                <Route path="/staff/login" element={<StaffLogin />} />
+                <Route path="/officer/login" element={<OfficerLogin />} />
+                <Route path="/officer/dashboard" element={<ProtectedRoute roles={['officer']}><OfficerDashboard /></ProtectedRoute>} />
+                <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
 
-              <Route path="/ivr" element={<IVRSimulator />} />
-            </Routes>
-          </motion.div>
-        </AnimatePresence>
-      </main>
-      <Footer />
-      <NotificationSimulatorPanel />
-    </div>
+                <Route path="/ivr" element={<IVRSimulator />} />
+              </Routes>
+            </motion.div>
+          </AnimatePresence>
+        </main>
+        <Footer />
+        <NotificationSimulatorPanel />
+      </div>
+    </MotionConfig>
+  );
+}
+
+export default function App() {
+  return (
+    <A11yProvider>
+      <AppShell />
+    </A11yProvider>
   );
 }

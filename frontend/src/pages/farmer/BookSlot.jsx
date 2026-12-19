@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import { CheckCircle2, Landmark, Wheat } from 'lucide-react';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -48,12 +49,13 @@ export default function BookSlot() {
   const [loadingRecommendation, setLoadingRecommendation] = useState(false);
 
   const existingBank = session.profile.bankDetails || {};
+  const hasSavedBank = Boolean(existingBank.accountNumber && existingBank.ifscCode);
+  const [bankMode, setBankMode] = useState(hasSavedBank ? 'saved' : 'new'); // 'saved' | 'new'
   const [accountHolderName, setAccountHolderName] = useState(existingBank.accountHolderName || '');
   const [bankName, setBankName] = useState(existingBank.bankName || '');
   const [accountNumber, setAccountNumber] = useState('');
   const [confirmAccountNumber, setConfirmAccountNumber] = useState('');
   const [ifscCode, setIfscCode] = useState(existingBank.ifscCode || '');
-  const hasSavedBank = Boolean(existingBank.accountNumber);
 
   useEffect(() => {
     api.get('/admin/crop-rates').then(({ data }) => setCropRates(data));
@@ -118,9 +120,12 @@ export default function BookSlot() {
     setError('');
     setSubmitting(true);
     try {
-      const bankDetails = accountNumber
-        ? { accountHolderName, bankName, accountNumber, ifscCode }
-        : undefined;
+      // When reusing saved bank details, omit bankDetails so the backend uses
+      // farmer.bankDetails directly (never sends masked characters).
+      const bankDetails =
+        bankMode === 'new' && accountNumber
+          ? { accountHolderName, bankName, accountNumber, ifscCode }
+          : undefined;
       const { data: booking } = await api.post('/bookings', {
         farmerId,
         slotId: selectedSlot.slotId,
@@ -137,9 +142,10 @@ export default function BookSlot() {
     }
   }
 
-  const bankValid = accountHolderName && bankName && ifscCode && (
-    hasSavedBank && !accountNumber ? true : (accountNumber && accountNumber === confirmAccountNumber)
-  );
+  const bankValid =
+    bankMode === 'saved' && hasSavedBank
+      ? true
+      : Boolean(accountHolderName && bankName && ifscCode && accountNumber && accountNumber === confirmAccountNumber);
 
   const stageIndex = STAGES.indexOf(stage);
 
@@ -345,38 +351,110 @@ export default function BookSlot() {
                   <p className="text-small text-muted">{t('bookSlot.bank.subtitle')}</p>
                 </div>
               </div>
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="field-label">{t('bookSlot.bank.accountHolderName')}</label>
-                  <input placeholder={t('bookSlot.bank.accountHolderPlaceholder')} className="field-input" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
+
+              {hasSavedBank && (
+                <div className="space-y-2.5" role="radiogroup" aria-label="Bank account option">
+                  <label
+                    className={`flex cursor-pointer items-start gap-3 rounded-lg border-2 p-4 transition-colors ${
+                      bankMode === 'saved'
+                        ? 'border-primary bg-primary-light/60'
+                        : 'border-border bg-paper hover:border-border-strong'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="bankMode"
+                      value="saved"
+                      checked={bankMode === 'saved'}
+                      onChange={() => setBankMode('saved')}
+                      className="mt-1 h-4 w-4 accent-[#14532D]"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="text-p2-strong text-ink">Use saved bank &amp; payment details</p>
+                      <dl className="mt-2 grid gap-x-4 gap-y-1 text-small sm:grid-cols-2">
+                        <div>
+                          <dt className="text-muted">Account Holder</dt>
+                          <dd className="font-semibold text-ink">{existingBank.accountHolderName || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Bank Name</dt>
+                          <dd className="font-semibold text-ink">{existingBank.bankName || '—'}</dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">Account Number</dt>
+                          <dd className="font-mono font-semibold text-ink">
+                            ••••{String(existingBank.accountNumber).slice(-4)}
+                          </dd>
+                        </div>
+                        <div>
+                          <dt className="text-muted">IFSC</dt>
+                          <dd className="font-mono font-semibold text-ink">{existingBank.ifscCode || '—'}</dd>
+                        </div>
+                      </dl>
+                    </div>
+                  </label>
+
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-lg border-2 p-3.5 transition-colors ${
+                      bankMode === 'new'
+                        ? 'border-primary bg-primary-light/40'
+                        : 'border-border bg-surface hover:border-border-strong'
+                    }`}
+                  >
+                    <input
+                      type="radio"
+                      name="bankMode"
+                      value="new"
+                      checked={bankMode === 'new'}
+                      onChange={() => setBankMode('new')}
+                      className="h-4 w-4 accent-[#14532D]"
+                    />
+                    <span className="text-p2-strong text-ink">Use different bank details</span>
+                  </label>
                 </div>
-                <div>
-                  <label className="field-label">{t('bookSlot.bank.bankName')}</label>
-                  <input placeholder={t('bookSlot.bank.bankNamePlaceholder')} className="field-input" value={bankName} onChange={(e) => setBankName(e.target.value)} />
-                </div>
-              </div>
-              {hasSavedBank && !accountNumber && (
-                <p className="rounded border border-primary bg-primary-light px-3 py-2 text-p2 text-primary-dark">
-                  {t('bookSlot.bank.usingSaved')} <strong className="font-mono">{existingBank.accountNumber ? existingBank.accountNumber.slice(-4) : '----'}</strong>. {t('bookSlot.bank.enterNewToChange')}
-                </p>
               )}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <div>
-                  <label className="field-label">{t('bookSlot.bank.accountNumber')}</label>
-                  <input inputMode="numeric" className="field-input font-mono" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
-                </div>
-                <div>
-                  <label className="field-label">{t('bookSlot.bank.confirmAccountNumber')}</label>
-                  <input inputMode="numeric" className="field-input font-mono" value={confirmAccountNumber} onChange={(e) => setConfirmAccountNumber(e.target.value)} />
-                  {accountNumber && confirmAccountNumber && accountNumber !== confirmAccountNumber && (
-                    <p className="mt-1 text-small font-medium text-danger">{t('bookSlot.bank.mismatch')}</p>
-                  )}
-                </div>
-              </div>
-              <div>
-                <label className="field-label">{t('bookSlot.bank.ifsc')}</label>
-                <input placeholder="e.g. SBIN0001234" className="field-input font-mono uppercase" value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
-              </div>
+
+              <AnimatePresence initial={false}>
+                {(!hasSavedBank || bankMode === 'new') && (
+                  <motion.div
+                    key="new-bank-form"
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                    className="space-y-4 overflow-hidden"
+                  >
+                    <div className="grid gap-3 pt-1 sm:grid-cols-2">
+                      <div>
+                        <label className="field-label">{t('bookSlot.bank.accountHolderName')}</label>
+                        <input placeholder={t('bookSlot.bank.accountHolderPlaceholder')} className="field-input" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
+                      </div>
+                      <div>
+                        <label className="field-label">{t('bookSlot.bank.bankName')}</label>
+                        <input placeholder={t('bookSlot.bank.bankNamePlaceholder')} className="field-input" value={bankName} onChange={(e) => setBankName(e.target.value)} />
+                      </div>
+                    </div>
+                    <div className="grid gap-3 sm:grid-cols-2">
+                      <div>
+                        <label className="field-label">{t('bookSlot.bank.accountNumber')}</label>
+                        <input inputMode="numeric" className="field-input font-mono" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
+                      </div>
+                      <div>
+                        <label className="field-label">{t('bookSlot.bank.confirmAccountNumber')}</label>
+                        <input inputMode="numeric" className="field-input font-mono" value={confirmAccountNumber} onChange={(e) => setConfirmAccountNumber(e.target.value)} />
+                        {accountNumber && confirmAccountNumber && accountNumber !== confirmAccountNumber && (
+                          <p className="mt-1 text-small font-medium text-danger">{t('bookSlot.bank.mismatch')}</p>
+                        )}
+                      </div>
+                    </div>
+                    <div>
+                      <label className="field-label">{t('bookSlot.bank.ifsc')}</label>
+                      <input placeholder="e.g. SBIN0001234" className="field-input font-mono uppercase" value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStage('centre')} className="btn-outline flex-1">{t('common.back')}</button>
                 <button type="button" disabled={!bankValid} onClick={() => setStage('confirm')} className="btn-primary flex-1">
