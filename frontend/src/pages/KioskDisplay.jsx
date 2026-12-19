@@ -112,7 +112,7 @@ export default function KioskDisplay() {
       )}
 
       {/* Main Split: Now Serving + Next Up */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid gap-6 lg:grid-cols-2" aria-live="polite">
         <section className="rounded-lg border-2 border-accent bg-surface p-6 shadow-card">
           <h2 className="text-[20px] font-bold uppercase tracking-wider text-accent">
             {t('kiosk.nowServing')}

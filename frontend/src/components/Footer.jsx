@@ -41,8 +41,8 @@ export default function Footer() {
           </div>
           <div>
             <p className="text-p2-medium text-ink">{t('footer.contactHeading')}</p>
-            <p className="mt-1">{t('footer.helpline')}: 1800-XXX-XXXX</p>
-            <p>{t('footer.email')}: support@example.gov.in</p>
+            <p className="mt-1">SIH 2026 Problem Statement 26032 — Prototype Demo</p>
+            <p>Simulated OTP, DBT &amp; IVR channels for evaluation only.</p>
             <p className="mt-1">{t('footer.department')}</p>
           </div>
           <div>
