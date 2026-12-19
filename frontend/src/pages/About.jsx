@@ -74,20 +74,20 @@ export default function About() {
         />
         <div className="relative mx-auto max-w-6xl px-5 py-16 md:py-20">
           <p className="text-[12px] font-bold uppercase tracking-widest text-accent-light">
-            {t('about.eyebrow') || 'About HarvQ'}
+            {t('about.title')}
           </p>
           <h1 className="mt-2 max-w-3xl text-[30px] font-bold leading-tight text-white md:text-[44px]">
             <SplitText text="Built to make every harvest procurement fair, predictable, and dignified." />
           </h1>
           <p className="mt-4 max-w-2xl text-p1 text-white/90">
-            HarvQ is a smart procurement queue management system designed for Tamil Nadu’s open Direct Procurement Centres (DPCs). It replaces chaotic yard lines with scheduled slots, transparent queue order, and accessible regional-language booking.
+            {t('about.subtitle')}
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link to="/farmer/register" className="btn bg-accent-bright text-ink hover:bg-accent-light">
-              Register as a Farmer
+              {t('about.ctaBook')}
             </Link>
-            <Link to="/ivr" className="btn border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20">
-              Try IVR Simulator
+            <Link to="/centres/schedules" className="btn border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20">
+              {t('about.ctaCentres')}
             </Link>
           </div>
         </div>

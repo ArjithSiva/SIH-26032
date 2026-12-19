@@ -229,10 +229,10 @@ export default function TrackBooking() {
                 type="button"
                 onClick={handleReschedule}
                 disabled={rescheduling || !online}
-                title={!online ? 'Needs internet' : undefined}
+                title={!online ? t('pwa.needsInternet') : undefined}
                 className="btn-accent shrink-0 px-4 py-2 text-small disabled:opacity-60"
               >
-                {!online ? 'Needs internet' : rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
+                {!online ? t('pwa.needsInternet') : rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
               </button>
             </div>
           )}
@@ -242,12 +242,12 @@ export default function TrackBooking() {
               <button
                 type="button"
                 disabled={cancelling || !online}
-                title={!online ? 'Needs internet' : undefined}
+                title={!online ? t('pwa.needsInternet') : undefined}
                 onClick={handleCancel}
                 className="inline-flex items-center gap-1.5 rounded border-[1.5px] border-danger/40 bg-surface px-3.5 py-2 text-small font-bold text-danger transition-colors hover:bg-danger-light disabled:opacity-60"
               >
                 <XCircle className="h-4 w-4" aria-hidden="true" />
-                <span>{!online ? 'Needs internet' : cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}</span>
+                <span>{!online ? t('pwa.needsInternet') : cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}</span>
               </button>
             </div>
           )}

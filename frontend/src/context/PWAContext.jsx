@@ -2,6 +2,17 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 import { useRegisterSW } from 'virtual:pwa-register/react';
 
 const PWAContext = createContext(null);
+const INSTALL_SNOOZE_KEY = 'harvq-install-snoozed-until';
+const SNOOZE_DAYS = 7;
+
+function isInstallSnoozed() {
+  try {
+    const until = Number(localStorage.getItem(INSTALL_SNOOZE_KEY) || 0);
+    return until > Date.now();
+  } catch {
+    return false;
+  }
+}
 
 function detectStandalone() {
   if (typeof window === 'undefined') return false;
@@ -76,7 +87,23 @@ export function PWAProvider({ children }) {
   }, [deferredPrompt]);
 
   const openInstallModal = useCallback(() => setInstallModalOpen(true), []);
-  const closeInstallModal = useCallback(() => setInstallModalOpen(false), []);
+  const closeInstallModal = useCallback(() => {
+    setInstallModalOpen(false);
+    try {
+      const until = Date.now() + SNOOZE_DAYS * 24 * 60 * 60 * 1000;
+      localStorage.setItem(INSTALL_SNOOZE_KEY, String(until));
+    } catch {}
+  }, []);
+
+  // Show a non-blocking Install HarvQ prompt briefly after load if not already
+  // installed and not recently snoozed.
+  useEffect(() => {
+    if (isStandalone || isInstallSnoozed()) return undefined;
+    const timer = window.setTimeout(() => {
+      setInstallModalOpen(true);
+    }, 1800);
+    return () => window.clearTimeout(timer);
+  }, [isStandalone]);
 
   const triggerInstall = useCallback(async () => {
     if (deferredPrompt) {

@@ -499,11 +499,11 @@ export default function BookSlot() {
                 <button
                   type="button"
                   disabled={submitting || !online}
-                  title={!online ? 'Needs internet' : undefined}
+                  title={!online ? t('pwa.needsInternet') : undefined}
                   onClick={handleConfirm}
                   className="btn-accent flex-1 disabled:opacity-60"
                 >
-                  {!online ? 'Needs internet' : submitting ? t('bookSlot.confirm.booking') : t('bookSlot.confirm.confirmBooking')}
+                  {!online ? t('pwa.needsInternet') : submitting ? t('bookSlot.confirm.booking') : t('bookSlot.confirm.confirmBooking')}
                 </button>
               </div>
             </div>

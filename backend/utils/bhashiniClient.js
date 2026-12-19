@@ -26,7 +26,7 @@ const DEFAULT_PIPELINE_ID = '64392f96daac500b55c543cd';
 // anything outside that set regardless of what's listed here.
 const ISO_LANG = {
   en: 'en', as: 'as', bn: 'bn', brx: 'brx', doi: 'doi', gu: 'gu', hi: 'hi',
-  kn: 'kn', ks: 'ks', kok: 'kok', mai: 'mai', ml: 'ml', mni: 'mni', mr: 'mr',
+  kn: 'kn', ks: 'ks', kok: 'gom', mai: 'mai', ml: 'ml', mni: 'mni', mr: 'mr',
   ne: 'ne', or: 'or', pa: 'pa', sa: 'sa', sat: 'sat', sd: 'sd', ta: 'ta',
   te: 'te', ur: 'ur',
 };
@@ -231,20 +231,38 @@ async function translateBatchRaw(texts, targetLang, sourceLang = 'en') {
  * each successful sub-chunk so callers can persist progress immediately.
  * Returns { failedItems: [{ index, text, error }] }. */
 async function translateBatchChunked(texts, targetLang, sourceLang = 'en', onChunkDone) {
-  if (!texts?.length) return { failedItems: [] };
+  if (!texts?.length) return { failedItems: [], circuitBreakerTripped: false, circuitBreakerReason: null };
   const chunkSize = Number(process.env.BHASHINI_TRANSLATE_BATCH_SIZE) || 40;
   const chunkDelayMs = Number(process.env.BHASHINI_CHUNK_DELAY_MS ?? 400);
   const failedItems = [];
+  let totalSuccesses = 0;
+  let consecutiveSingleFailures = 0;
+  let circuitBreakerTripped = false;
+  let circuitBreakerReason = null;
 
   async function processSlice(slice, startIndex) {
+    if (circuitBreakerTripped) return;
     try {
       const translated = await translateBatchRaw(slice, targetLang, sourceLang);
+      totalSuccesses += slice.length;
+      consecutiveSingleFailures = 0;
       if (onChunkDone) onChunkDone(slice, translated, startIndex);
       if (chunkDelayMs > 0) await sleep(chunkDelayMs);
     } catch (err) {
       if (slice.length <= 1) {
         failedItems.push({ index: startIndex, text: slice[0], error: err.message });
+        const isServerFailure = /DHRUVA-101|HTTP 5\d\d|timeout/i.test(err.message);
+        if (isServerFailure) consecutiveSingleFailures += 1;
         console.error(`[bhashini] ${targetLang}: single-key fallback failed at index ${startIndex} - ${err.message}`);
+
+        if (
+          (totalSuccesses === 0 && consecutiveSingleFailures >= 2) ||
+          consecutiveSingleFailures >= 3
+        ) {
+          circuitBreakerTripped = true;
+          circuitBreakerReason = `Circuit breaker tripped after ${consecutiveSingleFailures} consecutive server failures (${err.message})`;
+          console.error(`[bhashini] ${targetLang}: ${circuitBreakerReason} - aborting language and moving on.`);
+        }
         return;
       }
       const mid = Math.ceil(slice.length / 2);
@@ -257,10 +275,11 @@ async function translateBatchChunked(texts, targetLang, sourceLang = 'en', onChu
   }
 
   for (let start = 0; start < texts.length; start += chunkSize) {
+    if (circuitBreakerTripped) break;
     const chunk = texts.slice(start, start + chunkSize);
     await processSlice(chunk, start);
   }
-  return { failedItems };
+  return { failedItems, circuitBreakerTripped, circuitBreakerReason };
 }
 
 /** Backward-compatible wrapper used by the IVR simulator, which needs to

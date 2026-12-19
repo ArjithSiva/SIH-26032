@@ -124,7 +124,7 @@ async function run() {
     // without marking untranslated keys as complete in .meta/<lang>.json.
     for (const k of keys) if (!(k in existing)) existing[k] = en[k];
 
-    let translatedCount = 0;
+    const translatedKeySet = new Set();
     let emptyReturnedCount = 0;
 
     const persistChunk = (chunkTexts, chunkTranslations, startIndex) => {
@@ -134,7 +134,7 @@ async function run() {
         if (typeof value === 'string' && value.trim().length > 0) {
           existing[k] = value;
           meta[k] = en[k];
-          translatedCount += 1;
+          translatedKeySet.add(k);
         } else {
           emptyReturnedCount += 1;
         }
@@ -144,28 +144,38 @@ async function run() {
     };
 
     try {
-      const { failedItems } = await translateBatchChunked(
+      const { failedItems, circuitBreakerTripped, circuitBreakerReason } = await translateBatchChunked(
         toTranslateKeys.map((k) => en[k]),
         lang,
         'en',
         persistChunk
       );
+      const translatedCount = translatedKeySet.size;
       const remainingPending = keys.filter((k) => meta[k] !== en[k]).length;
       const failedCount = failedItems.length + emptyReturnedCount;
 
-      if (failedCount > 0 || remainingPending > 0) {
+      if (circuitBreakerTripped || failedCount > 0 || remainingPending > 0) {
         anyFailures = true;
         console.error(
           `[generate:translations] ${lang}: PARTIAL/FAILED - translated ${translatedCount}/${toTranslateKeys.length}, ` +
-            `failed=${failedCount}, remainingPending=${remainingPending}`
+            `failed=${failedCount}, remainingPending=${remainingPending}` +
+            (circuitBreakerReason ? ` (${circuitBreakerReason})` : '')
         );
-        summary.push({ lang, status: 'partial', translated: translatedCount, pending: remainingPending, failed: failedCount });
+        summary.push({
+          lang,
+          status: circuitBreakerTripped ? 'circuit_open' : 'partial',
+          translated: translatedCount,
+          pending: remainingPending,
+          failed: failedCount,
+          ...(circuitBreakerReason ? { error: circuitBreakerReason } : {}),
+        });
       } else {
         console.log(`[generate:translations] ${lang}: OK - translated ${translatedCount}/${keys.length} string(s).`);
         summary.push({ lang, status: 'ok', translated: translatedCount, pending: 0, failed: 0 });
       }
     } catch (err) {
       anyFailures = true;
+      const translatedCount = translatedKeySet.size;
       const remainingPending = keys.filter((k) => meta[k] !== en[k]).length;
       console.error(
         `[generate:translations] ${lang}: FAILED after ${translatedCount}/${toTranslateKeys.length} pending string(s) - ${err.message}`
@@ -190,13 +200,33 @@ async function run() {
     totalKeys: keys.length,
     anyFailures,
     failedLangs: summary.filter((s) => s.status !== 'ok').map((s) => s.lang),
+    placeholderWarnings: [],
     summary,
   };
+
+  // Verify {param} interpolation placeholders survived Bhashini translation.
+  const paramKeys = keys.filter((k) => /\{[a-zA-Z0-9_]+\}/.test(en[k]));
+  for (const lang of langs) {
+    const outPath = path.join(LOCALES_DIR, `${lang}.json`);
+    const dict = loadJsonSafe(outPath);
+    for (const k of paramKeys) {
+      const expected = (en[k].match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(',');
+      const actual = (String(dict[k] || '').match(/\{[a-zA-Z0-9_]+\}/g) || []).sort().join(',');
+      if (expected !== actual) {
+        report.placeholderWarnings.push({ lang, key: k, expected, actual });
+      }
+    }
+  }
   fs.writeFileSync(REPORT_PATH, JSON.stringify(report, null, 2) + '\n');
 
   console.log('\n[generate:translations] Summary:');
   for (const s of summary) {
     console.log(`  ${s.lang.padEnd(4)}  ${s.status.toUpperCase().padEnd(7)}  translated=${s.translated}  pending=${s.pending}  failed=${s.failed}`);
+  }
+  if (report.placeholderWarnings.length > 0) {
+    console.warn(
+      `[generate:translations] WARNING: ${report.placeholderWarnings.length} {param} placeholder mismatch(es) detected — check report.json ("placeholderWarnings") and restore exact {name} tokens.`
+    );
   }
   console.log(`[generate:translations] Report written to ${path.relative(path.join(__dirname, '..'), REPORT_PATH)}`);
 

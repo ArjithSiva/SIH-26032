@@ -2,8 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { SlidersHorizontal, RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { useA11y } from '../context/A11yContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function AccessibilityMenu() {
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const { prefs, setPrefs, resetPrefs } = useA11y();
   const rootRef = useRef(null);
@@ -42,7 +44,7 @@ export default function AccessibilityMenu() {
         }`}
       >
         <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" strokeWidth={2.2} aria-hidden="true" />
-        <span className="hidden sm:inline">Accessibility</span>
+        <span className="hidden sm:inline">{t('a11y.button')}</span>
       </button>
 
       <AnimatePresence>
@@ -58,7 +60,7 @@ export default function AccessibilityMenu() {
             className="fixed inset-x-3 top-12 z-50 max-w-[calc(100vw-1.5rem)] rounded-lg border-[1.5px] border-border-strong bg-surface p-4 text-ink shadow-card-hover sm:absolute sm:inset-x-auto sm:left-auto sm:right-0 sm:top-auto sm:mt-2 sm:w-80"
           >
             <div className="mb-3 flex items-center justify-between border-b border-border pb-2">
-              <h2 className="text-p2-strong text-ink">Accessibility</h2>
+              <h2 className="text-p2-strong text-ink">{t('a11y.title')}</h2>
               <button
                 type="button"
                 onClick={() => setOpen(false)}
@@ -71,7 +73,7 @@ export default function AccessibilityMenu() {
 
             <div className="space-y-3.5 text-p2">
               <div>
-                <p className="mb-1.5 text-[12px] font-bold text-muted">Text Size</p>
+                <p className="mb-1.5 text-[12px] font-bold text-muted">{t('a11y.textSize')}</p>
                 <div className="grid grid-cols-3 gap-1.5">
                   {[
                     { key: 'normal', label: 'A', title: 'Normal (100%)' },
@@ -96,7 +98,7 @@ export default function AccessibilityMenu() {
               </div>
 
               <label className="flex cursor-pointer items-center justify-between gap-2">
-                <span className="font-medium text-ink">High Contrast</span>
+                <span className="font-medium text-ink">{t('a11y.highContrast')}</span>
                 <input
                   type="checkbox"
                   checked={prefs.highContrast}
@@ -106,7 +108,7 @@ export default function AccessibilityMenu() {
               </label>
 
               <label className="flex cursor-pointer items-center justify-between gap-2">
-                <span className="font-medium text-ink">Readable Spacing</span>
+                <span className="font-medium text-ink">{t('a11y.readableSpacing')}</span>
                 <input
                   type="checkbox"
                   checked={prefs.readableSpacing}
@@ -116,7 +118,7 @@ export default function AccessibilityMenu() {
               </label>
 
               <label className="flex cursor-pointer items-center justify-between gap-2">
-                <span className="font-medium text-ink">Reduce Motion</span>
+                <span className="font-medium text-ink">{t('a11y.reduceMotion')}</span>
                 <input
                   type="checkbox"
                   checked={prefs.reduceMotion}
@@ -131,7 +133,7 @@ export default function AccessibilityMenu() {
                 className="btn-outline w-full py-1.5 text-small"
               >
                 <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset All</span>
+                <span>{t('a11y.resetAll')}</span>
               </button>
             </div>
           </motion.div>
