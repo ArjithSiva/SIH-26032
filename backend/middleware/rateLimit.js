@@ -1,8 +1,8 @@
-const rateLimit = require('express-rate-limit');
+const { rateLimit, ipKeyGenerator } = require('express-rate-limit');
 
 function userOrIpKey(req) {
   if (req.user?.id) return `user:${req.user.id}`;
-  return `ip:${req.ip}`;
+  return `ip:${ipKeyGenerator(req.ip)}`;
 }
 
 // General API safety net (generous enough for normal browsing + polling).
