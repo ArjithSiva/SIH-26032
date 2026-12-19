@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   CheckCircle2,
@@ -61,13 +61,34 @@ export default function TrackBooking() {
   const [betterSlot, setBetterSlot] = useState(null);
   const [rescheduling, setRescheduling] = useState(false);
   const [cancelling, setCancelling] = useState(false);
+  const etagRef = useRef(null);
 
-  const load = useCallback(() => {
-    api
-      .get(`/bookings/token/${token}`)
-      .then(({ data: resData }) => {
+  const load = useCallback(({ force = false } = {}) => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      const cached = loadOfflineGatePass(token);
+      if (cached?.booking) {
         setError('');
-        setData(resData);
+        setData({
+          booking: cached.booking,
+          queue: { aheadCount: 0, estimatedWaitMinutes: 0, currentlyProcessing: null },
+          estimatedPaymentDate: cached.booking.estimatedPaymentDate || null,
+          offlineSnapshot: true,
+        });
+      }
+      return;
+    }
+    const headers = !force && etagRef.current ? { 'If-None-Match': etagRef.current } : {};
+    api
+      .get(`/bookings/token/${token}`, {
+        headers,
+        validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
+      })
+      .then((res) => {
+        if (res.status === 304) return;
+        const nextEtag = res.headers?.etag || res.headers?.ETag;
+        if (nextEtag) etagRef.current = nextEtag;
+        setError('');
+        setData(res.data);
       })
       .catch(() => {
         const cached = loadOfflineGatePass(token);
@@ -86,9 +107,24 @@ export default function TrackBooking() {
   }, [token, t]);
 
   useEffect(() => {
-    load();
-    const interval = setInterval(load, 10000);
-    return () => clearInterval(interval);
+    etagRef.current = null;
+    load({ force: true });
+    const tick = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      load();
+    };
+    const interval = setInterval(tick, 10000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    const onOnline = () => load();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', onOnline);
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
+    };
   }, [load]);
 
   useEffect(() => {

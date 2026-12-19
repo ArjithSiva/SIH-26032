@@ -73,10 +73,24 @@ export default defineConfig({
       workbox: {
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
-        globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js'],
+        globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js', '**/locale-*.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
         runtimeCaching: [
+          // Cache lazy-loaded non-English locale chunks offline after first selection.
+          {
+            urlPattern: ({ url, request }) =>
+              request.method === 'GET' && /\/assets\/locale-[a-z]+-[^/]+\.js$/.test(url.pathname),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'harvq-locales',
+              expiration: {
+                maxEntries: 25,
+                maxAgeSeconds: 60 * 60 * 24 * 90, // 90 days
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
           // Never cache auth, OTP, AI, or mutations.
           {
             urlPattern: ({ url, request }) =>
@@ -108,6 +122,19 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          const match = id.match(/[/\\]src[/\\]locales[/\\]([a-z]+)\.json$/);
+          if (match && match[1] !== 'en') {
+            return `locale-${match[1]}`;
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     strictPort: true,

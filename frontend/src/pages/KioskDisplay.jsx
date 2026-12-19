@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Clock, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
 import api from '../api/api.js';
@@ -11,11 +11,20 @@ export default function KioskDisplay() {
   const [error, setError] = useState('');
   const [now, setNow] = useState(new Date());
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const etagRef = useRef(null);
 
-  const load = useCallback(async () => {
+  const load = useCallback(async ({ force = false } = {}) => {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
-      const res = await api.get(`/queue/kiosk/${encodeURIComponent(centreCode || '')}`);
-      if (res.status !== 304 && res.data) {
+      const headers = !force && etagRef.current ? { 'If-None-Match': etagRef.current } : {};
+      const res = await api.get(`/queue/kiosk/${encodeURIComponent(centreCode || '')}`, {
+        headers,
+        validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
+      });
+      if (res.status === 304) return;
+      const nextEtag = res.headers?.etag || res.headers?.ETag;
+      if (nextEtag) etagRef.current = nextEtag;
+      if (res.data) {
         setData(res.data);
         setError('');
       }
@@ -25,12 +34,25 @@ export default function KioskDisplay() {
   }, [centreCode]);
 
   useEffect(() => {
-    load();
-    const poll = setInterval(load, 6000);
+    etagRef.current = null;
+    load({ force: true });
+    const tick = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      load();
+    };
+    const poll = setInterval(tick, 6000);
     const clock = setInterval(() => setNow(new Date()), 1000);
+    const onVisibility = () => {
+      if (document.visibilityState === 'visible') load();
+    };
+    const onOnline = () => load();
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('online', onOnline);
     return () => {
       clearInterval(poll);
       clearInterval(clock);
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('online', onOnline);
     };
   }, [load]);
 

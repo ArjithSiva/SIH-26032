@@ -103,4 +103,9 @@ bookingSchema.index(
   { unique: true, partialFilterExpression: { dailyQueueNumber: { $type: 'number' } } }
 );
 
+// Query indexes for farmer booking history, centre queue dashboards, and slot checks.
+bookingSchema.index({ farmer: 1, createdAt: -1 });
+bookingSchema.index({ centre: 1, date: 1, queueStatus: 1 });
+bookingSchema.index({ slot: 1, queueStatus: 1 });
+
 module.exports = mongoose.model('Booking', bookingSchema);

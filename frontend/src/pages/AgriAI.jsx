@@ -157,7 +157,25 @@ export default function AgriAI() {
   const [chatError, setChatError] = useState('');
   const [recording, setRecording] = useState(false);
   const mediaRef = useRef(null);
+  const streamRef = useRef(null);
   const chunksRef = useRef([]);
+
+  useEffect(() => {
+    return () => {
+      if (mediaRef.current && mediaRef.current.state !== 'inactive') {
+        try {
+          mediaRef.current.onstop = null;
+          mediaRef.current.stop();
+        } catch {
+          // Ignore stop errors during unmount.
+        }
+      }
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach((tr) => tr.stop());
+        streamRef.current = null;
+      }
+    };
+  }, []);
 
   // Tab 5: Insights
   const [insights, setInsights] = useState(null);
@@ -284,6 +302,7 @@ export default function AgriAI() {
     try {
       setChatError('');
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      streamRef.current = stream;
       const recorder = new MediaRecorder(stream);
       chunksRef.current = [];
       recorder.ondataavailable = (ev) => {
@@ -291,6 +310,7 @@ export default function AgriAI() {
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((tr) => tr.stop());
+        if (streamRef.current === stream) streamRef.current = null;
         const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/webm' });
         const form = new FormData();
         form.append('audio', blob, 'voice.webm');

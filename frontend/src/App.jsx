@@ -14,26 +14,33 @@ import usePageTitle from './hooks/usePageTitle.js';
 import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import StaffLogin from './pages/StaffLogin.jsx';
-import IVRSimulator from './pages/IVRSimulator.jsx';
 import CentreSchedules from './pages/CentreSchedules.jsx';
 
-import FarmerRegister from './pages/farmer/Register.jsx';
 import FarmerLogin from './pages/farmer/Login.jsx';
 import FarmerHome from './pages/farmer/Home.jsx';
-import BookSlot from './pages/farmer/BookSlot.jsx';
 import MyBookings from './pages/farmer/Dashboard.jsx';
 import PaymentStatus from './pages/farmer/PaymentStatus.jsx';
-import ReportComplaint from './pages/farmer/ReportComplaint.jsx';
-import TrackBooking from './pages/farmer/TrackBooking.jsx';
-import FarmerProfile from './pages/farmer/Profile.jsx';
-import AgriAI from './pages/AgriAI.jsx';
-
-const CentreMap = lazy(() => import('./pages/CentreMap.jsx'));
-const KioskDisplay = lazy(() => import('./pages/KioskDisplay.jsx'));
 
 import OfficerLogin from './pages/officer/Login.jsx';
-import OfficerDashboard from './pages/officer/Dashboard.jsx';
-import AdminDashboard from './pages/admin/Dashboard.jsx';
+
+// Heavy secondary routes are code-split so initial landing load stays fast.
+const IVRSimulator = lazy(() => import('./pages/IVRSimulator.jsx'));
+const CentreMap = lazy(() => import('./pages/CentreMap.jsx'));
+const KioskDisplay = lazy(() => import('./pages/KioskDisplay.jsx'));
+const FarmerRegister = lazy(() => import('./pages/farmer/Register.jsx'));
+const BookSlot = lazy(() => import('./pages/farmer/BookSlot.jsx'));
+const ReportComplaint = lazy(() => import('./pages/farmer/ReportComplaint.jsx'));
+const TrackBooking = lazy(() => import('./pages/farmer/TrackBooking.jsx'));
+const FarmerProfile = lazy(() => import('./pages/farmer/Profile.jsx'));
+const AgriAI = lazy(() => import('./pages/AgriAI.jsx'));
+const OfficerDashboard = lazy(() => import('./pages/officer/Dashboard.jsx'));
+const AdminDashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
+
+const routeFallback = (
+  <div className="mx-auto max-w-6xl p-6">
+    <SkeletonCard lines={4} />
+  </div>
+);
 
 function AppShell() {
   usePageTitle();
@@ -55,46 +62,34 @@ function AppShell() {
               exit={{ opacity: 0, y: -4 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
             >
-              <Routes location={location}>
-                <Route path="/" element={<Landing />} />
-                <Route path="/welcome" element={<Landing />} />
-                <Route path="/about" element={<About />} />
-                <Route path="/centres/schedules" element={<CentreSchedules />} />
-                <Route
-                  path="/centres/map"
-                  element={
-                    <Suspense fallback={<div className="mx-auto max-w-6xl p-6"><SkeletonCard lines={4} /></div>}>
-                      <CentreMap />
-                    </Suspense>
-                  }
-                />
-                <Route
-                  path="/kiosk/:centreCode"
-                  element={
-                    <Suspense fallback={<div className="mx-auto max-w-6xl p-6"><SkeletonCard lines={4} /></div>}>
-                      <KioskDisplay />
-                    </Suspense>
-                  }
-                />
+              <Suspense fallback={routeFallback}>
+                <Routes location={location}>
+                  <Route path="/" element={<Landing />} />
+                  <Route path="/welcome" element={<Landing />} />
+                  <Route path="/about" element={<About />} />
+                  <Route path="/centres/schedules" element={<CentreSchedules />} />
+                  <Route path="/centres/map" element={<CentreMap />} />
+                  <Route path="/kiosk/:centreCode" element={<KioskDisplay />} />
 
-                <Route path="/farmer/register" element={<FarmerRegister />} />
-                <Route path="/farmer/login" element={<FarmerLogin />} />
-                <Route path="/farmer/home" element={<ProtectedRoute roles={['farmer']}><FarmerHome /></ProtectedRoute>} />
-                <Route path="/farmer/book" element={<ProtectedRoute roles={['farmer']}><BookSlot /></ProtectedRoute>} />
-                <Route path="/farmer/bookings" element={<ProtectedRoute roles={['farmer']}><MyBookings /></ProtectedRoute>} />
-                <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
-                <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
-                <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
-                <Route path="/farmer/ai" element={<ProtectedRoute roles={['farmer']}><AgriAI /></ProtectedRoute>} />
-                <Route path="/farmer/track/:token" element={<TrackBooking />} />
+                  <Route path="/farmer/register" element={<FarmerRegister />} />
+                  <Route path="/farmer/login" element={<FarmerLogin />} />
+                  <Route path="/farmer/home" element={<ProtectedRoute roles={['farmer']}><FarmerHome /></ProtectedRoute>} />
+                  <Route path="/farmer/book" element={<ProtectedRoute roles={['farmer']}><BookSlot /></ProtectedRoute>} />
+                  <Route path="/farmer/bookings" element={<ProtectedRoute roles={['farmer']}><MyBookings /></ProtectedRoute>} />
+                  <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
+                  <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
+                  <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
+                  <Route path="/farmer/ai" element={<ProtectedRoute roles={['farmer']}><AgriAI /></ProtectedRoute>} />
+                  <Route path="/farmer/track/:token" element={<TrackBooking />} />
 
-                <Route path="/staff/login" element={<StaffLogin />} />
-                <Route path="/officer/login" element={<OfficerLogin />} />
-                <Route path="/officer/dashboard" element={<ProtectedRoute roles={['officer']}><OfficerDashboard /></ProtectedRoute>} />
-                <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
+                  <Route path="/staff/login" element={<StaffLogin />} />
+                  <Route path="/officer/login" element={<OfficerLogin />} />
+                  <Route path="/officer/dashboard" element={<ProtectedRoute roles={['officer']}><OfficerDashboard /></ProtectedRoute>} />
+                  <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
 
-                <Route path="/ivr" element={<IVRSimulator />} />
-              </Routes>
+                  <Route path="/ivr" element={<IVRSimulator />} />
+                </Routes>
+              </Suspense>
             </motion.div>
           </AnimatePresence>
         </main>

@@ -34,4 +34,9 @@ const complaintSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Query indexes for farmer complaint history and admin/officer filtering.
+complaintSchema.index({ farmer: 1, createdAt: -1 });
+complaintSchema.index({ status: 1, createdAt: -1 });
+complaintSchema.index({ centre: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Complaint', complaintSchema);
