@@ -143,8 +143,12 @@ async function main() {
     { upsert: true }
   );
 
-  // 4. Demo farmer + realistic sample booking (if none exist)
-  const demoFarmer = await Farmer.findOneAndUpdate(
+  // 4. Demo farmers:
+  //    - 9876543210: kept intentionally incomplete (matches README) so logging
+  //      in resumes the registration wizard for testing.
+  //    - 9876543211: complete farmer profile with a sample booking for testing
+  //      dashboard, tracking, QR gate pass, and IVR status flows.
+  await Farmer.findOneAndUpdate(
     { mobileNumber: '9876543210' },
     {
       $setOnInsert: {
@@ -157,13 +161,48 @@ async function main() {
     },
     { upsert: true, new: true }
   );
-  await ensureDemoBooking(demoFarmer);
+
+  const demoCentre =
+    (await Centre.findOne({ district: /thanjavur/i, isActive: true }).sort({ codePrefix: 1 })) ||
+    (await Centre.findOne({ isActive: true }).sort({ codePrefix: 1 }));
+
+  const bookedDemoFarmer = await Farmer.findOneAndUpdate(
+    { mobileNumber: '9876543211' },
+    {
+      $setOnInsert: {
+        name: 'Kavitha R',
+        mobileNumber: '9876543211',
+        preferredLanguage: 'ta',
+        gender: 'female',
+        state: 'Tamil Nadu',
+        district: 'Thanjavur',
+        taluk: 'Thanjavur',
+        village: 'Thanjavur',
+        pincode: '613001',
+        aadharVerified: true,
+        landDistrict: 'Thanjavur',
+        landTaluk: 'Thanjavur',
+        landVillage: 'Thanjavur',
+        landTenure: 'owned',
+        pattaNumber: 'TN-DEMO-1001',
+        chittaNumber: 'CH-DEMO-2001',
+        policyAccepted: true,
+        policyAcceptedAt: new Date(),
+        preferredCentres: demoCentre ? [demoCentre._id] : [],
+        registeredAt: 'Thanjavur CSC',
+        registeredVia: 'web',
+      },
+    },
+    { upsert: true, new: true }
+  );
+  await ensureDemoBooking(bookedDemoFarmer);
 
   const centreCount = await Centre.countDocuments({ isActive: true });
   const cropCount = await CropRate.countDocuments();
   console.log(`[db:init] Complete on database "${dbName}". Active centres: ${centreCount}, crop rates: ${cropCount}.`);
-  console.log(`  Admin login -> username: admin  password: ${DEFAULT_ADMIN_PASSWORD} (change after first login)`);
-  console.log('  Demo farmer -> mobile: 9876543210 (OTP login)');
+  console.log(`  Admin login         -> username: admin  password: ${DEFAULT_ADMIN_PASSWORD} (change after first login)`);
+  console.log('  Demo farmer (wizard)-> mobile: 9876543210 (OTP login, incomplete profile)');
+  console.log('  Demo farmer (booked)-> mobile: 9876543211 (OTP login, complete profile + sample booking)');
 }
 
 main()
