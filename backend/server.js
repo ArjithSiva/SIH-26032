@@ -4,8 +4,10 @@ const fs = require('fs');
 const express = require('express');
 const http = require('http');
 const cors = require('cors');
+const helmet = require('helmet');
 const { Server } = require('socket.io');
 const { UPLOAD_ROOT } = require('./middleware/upload');
+const { apiLimiter, authLimiter, ivrLimiter } = require('./middleware/rateLimit');
 
 const connectDB = require('./config/db');
 const registerSocketHandlers = require('./sockets/queueSocket');
@@ -23,42 +25,76 @@ const adminRoutes = require('./routes/adminRoutes');
 const geoRoutes = require('./routes/geoRoutes');
 const farmerRoutes = require('./routes/farmerRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
-const { ensureCentreDefaults } = require('./utils/ensureCentreDefaults');
-const { loadDpcCentres } = require('./utils/loadDpcCentres');
-const { ensureCropRateDefaults } = require('./utils/ensureCropRateDefaults');
 
 const app = express();
 const server = http.createServer(app);
 
-// CORS_ORIGIN accepts one origin or a comma-separated list, e.g.
-//   CORS_ORIGIN=https://harvq.vercel.app,http://localhost:5173
-// so the same Render backend can serve the deployed Vercel frontend AND a
-// frontend running on someone's laptop (a local demo pointed at Render).
-// Unset (or empty) still means "allow any origin", as before. Trailing
-// slashes are stripped since browsers never send one in the Origin header
-// and a stray one in the env var would silently never match.
+// Fail fast if JWT_SECRET is missing (or too short in production).
+if (!process.env.JWT_SECRET) {
+  console.error('[security] JWT_SECRET is not set. Refusing to start without a signing secret.');
+  process.exit(1);
+}
+if (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32) {
+  console.error('[security] JWT_SECRET must be at least 32 characters in production.');
+  process.exit(1);
+}
+
+// Strict CORS: exact origins from CORS_ORIGIN plus an optional project-specific
+// preview regex (e.g. ^https://harvq(-[a-z0-9-]+)?\.vercel\.app$).
+// Never allow wildcard "*" or a blanket "*.vercel.app" origin.
 const allowedOrigins = (process.env.CORS_ORIGIN || '')
   .split(',')
   .map((o) => o.trim().replace(/\/+$/, ''))
-  .filter(Boolean);
-const corsOrigin =
-  allowedOrigins.length && !allowedOrigins.includes('*') ? allowedOrigins : '*';
+  .filter((o) => o && o !== '*');
+
+if (allowedOrigins.length === 0 && process.env.NODE_ENV !== 'production') {
+  allowedOrigins.push('http://localhost:5173', 'http://127.0.0.1:5173');
+}
+
+let previewOriginRegex = null;
+if (process.env.CORS_PREVIEW_ORIGIN_REGEX) {
+  try {
+    previewOriginRegex = new RegExp(process.env.CORS_PREVIEW_ORIGIN_REGEX);
+  } catch (err) {
+    console.error('[security] Invalid CORS_PREVIEW_ORIGIN_REGEX:', err.message);
+    process.exit(1);
+  }
+}
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // curl, server-to-server, mobile clients
+  const normalized = origin.replace(/\/+$/, '');
+  if (allowedOrigins.includes(normalized)) return true;
+  if (previewOriginRegex && previewOriginRegex.test(normalized)) return true;
+  return false;
+}
+
+const corsOptions = {
+  origin(origin, callback) {
+    if (isOriginAllowed(origin)) return callback(null, true);
+    return callback(Object.assign(new Error(`Origin not allowed by CORS: ${origin}`), { status: 403 }));
+  },
+  credentials: true,
+};
 
 const io = new Server(server, {
-  cors: { origin: corsOrigin },
+  cors: corsOptions,
 });
 
 app.set('io', io);
 registerSocketHandlers(io);
 
-app.use(cors({ origin: corsOrigin }));
-app.use(express.json());
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors(corsOptions));
+app.use(express.json({ limit: '1mb' }));
 
 app.get('/health', (req, res) => res.json({ status: 'ok', service: 'procurement-queue-backend' }));
+app.get('/api/health', (req, res) => res.json({ status: 'ok', service: 'procurement-queue-backend' }));
 // See middleware/upload.js's note on persistence before relying on this in production.
 app.use('/uploads', express.static(UPLOAD_ROOT));
 
-app.use('/api/auth', authRoutes);
+app.use('/api', apiLimiter);
+app.use('/api/auth', authLimiter, authRoutes);
 app.use('/api/centres', centreRoutes);
 app.use('/api/slots', slotRoutes);
 app.use('/api/bookings', bookingRoutes);
@@ -66,7 +102,7 @@ app.use('/api/queue', queueRoutes);
 app.use('/api/procurement', procurementRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
-app.use('/api/ivr', ivrRoutes);
+app.use('/api/ivr', ivrLimiter, ivrRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/farmers', farmerRoutes);
@@ -96,41 +132,27 @@ if (process.env.SERVE_FRONTEND === 'true') {
 
 // Fallback error handler so unexpected errors return JSON, not an HTML stack trace.
 app.use((err, req, res, next) => {
+  if (err && err.status === 403 && String(err.message || '').startsWith('Origin not allowed by CORS')) {
+    return res.status(403).json({ message: err.message });
+  }
   console.error(err);
-  res.status(500).json({ message: 'Unexpected server error' });
+  res.status(err.status || 500).json({ message: err.status ? err.message : 'Unexpected server error' });
 });
 
 const PORT = process.env.PORT || 5000;
 
-// Start listening FIRST, then run startup migrations in the background.
-// These used to block server.listen() until they finished - fine normally,
-// but loadDpcCentres does up to ~874 upserts on its very first run ever,
-// which on a free Render instance talking to a free-tier Atlas cluster
-// could be slow enough to fail Render's health check before the port even
-// opens. None of these migrations are needed to serve most routes
-// immediately, so there's no reason to hold the port closed for them.
-connectDB().then(() => {
+// Startup migrations have been moved out of server boot into the explicit,
+// guarded CLI script: `npm run db:init -- --confirm`.
+async function start() {
+  try {
+    await connectDB();
+  } catch (err) {
+    console.error('[db] Startup connection failed:', err.message);
+  }
+
   server.listen(PORT, () => {
     console.log(`[server] Procurement Queue backend running on port ${PORT}`);
   });
+}
 
-  (async () => {
-    try {
-      await ensureCentreDefaults();
-    } catch (err) {
-      // Never let a migration hiccup crash the API - it will simply retry
-      // on the next deploy/restart.
-      console.error('[migrate] ensureCentreDefaults failed (will retry next startup):', err.message);
-    }
-    try {
-      await loadDpcCentres();
-    } catch (err) {
-      console.error('[migrate] loadDpcCentres failed (will retry next startup):', err.message);
-    }
-    try {
-      await ensureCropRateDefaults();
-    } catch (err) {
-      console.error('[migrate] ensureCropRateDefaults failed (will retry next startup):', err.message);
-    }
-  })();
-});
+start();

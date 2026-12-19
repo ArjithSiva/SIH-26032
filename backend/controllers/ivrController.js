@@ -11,6 +11,38 @@
 // file doesn't already carry hand-written text for.
 const { translateText, translateBatch } = require('../utils/translateService');
 const { textToSpeech, isConfigured: bhashiniConfigured } = require('../utils/bhashiniClient');
+const {
+  createBooking,
+  computeQueueInfo,
+  estimatedPaymentDateFor,
+} = require('./bookingController');
+const Booking = require('../models/Booking');
+
+// Strip sensitive/financial fields (bankSnapshot, mobileNumber, internal IDs
+// where unnecessary) from unauthenticated IVR simulator responses.
+function sanitizeIvrBooking(bookingDoc) {
+  const b = typeof bookingDoc.toObject === 'function' ? bookingDoc.toObject() : { ...bookingDoc };
+  return {
+    _id: b._id,
+    token: b.token,
+    centre: b.centre,
+    date: b.date,
+    startTime: b.startTime,
+    endTime: b.endTime,
+    channel: b.channel,
+    crop: b.crop,
+    unit: b.unit,
+    plannedQuantity: b.plannedQuantity,
+    officialRatePerUnit: b.officialRatePerUnit,
+    estimatedValue: b.estimatedValue,
+    paidAmount: b.paidAmount,
+    dailyQueueNumber: b.dailyQueueNumber,
+    paymentStatus: b.paymentStatus,
+    queueStatus: b.queueStatus,
+    procurementStage: b.procurementStage,
+    estimatedPaymentDate: estimatedPaymentDateFor(b),
+  };
+}
 
 const PROMPTS = {
   welcome: {
@@ -126,4 +158,49 @@ async function speak(req, res) {
   res.json({ audioContent, bhashiniConfigured: bhashiniConfigured() });
 }
 
-module.exports = { getPrompt, getAllPrompts, translateArbitraryText, speak };
+async function ivrCreateBooking(req, res) {
+  // Force channel server-side (cannot be spoofed via req.body.channel) and
+  // prevent unauthenticated IVR booking calls from writing bank details.
+  const { bankDetails, channel, ...rest } = req.body || {};
+  req.body = { ...rest, channel: 'ivr' };
+  return createBooking(req, res);
+}
+
+async function ivrGetBookingsForFarmer(req, res) {
+  try {
+    const bookings = await Booking.find({ farmer: req.params.farmerId })
+      .populate('centre', 'name district codePrefix')
+      .sort({ createdAt: -1 });
+    return res.json(bookings.map(sanitizeIvrBooking));
+  } catch (err) {
+    return res.status(500).json({ message: 'Could not fetch bookings', error: err.message });
+  }
+}
+
+async function ivrGetBookingByToken(req, res) {
+  try {
+    const booking = await Booking.findOne({ token: req.params.token })
+      .populate('centre', 'name district codePrefix')
+      .populate('farmer', 'name preferredLanguage');
+    if (!booking) return res.status(404).json({ message: 'Token not found' });
+
+    const queueInfo = await computeQueueInfo(booking);
+    return res.json({
+      booking: sanitizeIvrBooking(booking),
+      queue: queueInfo,
+      estimatedPaymentDate: estimatedPaymentDateFor(booking),
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Could not fetch booking', error: err.message });
+  }
+}
+
+module.exports = {
+  getPrompt,
+  getAllPrompts,
+  translateArbitraryText,
+  speak,
+  ivrCreateBooking,
+  ivrGetBookingsForFarmer,
+  ivrGetBookingByToken,
+};

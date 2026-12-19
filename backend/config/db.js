@@ -1,27 +1,29 @@
 const mongoose = require('mongoose');
 
+function getDbName() {
+  return (process.env.MONGO_DB_NAME || 'harvq').trim();
+}
+
 async function connectDB() {
   const uri = process.env.MONGODB_URI;
+  const dbName = getDbName();
 
   if (!uri) {
-    console.warn(
-      '[db] MONGODB_URI is not set. The API will start, but every ' +
-      'database-backed route will fail until you add a connection ' +
-      'string to backend/.env (copy .env.example to get started).'
+    throw new Error(
+      'MONGODB_URI is not set. Add it to backend/.env (or your hosting environment variables).'
     );
-    return;
   }
 
-  try {
-    await mongoose.connect(uri);
-    console.log('[db] Connected to MongoDB');
-  } catch (err) {
-    console.error('[db] Failed to connect to MongoDB:', err.message);
-    console.error(
-      '[db] The server will keep running so you can still hit ' +
-      'non-DB routes (e.g. /health), but data routes will error out.'
-    );
-  }
+  await mongoose.connect(uri, {
+    dbName,
+    serverSelectionTimeoutMS: 8000,
+  });
+
+  const { host, name } = mongoose.connection;
+  console.log(`[db] Connected to ${host}/${name}`);
+  return mongoose.connection;
 }
+
+connectDB.getDbName = getDbName;
 
 module.exports = connectDB;

@@ -58,11 +58,14 @@ The `backend/` and `frontend/` `.gitignore` files already exclude
    ```
    mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
    ```
-5. Edit it to include your database name before the `?`:
+5. Set `MONGO_DB_NAME=harvq` in your environment variables (recommended over
+   relying on a database name in the URI path). Your `MONGODB_URI` can stay:
    ```
-   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/procurement_queue?retryWrites=true&w=majority
+   mongodb+srv://<username>:<password>@cluster0.xxxxx.mongodb.net/?retryWrites=true&w=majority
    ```
-   Save this full string — it's your `MONGODB_URI`.
+   The backend explicitly passes `{ dbName: MONGO_DB_NAME || 'harvq' }` to
+   Mongoose and logs `host/dbName` on connect. Save this connection string as
+   `MONGODB_URI`.
 
 ---
 
@@ -106,14 +109,16 @@ free tier doesn't give you a shell to run it remotely):
 ```bash
 cd backend
 cp .env.example .env
-# edit .env and paste your real MONGODB_URI
+# edit .env and paste your real MONGODB_URI, MONGO_DB_NAME=harvq, and JWT_SECRET
 npm install
-npm run seed
+npm run db:init -- --confirm
 ```
 
-This creates the 3 demo centres, crop rates, and the demo officer/admin/farmer
-logins listed in the seed script output. Re-run it any time you want to reset
-demo data (it wipes and recreates those collections).
+This idempotent, guarded command seeds the 874 open TNCSC DPC centres, ensures
+schema defaults, upserts official crop rates (Paddy, Maize, Groundnut), creates
+the `admin` staff account (only if missing), and seeds the demo farmer
+(`9876543210`) with a sample booking if none exist. It refuses to run without
+`--confirm` or if `MONGO_DB_NAME` does not start with `harvq`.
 
 ---
 

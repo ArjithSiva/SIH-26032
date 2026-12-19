@@ -26,23 +26,15 @@ procurement-system/
 **Backend:**
 ```bash
 cd backend
-cp .env.example .env   # then edit MONGODB_URI to point at your database
+cp .env.example .env   # then edit MONGODB_URI, MONGO_DB_NAME=harvq, and JWT_SECRET
 npm install
-npm run seed             # one-time, safe to re-run: crop rates + admin account + one demo farmer
-npm run seed:dpc         # loads the 874 real, currently-Open Tamil Nadu procurement centres
-npm run dev               # http://localhost:5000
+npm run db:init -- --confirm  # idempotent: 874 DPC centres + defaults + crop rates + admin + demo farmer/booking
+npm run dev                   # http://localhost:5000
 ```
 
-`npm run seed` is non-destructive (upsert-only) — safe to run on every
-deploy (it's wired into the Render deploy command) without wiping real
-farmers, bookings, or centres.
+`npm run db:init -- --confirm` is idempotent and guarded: it refuses to run without `--confirm` or if `MONGO_DB_NAME` does not start with `harvq` (default `harvq`). Startup auto-migrations were removed from `server.listen()` in Phase 0 so server boots never run bulk writes.
 
-**You don't need to run anything else by hand.** Every time the server
-starts, it automatically backfills any centre that's missing fields added in
-a later version of the schema (crops list, officer password, policy limits,
-working days) — see "Self-healing startup migration" below. This is what
-fixes the "no crops show up" / "can't log in as a centre" symptoms without
-needing shell access to Render.
+Individual helper scripts (`npm run seed`, `npm run seed:dpc`) remain available and also respect `MONGO_DB_NAME` (default `harvq`).
 
 Real centre data comes from TNCSC's official DPC list (Direct Procurement
 Centres), Open-status only:

@@ -220,6 +220,24 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
+## Phase 0 progress (branch `phase-0-isolation`)
+- **DB isolation (`backend/config/db.js`, `backend/.env.example`)**: explicit `MONGO_DB_NAME` (default `harvq`), passed as `{ dbName }` to Mongoose, logs `host/dbName`, throws on missing `MONGODB_URI` instead of `process.exit(1)`.
+- **Guarded `db:init` CLI (`backend/seed/dbInit.js`, `npm run db:init -- --confirm`)**: idempotent init for 874 DPC centres, schema defaults, crop rates, `admin` staff, demo farmer + sample booking. Refuses to run without `--confirm` or on any DB whose name does not start with `harvq`. Removed background startup migrations from `backend/server.js`.
+- **Booking auth & IVR isolation**: `POST /api/bookings`, `GET /api/bookings/farmer/:farmerId`, and `GET /api/bookings/token/:token` now require JWT auth (`requireAuth`) with ownership checks (farmer = own bookings; officer = own centre; admin = all). `IVRSimulator.jsx` now calls `/api/ivr/bookings*`, which delegates server-side to the same `bookingController` handlers, forces `channel: 'ivr'` server-side, strips `bankDetails` on write, and omits `bankSnapshot` / `mobileNumber` from unauthenticated IVR responses.
+- **Demo farmer consistency (`backend/seed/dbInit.js`)**: kept `9876543210` intentionally incomplete (matches README registration wizard test) and added a separate complete demo farmer `9876543211` (matching `Farmer.js` schema + virtual `registrationComplete`) with the sample booking.
+- **Security hardening**: added `helmet`, `zod` validation middleware (`backend/middleware/validate.js`, `backend/validators/schemas.js`), `express-rate-limit` v8 limiters using `ipKeyGenerator` (`backend/middleware/rateLimit.js`), `JWT_SECRET` boot check, `express.json({ limit: '1mb' })`, and strict CORS (exact `CORS_ORIGIN` list + optional `CORS_PREVIEW_ORIGIN_REGEX`, no wildcard `*` or blanket `*.vercel.app`).
+- **Phase 1 follow-up notes**:
+  - Add `app.set('trust proxy', 1)` in `backend/app.js` when deploying behind Vercel so `express-rate-limit` keys on the real client IP instead of lumping proxied users together.
+  - Consider adding a short-lived IVR session token (issued after mobile lookup) to further harden `/api/ivr/bookings*` in Phase 1.
+- **Live verification (0.4 — PASSED):**
+  - `backend/.env` confirmed ignored by `.gitignore:9:backend/.env` (never staged or committed).
+  - `npm run db:init -- --confirm` connected to `ac-cr27c1t-shard-00-00.pxev4ix.mongodb.net/harvq` and is idempotent (run 2: `created 0, updated 874`, 1 sample booking unchanged).
+  - Source data note: `dpc-open-full.json` has 874 rows containing 1 exact duplicate (`Thanjavur|Thiruvidaimaruthur|Sathanur`, identical lat/lng), so `harvq.centres` holds **873 unique active DPC centres** with zero duplicates.
+  - Demo farmers verified: `9876543210` (`Murugan S`, `registrationComplete: false`), `9876543211` (`Kavitha R`, `registrationComplete: true`, 1 sample booking).
+  - `npm run test:bhashini`: **SUCCESS** — Pipeline Config active (`ai4bharat/indictrans-v2-all-gpu--t4` translation + `ai4bharat/indic-tts-coqui-indo_aryan-gpu--t4` TTS).
+  - Live Atlas smoke tests: **all passed** (registration/OTP, multipart lease PDF upload, booking, cross-farmer 403s, cancel capacity release, check-in order matching `checkedInAt`, cross-centre officer 403s, absent capacity release, non-spoofable IVR `channel: 'ivr'` + sanitized GET responses). All temporary test records and PDF were deleted afterward.
+  - Frontend build (`npm run build`): passed (`vite build` in 3.98s).
+
 ## Next steps (pick up here)
 - Confirm Bhashini Manager's Approval has cleared; run
   `npm run test:bhashini`, then `npm run generate:translations` once it
