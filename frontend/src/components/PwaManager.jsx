@@ -2,8 +2,10 @@ import { useEffect } from 'react';
 import { CheckCircle2, Download, Monitor, RefreshCw, Share, Smartphone, WifiOff, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { usePWA } from '../context/PWAContext.jsx';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 export default function PwaManager() {
+  const { t } = useLanguage();
   const {
     online,
     isStandalone,
@@ -41,7 +43,7 @@ export default function PwaManager() {
             className="flex items-center justify-center gap-2 border-b border-accent bg-accent-light px-4 py-2 text-small-strong text-accent"
           >
             <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Offline — Showing saved Gate Pass &amp; cached bookings (read-only).</span>
+            <span>{t('pwa.offlineBanner')}</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -59,7 +61,7 @@ export default function PwaManager() {
           >
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-              <span className="truncate text-p2 font-semibold text-ink">New version available</span>
+              <span className="truncate text-p2 font-semibold text-ink">{t('pwa.updateAvailable')}</span>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
@@ -67,7 +69,7 @@ export default function PwaManager() {
                 onClick={() => updateServiceWorker(true)}
                 className="btn-primary px-3 py-1.5 text-small"
               >
-                Reload
+                {t('pwa.reload')}
               </button>
               <button
                 type="button"
@@ -116,8 +118,8 @@ export default function PwaManager() {
                     )}
                   </span>
                   <div>
-                    <h2 className="text-h3 text-ink">Install HarvQ</h2>
-                    <p className="text-[12px] text-muted">Offline QR Gate Pass &amp; faster yard access</p>
+                    <h2 className="text-h3 text-ink">{t('pwa.installTitle')}</h2>
+                    <p className="text-[12px] text-muted">{t('pwa.installSubtitle')}</p>
                   </div>
                 </div>
                 <button
@@ -134,12 +136,12 @@ export default function PwaManager() {
                 {isStandalone ? (
                   <div className="flex items-center gap-2.5 rounded-lg border border-primary/30 bg-primary-light p-3 text-primary">
                     <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden="true" />
-                    <p className="font-semibold">HarvQ is already installed on this device.</p>
+                    <p className="font-semibold">{t('pwa.alreadyInstalled')}</p>
                   </div>
                 ) : canPromptInstall ? (
                   <>
                     <p className="text-muted">
-                      Install HarvQ directly to your {platform === 'desktop' ? 'computer' : 'home screen'} so your booked QR Gate Pass opens even without mobile internet.
+                      {t('pwa.installDescription')}
                     </p>
                     <button
                       type="button"
@@ -150,58 +152,55 @@ export default function PwaManager() {
                       className="btn-primary w-full"
                     >
                       <Download className="h-4 w-4" aria-hidden="true" />
-                      <span>Install App Now</span>
+                      <span>{t('pwa.installNow')}</span>
                     </button>
                   </>
                 ) : platform === 'ios' ? (
                   <div className="space-y-2.5">
-                    <p className="font-semibold text-ink">On iPhone or iPad (Safari):</p>
+                    <p className="font-semibold text-ink">{t('pwa.iosHeading')}</p>
                     <ol className="space-y-2 text-small text-muted">
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">1.</span>
-                        <span>
-                          Tap the <strong className="inline-flex items-center gap-1 text-ink"><Share className="inline h-3.5 w-3.5 text-primary" aria-hidden="true" /> Share</strong> button in Safari&apos;s toolbar.
+                        <span className="inline-flex flex-wrap items-center gap-1">
+                          <Share className="inline h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                          {t('pwa.iosStep1')}
                         </span>
                       </li>
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">2.</span>
-                        <span>
-                          Scroll down and select <strong className="text-ink">Add to Home Screen</strong>.
-                        </span>
+                        <span>{t('pwa.iosStep2')}</span>
                       </li>
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">3.</span>
-                        <span>
-                          Tap <strong className="text-ink">Add</strong> in the top-right corner to install HarvQ.
-                        </span>
+                        <span>{t('pwa.iosStep3')}</span>
                       </li>
                     </ol>
                   </div>
                 ) : platform === 'android' ? (
                   <div className="space-y-2.5">
-                    <p className="font-semibold text-ink">On Android (Chrome / Edge):</p>
+                    <p className="font-semibold text-ink">{t('pwa.androidHeading')}</p>
                     <ol className="space-y-2 text-small text-muted">
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">1.</span>
-                        <span>Tap the browser menu (three dots) in the top-right corner.</span>
+                        <span>{t('pwa.androidStep1')}</span>
                       </li>
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">2.</span>
-                        <span>Select <strong className="text-ink">Install app</strong> or <strong className="text-ink">Add to Home screen</strong>.</span>
+                        <span>{t('pwa.androidStep2')}</span>
                       </li>
                     </ol>
                   </div>
                 ) : (
                   <div className="space-y-2.5">
-                    <p className="font-semibold text-ink">On Desktop (Chrome / Edge / Safari):</p>
+                    <p className="font-semibold text-ink">{t('pwa.desktopHeading')}</p>
                     <ol className="space-y-2 text-small text-muted">
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">1.</span>
-                        <span>Look for the <strong className="text-ink">Install HarvQ</strong> icon at the right end of your browser address bar.</span>
+                        <span>{t('pwa.desktopStep1')}</span>
                       </li>
                       <li className="flex items-start gap-2 rounded border border-border bg-paper p-2.5">
                         <span className="font-mono font-bold text-primary">2.</span>
-                        <span>Or open the browser menu and click <strong className="text-ink">Install HarvQ</strong> (or <strong className="text-ink">File → Add to Dock</strong> on macOS Safari).</span>
+                        <span>{t('pwa.desktopStep2')}</span>
                       </li>
                     </ol>
                   </div>
@@ -209,7 +208,7 @@ export default function PwaManager() {
               </div>
 
               <button type="button" onClick={closeInstallModal} className="btn-outline mt-4 w-full py-2 text-small">
-                Close
+                {isStandalone ? t('pwa.close') : t('pwa.notNow')}
               </button>
             </motion.div>
           </>

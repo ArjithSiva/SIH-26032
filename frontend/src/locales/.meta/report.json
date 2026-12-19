@@ -1,0 +1,560 @@
+{
+  "generatedAt": "2026-12-19T15:48:37.995Z",
+  "totalKeys": 685,
+  "anyFailures": false,
+  "failedLangs": [],
+  "placeholderWarnings": [
+    {
+      "lang": "as",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "as",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "as",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "bn",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "bn",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "bn",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "brx",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "brx",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "brx",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "doi",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "doi",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "doi",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "gu",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "gu",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "gu",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "hi",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "hi",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "hi",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "kn",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "kn",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "kn",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "ks",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "ks",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "ks",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "kok",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "kok",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "kok",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "mai",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "mai",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "mai",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "ml",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "ml",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "ml",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "mni",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "mni",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "mni",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "mr",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "mr",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "mr",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "ne",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "ne",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "ne",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "or",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "or",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "or",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "pa",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "pa",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "pa",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "sa",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "sa",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "sa",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "sat",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "sat",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "sat",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "sd",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "sd",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "sd",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "ta",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "ta",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "ta",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "te",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "te",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "te",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    },
+    {
+      "lang": "ur",
+      "key": "farmerHome.welcome",
+      "expected": "{name}",
+      "actual": ""
+    },
+    {
+      "lang": "ur",
+      "key": "register.stepOf",
+      "expected": "{current},{total}",
+      "actual": ""
+    },
+    {
+      "lang": "ur",
+      "key": "trackBooking.betterSlotFound",
+      "expected": "{count},{end},{start}",
+      "actual": ""
+    }
+  ],
+  "summary": [
+    {
+      "lang": "as",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "bn",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "brx",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "doi",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "gu",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "hi",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "kn",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "ks",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "kok",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "mai",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "ml",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "mni",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "mr",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "ne",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "or",
+      "status": "ok",
+      "translated": 725,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "pa",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "sa",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "sat",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "sd",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "ta",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "te",
+      "status": "ok",
+      "translated": 0,
+      "pending": 0,
+      "failed": 0
+    },
+    {
+      "lang": "ur",
+      "status": "ok",
+      "translated": 685,
+      "pending": 0,
+      "failed": 0
+    }
+  ]
+}

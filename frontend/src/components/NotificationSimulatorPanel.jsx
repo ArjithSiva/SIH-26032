@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Bell, ChevronDown, Trash2, X } from 'lucide-react';
 import { useSocket } from '../context/SocketContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { useUI } from '../context/UIContext.jsx';
 
 const CHANNEL_KEYS = {
   sms: 'notificationSimulator.channel.sms',
@@ -26,7 +27,7 @@ function loadDismissedIds() {
 export default function NotificationSimulatorPanel() {
   const { t } = useLanguage();
   const { feed } = useSocket();
-  const [open, setOpen] = useState(false);
+  const { mobileDrawerOpen, notificationsOpen: open, setNotificationsOpen: setOpen } = useUI();
   const [clearedAt, setClearedAt] = useState(() => {
     try {
       return Number(localStorage.getItem(CLEARED_AT_KEY) || 0);
@@ -66,6 +67,10 @@ export default function NotificationSimulatorPanel() {
       return next;
     });
   }
+
+  // Hide floating trigger/panel while the mobile drawer is open so the
+  // Profile + Log out pill at the bottom of the drawer is 100% unobstructed.
+  if (mobileDrawerOpen) return null;
 
   return (
     <div

@@ -120,10 +120,10 @@ export default function FarmerHome() {
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
           <p className="text-[12px] font-bold uppercase tracking-wider text-accent">
-            Farmer Dashboard{locationText ? ` · ${locationText}` : ''}
+            {t('farmerHome.kicker')}{locationText ? ` · ${locationText}` : ''}
           </p>
           <h1 className="mt-1 text-h1">
-            {t('farmerHome.welcome')}, {session?.profile?.name}
+            {t('farmerHome.welcome', { name: session?.profile?.name || '' })}
           </h1>
           <p className="mt-1 text-p2 text-muted">
             Manage your procurement slots, live queue tokens, and MSP payments in one place.
@@ -131,10 +131,10 @@ export default function FarmerHome() {
         </div>
         <div className="flex flex-wrap gap-2.5">
           <Link to="/farmer/book" className="btn-primary">
-            + Book New Slot
+            + {t('farmerHome.bookSlot')}
           </Link>
           <Link to="/ivr" className="btn-outline">
-            IVR Simulator
+            {t('nav.ivrDemo')}
           </Link>
         </div>
       </div>
@@ -147,7 +147,7 @@ export default function FarmerHome() {
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <AnimatedContent delay={0}>
               <div className="card border-t-4 border-t-primary">
-                <p className="text-small-strong uppercase tracking-wide text-muted">Active Bookings</p>
+                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.activeBookings')}</p>
                 <p className="mt-2 text-[28px] font-bold leading-none text-primary">
                   <CountUp to={activeBookings.length} />
                 </p>
@@ -169,7 +169,7 @@ export default function FarmerHome() {
 
             <AnimatedContent delay={0.1}>
               <div className="card border-t-4 border-t-primary">
-                <p className="text-small-strong uppercase tracking-wide text-muted">Est. / Pending MSP</p>
+                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.estMsp')}</p>
                 <p className="mt-2 font-mono text-[24px] font-bold leading-none text-primary">
                   <CountUp to={pendingMspValue} prefix="₹" />
                 </p>
@@ -206,7 +206,7 @@ export default function FarmerHome() {
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent-light">
-                      Active Gate Pass
+                      {t('farmerHome.activePass')}
                     </p>
                     <p className="text-p2-strong text-white">{nextBooking.centre?.name || 'TNCSC DPC'}</p>
                   </div>
@@ -239,10 +239,10 @@ export default function FarmerHome() {
                   </dl>
                   <div className="mt-5 flex flex-wrap gap-2.5">
                     <Link to={`/farmer/track/${nextBooking.token}`} className="btn-primary">
-                      View QR Gate Pass &amp; Queue →
+                      {t('farmerHome.trackLive')} →
                     </Link>
                     <Link to="/farmer/bookings" className="btn-outline">
-                      All Bookings
+                      {t('farmerHome.viewAll')}
                     </Link>
                   </div>
                 </div>
@@ -267,9 +267,9 @@ export default function FarmerHome() {
           {bookings.length > 0 && (
             <div className="card overflow-hidden p-0">
               <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
-                <h2 className="text-p1-strong text-ink">Recent Bookings</h2>
+                <h2 className="text-p1-strong text-ink">{t('farmerHome.recentBookings')}</h2>
                 <Link to="/farmer/bookings" className="text-small-strong text-primary underline">
-                  View all →
+                  {t('farmerHome.viewAll')} →
                 </Link>
               </div>
               <div className="overflow-x-auto">
@@ -307,7 +307,7 @@ export default function FarmerHome() {
         {/* Right: 2x2 Quick Actions + Support Links */}
         <div className="space-y-5">
           <div>
-            <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">Quick Actions</h2>
+            <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">{t('farmerHome.quickActions')}</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {QUICK_ACTIONS.map((action) => (
                 <Link

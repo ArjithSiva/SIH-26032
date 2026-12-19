@@ -26,7 +26,7 @@ const DEFAULT_PIPELINE_ID = '64392f96daac500b55c543cd';
 // anything outside that set regardless of what's listed here.
 const ISO_LANG = {
   en: 'en', as: 'as', bn: 'bn', brx: 'brx', doi: 'doi', gu: 'gu', hi: 'hi',
-  kn: 'kn', ks: 'ks', kok: 'kok', mai: 'mai', ml: 'ml', mni: 'mni', mr: 'mr',
+  kn: 'kn', ks: 'ks', kok: 'gom', mai: 'mai', ml: 'ml', mni: 'mni', mr: 'mr',
   ne: 'ne', or: 'or', pa: 'pa', sa: 'sa', sat: 'sat', sd: 'sd', ta: 'ta',
   te: 'te', ur: 'ur',
 };
@@ -129,6 +129,15 @@ function sleep(ms) {
  * `npm run generate:translations`. A language whose model is genuinely
  * unhealthy (not just cold) will still exhaust all 3 attempts and throw,
  * same as before. */
+const RETRY_DELAYS_MS = [2500, 6000, 12000]; // 4 total attempts: initial + 3 retries
+
+function isRetryableBhashiniError(status, bodyText) {
+  if (!status) return true; // network/timeout
+  if (status === 429 || status >= 500) return true;
+  if (/DHRUVA-101|timeout|rate|temporar|overload/i.test(bodyText || '')) return true;
+  return false;
+}
+
 async function translateBatchRaw(texts, targetLang, sourceLang = 'en') {
   if (!isConfigured()) {
     throw new Error('Bhashini is not configured - BHASHINI_USER_ID/BHASHINI_API_KEY missing');
@@ -150,7 +159,6 @@ async function translateBatchRaw(texts, targetLang, sourceLang = 'en') {
     );
   }
 
-  const RETRY_DELAYS_MS = [3000, 8000]; // 3 total attempts: initial + 2 retries
   let lastError;
 
   for (let attempt = 0; attempt <= RETRY_DELAYS_MS.length; attempt += 1) {
@@ -172,21 +180,25 @@ async function translateBatchRaw(texts, targetLang, sourceLang = 'en') {
         },
         {
           headers: { Authorization: pipeline.inferenceApiKey, 'Content-Type': 'application/json' },
-          timeout: 20000,
+          timeout: 25000,
         }
       ));
     } catch (err) {
-      // Surface the real HTTP status + response body (Bhashini usually puts
-      // the actual reason there - e.g. unsupported language pair for this
-      // model, bad auth, quota) rather than just axios's generic message.
       const status = err.response?.status;
       const body = err.response?.data ? JSON.stringify(err.response.data).slice(0, 500) : err.message;
+      const retryAfterSec = Number(err.response?.headers?.['retry-after']);
       lastError = new Error(`Inference call failed${status ? ` (HTTP ${status})` : ''}: ${body}`);
 
-      if (attempt < RETRY_DELAYS_MS.length) {
-        const delay = RETRY_DELAYS_MS[attempt];
+      const canRetry = attempt < RETRY_DELAYS_MS.length && isRetryableBhashiniError(status, body);
+      if (canRetry) {
+        const baseDelay =
+          Number.isFinite(retryAfterSec) && retryAfterSec > 0
+            ? Math.min(retryAfterSec * 1000, 30000)
+            : RETRY_DELAYS_MS[attempt];
+        const jitter = Math.floor(Math.random() * 500);
+        const delay = baseDelay + jitter;
         console.warn(
-          `[bhashini] ${targetLang}: attempt ${attempt + 1}/${RETRY_DELAYS_MS.length + 1} failed (${lastError.message}) - retrying in ${delay / 1000}s...`
+          `[bhashini] ${targetLang}: attempt ${attempt + 1}/${RETRY_DELAYS_MS.length + 1} failed (${lastError.message}) - retrying in ${(delay / 1000).toFixed(1)}s...`
         );
         await sleep(delay);
         continue;
@@ -198,48 +210,76 @@ async function translateBatchRaw(texts, targetLang, sourceLang = 'en') {
     if (!outputs || outputs.length !== texts.length) {
       lastError = new Error(`Unexpected response shape from Bhashini inference endpoint: ${JSON.stringify(data).slice(0, 500)}`);
       if (attempt < RETRY_DELAYS_MS.length) {
-        const delay = RETRY_DELAYS_MS[attempt];
-        console.warn(`[bhashini] ${targetLang}: attempt ${attempt + 1}/${RETRY_DELAYS_MS.length + 1} got an unexpected response - retrying in ${delay / 1000}s...`);
+        const delay = RETRY_DELAYS_MS[attempt] + Math.floor(Math.random() * 500);
+        console.warn(`[bhashini] ${targetLang}: attempt ${attempt + 1}/${RETRY_DELAYS_MS.length + 1} got an unexpected response - retrying in ${(delay / 1000).toFixed(1)}s...`);
         await sleep(delay);
         continue;
       }
       throw lastError;
     }
-    return outputs.map((o) => o?.target);
+    return outputs.map((o) => (typeof o?.target === 'string' ? o.target : null));
   }
-  // Unreachable - the loop above always either returns or throws - but keeps
-  // this function's control flow obviously exhaustive to a reader/linter.
   throw lastError;
 }
 
 /** Translates a large list of strings by splitting it into smaller chunks
- * and calling translateBatchRaw (with its existing retry-on-cold-start
- * logic) once per chunk, instead of sending everything in a single
- * inference call. This exists because the Bhashini inference endpoint
- * reliably returns "DHRUVA-101: Failed to send request" for every language
- * once a batch gets into the hundreds of strings (e.g. after a large i18n
- * key migration) - the exact same call that works fine at a few dozen
- * strings fails outright at 500+. Batch size defaults to 40 and can be
- * tuned via BHASHINI_TRANSLATE_BATCH_SIZE without a code change.
+ * and calling translateBatchRaw (with retry + backoff) once per chunk.
+ * If a chunk still fails after retries, it is recursively halved down to
+ * size 1 so a single problematic string never blocks the rest of the chunk.
  *
- * onChunkDone(chunkTexts, chunkTranslations, startIndex), if provided, is
- * called synchronously after each chunk succeeds - callers use this to
- * persist progress immediately, so a failure on a later chunk doesn't
- * discard translations that already succeeded. Throws (after persisting
- * whatever succeeded via onChunkDone) as soon as one chunk exhausts its
- * retries, same "fail loudly" contract as translateBatchRaw. */
+ * onChunkDone(chunkTexts, chunkTranslations, startIndex) is called after
+ * each successful sub-chunk so callers can persist progress immediately.
+ * Returns { failedItems: [{ index, text, error }] }. */
 async function translateBatchChunked(texts, targetLang, sourceLang = 'en', onChunkDone) {
-  if (!texts?.length) return [];
+  if (!texts?.length) return { failedItems: [], circuitBreakerTripped: false, circuitBreakerReason: null };
   const chunkSize = Number(process.env.BHASHINI_TRANSLATE_BATCH_SIZE) || 40;
+  const chunkDelayMs = Number(process.env.BHASHINI_CHUNK_DELAY_MS ?? 400);
+  const failedItems = [];
+  let totalSuccesses = 0;
+  let consecutiveSingleFailures = 0;
+  let circuitBreakerTripped = false;
+  let circuitBreakerReason = null;
 
-  const results = [];
-  for (let start = 0; start < texts.length; start += chunkSize) {
-    const chunk = texts.slice(start, start + chunkSize);
-    const translated = await translateBatchRaw(chunk, targetLang, sourceLang);
-    results.push(...translated);
-    if (onChunkDone) onChunkDone(chunk, translated, start);
+  async function processSlice(slice, startIndex) {
+    if (circuitBreakerTripped) return;
+    try {
+      const translated = await translateBatchRaw(slice, targetLang, sourceLang);
+      totalSuccesses += slice.length;
+      consecutiveSingleFailures = 0;
+      if (onChunkDone) onChunkDone(slice, translated, startIndex);
+      if (chunkDelayMs > 0) await sleep(chunkDelayMs);
+    } catch (err) {
+      if (slice.length <= 1) {
+        failedItems.push({ index: startIndex, text: slice[0], error: err.message });
+        const isServerFailure = /DHRUVA-101|HTTP 5\d\d|timeout/i.test(err.message);
+        if (isServerFailure) consecutiveSingleFailures += 1;
+        console.error(`[bhashini] ${targetLang}: single-key fallback failed at index ${startIndex} - ${err.message}`);
+
+        if (
+          (totalSuccesses === 0 && consecutiveSingleFailures >= 2) ||
+          consecutiveSingleFailures >= 3
+        ) {
+          circuitBreakerTripped = true;
+          circuitBreakerReason = `Circuit breaker tripped after ${consecutiveSingleFailures} consecutive server failures (${err.message})`;
+          console.error(`[bhashini] ${targetLang}: ${circuitBreakerReason} - aborting language and moving on.`);
+        }
+        return;
+      }
+      const mid = Math.ceil(slice.length / 2);
+      console.warn(
+        `[bhashini] ${targetLang}: splitting failed chunk (size ${slice.length}) into ${mid} + ${slice.length - mid}`
+      );
+      await processSlice(slice.slice(0, mid), startIndex);
+      await processSlice(slice.slice(mid), startIndex + mid);
+    }
   }
-  return results;
+
+  for (let start = 0; start < texts.length; start += chunkSize) {
+    if (circuitBreakerTripped) break;
+    const chunk = texts.slice(start, start + chunkSize);
+    await processSlice(chunk, start);
+  }
+  return { failedItems, circuitBreakerTripped, circuitBreakerReason };
 }
 
 /** Backward-compatible wrapper used by the IVR simulator, which needs to

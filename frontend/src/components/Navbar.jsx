@@ -1,10 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { CheckCircle2, Download, LogOut, Menu, X } from 'lucide-react';
+import { Bell, CheckCircle2, Download, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
+import { useUI } from '../context/UIContext.jsx';
+import { useSocket } from '../context/SocketContext.jsx';
 import UtilityBar from './UtilityBar.jsx';
 import logo from '../assets/harvq-logo.svg';
 
@@ -79,10 +81,26 @@ export default function Navbar() {
   const { session, logout } = useAuth();
   const { t } = useLanguage();
   const { isStandalone, triggerInstall } = usePWA();
+  const { mobileDrawerOpen: drawerOpen, setMobileDrawerOpen: setDrawerOpen, openNotifications } = useUI();
+  const { feed } = useSocket();
   const navigate = useNavigate();
-  const [drawerOpen, setDrawerOpen] = useState(false);
 
   const closeDrawer = () => setDrawerOpen(false);
+
+  const unreadCount = (() => {
+    try {
+      const clearedAt = Number(localStorage.getItem('harvq-sim-notifications-cleared-at') || 0);
+      const raw = localStorage.getItem('harvq-sim-notifications-dismissed-ids');
+      const dismissed = new Set(Array.isArray(raw ? JSON.parse(raw) : []) ? JSON.parse(raw || '[]') : []);
+      return feed.filter((n) => {
+        if (n._id && dismissed.has(n._id)) return false;
+        const ts = new Date(n.createdAt).getTime();
+        return Number.isNaN(ts) || ts > clearedAt;
+      }).length;
+    } catch {
+      return feed.length;
+    }
+  })();
 
   // Lock body scroll & dismiss on Escape while mobile drawer is open.
   useEffect(() => {
@@ -106,11 +124,11 @@ export default function Navbar() {
   }
 
   const desktopNavItems = [
-    { to: '/welcome', label: 'Overview' },
+    { to: '/welcome', label: t('nav.overview') },
     { to: '/about', label: t('nav.about') },
     ...(session?.role === 'farmer'
       ? [
-          { to: '/farmer/home', label: 'Dashboard' },
+          { to: '/farmer/home', label: t('nav.dashboard') },
           { to: '/farmer/book', label: t('nav.bookSlot') },
           { to: '/farmer/bookings', label: t('nav.myBookings') },
           { to: '/farmer/payments', label: t('nav.payments') },
@@ -127,7 +145,7 @@ export default function Navbar() {
   const workspaceDrawerItems =
     session?.role === 'farmer'
       ? [
-          { to: '/farmer/home', label: 'Dashboard' },
+          { to: '/farmer/home', label: t('nav.dashboard') },
           { to: '/farmer/book', label: t('nav.bookSlot') },
           { to: '/farmer/bookings', label: t('nav.myBookings') },
           { to: '/farmer/payments', label: t('nav.payments') },
@@ -136,11 +154,11 @@ export default function Navbar() {
       : [];
 
   const exploreDrawerItems = [
-    { to: '/welcome', label: 'Overview' },
+    { to: '/welcome', label: t('nav.overview') },
     { to: '/about', label: t('nav.about') },
     ...(!session ? [{ to: '/farmer/register', label: t('nav.register') }] : []),
     { to: '/centres/schedules', label: t('nav.centres') },
-    { to: '/ivr', label: 'IVR Demo' },
+    { to: '/ivr', label: t('nav.ivrDemo') },
   ];
 
   return (
@@ -258,7 +276,7 @@ export default function Navbar() {
                 {workspaceDrawerItems.length > 0 && (
                   <div>
                     <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-muted">
-                      Account / Workspace
+                      {t('nav.group.workspace')}
                     </p>
                     <div className="flex flex-col gap-1">
                       {workspaceDrawerItems.map((item, idx) => (
@@ -279,7 +297,7 @@ export default function Navbar() {
 
                 <div>
                   <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-muted">
-                    Explore &amp; Tools
+                    {t('nav.group.explore')}
                   </p>
                   <div className="flex flex-col gap-1">
                     {exploreDrawerItems.map((item, idx) => (
@@ -296,6 +314,21 @@ export default function Navbar() {
                     ))}
                     <button
                       type="button"
+                      onClick={() => openNotifications()}
+                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-left text-p2 font-bold text-ink transition-colors hover:bg-surface-alt hover:text-primary"
+                    >
+                      <span className="inline-flex items-center gap-2">
+                        <Bell className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                        <span>{t('notificationSimulator.button')}</span>
+                      </span>
+                      {unreadCount > 0 && (
+                        <span className="grid min-w-[20px] place-items-center rounded-full bg-accent-bright px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none text-ink">
+                          {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                      )}
+                    </button>
+                    <button
+                      type="button"
                       onClick={() => {
                         closeDrawer();
                         triggerInstall();
@@ -307,7 +340,7 @@ export default function Navbar() {
                       ) : (
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
                       )}
-                      <span>{isStandalone ? 'App Installed' : 'Install App'}</span>
+                      <span>{isStandalone ? t('home.cta.installApp.installed') : t('home.cta.installApp.label')}</span>
                     </button>
                   </div>
                 </div>

@@ -49,7 +49,7 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
             <h2 className="text-p2-strong text-white">{t('qrGatePass.title')}</h2>
             {(offlineSnapshot || usingCachedQr) && (
               <span className="rounded-full bg-accent-bright px-2 py-0.5 text-[10px] font-bold text-ink">
-                Saved offline copy
+                {t('pwa.savedOfflineCopy')}
               </span>
             )}
           </div>

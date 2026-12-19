@@ -85,7 +85,7 @@ export default function Landing() {
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.8fr] md:py-20">
           <div>
             <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-white md:text-[46px]">
-              <SplitText text="Skip the overnight yard queue. Arrive at your exact slot." />
+              <SplitText text={t('landing.hero.headline')} />
             </h1>
 
             <FadeContent delay={0.18}>
@@ -104,7 +104,7 @@ export default function Landing() {
                   to="/ivr"
                   className="btn border-[1.5px] border-white/60 bg-white/10 text-white hover:bg-white/20"
                 >
-                  Try IVR Demo
+                  {t('landing.hero.tryIvr')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
                 <button
@@ -117,7 +117,7 @@ export default function Landing() {
                   ) : (
                     <Download className="h-4 w-4" aria-hidden="true" />
                   )}
-                  <span>{isStandalone ? 'App Installed' : 'Install App'}</span>
+                  <span>{isStandalone ? t('home.cta.installApp.installed') : t('home.cta.installApp.label')}</span>
                 </button>
               </div>
               <Link
@@ -125,7 +125,7 @@ export default function Landing() {
                 className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/40 bg-black/20 px-4 py-1.5 text-p2 font-semibold text-white no-underline backdrop-blur-[2px] transition-colors hover:border-accent-light hover:bg-white/20"
               >
                 <Calendar className="h-4 w-4 text-accent-light" aria-hidden="true" />
-                <span>{t('nav.centres')} (no login required)</span>
+                <span>{t('nav.centres')} {t('landing.hero.noLoginSuffix')}</span>
                 <ArrowRight className="h-4 w-4 text-accent-light" aria-hidden="true" />
               </Link>
             </FadeContent>
@@ -171,25 +171,25 @@ export default function Landing() {
             <div className="text-[30px] font-bold leading-none text-primary">
               <CountUp to={stats.centres} />
             </div>
-            <p className="mt-1.5 text-small-strong text-muted">Open TNCSC DPC Centres</p>
+            <p className="mt-1.5 text-small-strong text-muted">{t('landing.stats.openCentres')}</p>
           </div>
           <div className="border-b border-border px-5 py-6 md:border-b-0 md:border-r">
             <div className="text-[30px] font-bold leading-none text-primary">
               <CountUp to={stats.districts} />
             </div>
-            <p className="mt-1.5 text-small-strong text-muted">Districts Covered</p>
+            <p className="mt-1.5 text-small-strong text-muted">{t('landing.stats.districts')}</p>
           </div>
           <div className="border-r border-border px-5 py-6">
             <div className="text-[30px] font-bold leading-none text-accent">
               <CountUp to={paddyRate} prefix="₹" />
             </div>
-            <p className="mt-1.5 text-small-strong text-muted">Paddy MSP / 50 kg Bag</p>
+            <p className="mt-1.5 text-small-strong text-muted">{t('landing.stats.paddyMsp')}</p>
           </div>
           <div className="px-5 py-6">
             <div className="text-[30px] font-bold leading-none text-primary">
               <CountUp to={22} />
             </div>
-            <p className="mt-1.5 text-small-strong text-muted">Bhashini UI Languages</p>
+            <p className="mt-1.5 text-small-strong text-muted">{t('landing.stats.languages')}</p>
           </div>
         </div>
       </section>
@@ -198,7 +198,7 @@ export default function Landing() {
       {stats.crops.length > 0 && (
         <div className="border-b border-border bg-surface">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 text-small">
-            <span className="font-bold uppercase tracking-wider text-accent">Official MSP Rates</span>
+            <span className="font-bold uppercase tracking-wider text-accent">{t('landing.stats.officialMsp')}</span>
             {stats.crops.map((c) => (
               <span key={c._id || c.crop} className="font-medium text-ink">
                 {c.crop}:{' '}
@@ -223,20 +223,20 @@ export default function Landing() {
             />
             <div className="flex flex-col justify-center p-7 md:p-9">
               <span className="text-[12px] font-bold uppercase tracking-wider text-accent">
-                Why HarvQ Exists
+                {t('landing.problem.kicker')}
               </span>
               <h2 className="mt-2 text-h2">
                 {t('home.photoBanner.heading') || 'Fair, predictable procurement without wasted days at the yard.'}
               </h2>
               <p className="mt-3 text-p2 text-muted">
-                Every harvest season, farmers wait overnight with loaded tractors outside crowded Direct Procurement Centres without knowing when their turn will come. HarvQ replaces unscheduled queues with transparent, rule-based slot allocation, live check-in order, and end-to-end payment tracking.
+                {t('landing.problem.body')}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
                 <Link to="/farmer/register" className="btn-primary">
-                  Register as Farmer
+                  {t('landing.problem.ctaRegister')}
                 </Link>
                 <Link to="/centres/schedules" className="btn-outline">
-                  Browse DPC Timings
+                  {t('landing.problem.ctaTimings')}
                 </Link>
               </div>
             </div>
@@ -248,9 +248,9 @@ export default function Landing() {
       <section className="border-y border-border bg-surface-alt/60 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <AnimatedContent>
-            <h2 className="text-h2">How HarvQ Works</h2>
+            <h2 className="text-h2">{t('landing.how.heading')}</h2>
             <p className="mt-1 text-p2 text-muted">
-              Simple 4-step workflow built for outdoor sunlight readability and real rural connectivity.
+              {t('landing.how.subtitle')}
             </p>
           </AnimatedContent>
           <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -272,32 +272,32 @@ export default function Landing() {
       {/* ================= DUAL-CHANNEL SPOTLIGHT ================= */}
       <section className="mx-auto max-w-6xl px-5 py-14">
         <AnimatedContent>
-          <h2 className="text-h2">One Backend. Two Channels. Zero Exclusion.</h2>
+          <h2 className="text-h2">{t('landing.channels.heading')}</h2>
           <p className="mt-1 text-p2 text-muted">
-            Smartphone and keypad feature-phone farmers share the exact same live queue and slot inventory.
+            {t('landing.channels.subtitle')}
           </p>
         </AnimatedContent>
 
         <div className="mt-7 grid gap-5 md:grid-cols-2">
           <AnimatedContent delay={0.05}>
             <div className="card card-hover h-full border-t-4 border-t-primary">
-              <span className="badge bg-primary-light text-primary">Channel 01 · Smartphone</span>
-              <h3 className="mt-3 text-h3">Web App &amp; QR Gate Pass</h3>
+              <span className="badge bg-primary-light text-primary">{t('landing.channels.ch1Badge')}</span>
+              <h3 className="mt-3 text-h3">{t('landing.channels.ch1Title')}</h3>
               <p className="mt-2 text-p2 text-muted">
-                6-step resumable registration, crop-first booking calendar (up to 30 days ahead), live MSP calculator, shorter-queue switch alerts, camera-enabled complaint filing, and 22-language UI powered by Bhashini.
+                {t('landing.channels.ch1Body')}
               </p>
               <Link to="/farmer/register" className="btn-primary mt-5 w-fit">
-                Start Web Registration
+                {t('landing.channels.ch1Cta')}
               </Link>
             </div>
           </AnimatedContent>
 
           <AnimatedContent delay={0.12}>
             <div className="card card-hover h-full border-t-4 border-t-accent">
-              <span className="badge bg-accent-light text-accent">Channel 02 · Feature Phone</span>
-              <h3 className="mt-3 text-h3">Keypad IVR Voice Simulator</h3>
+              <span className="badge bg-accent-light text-accent">{t('landing.channels.ch2Badge')}</span>
+              <h3 className="mt-3 text-h3">{t('landing.channels.ch2Title')}</h3>
               <p className="mt-2 text-p2 text-muted">
-                No smartphone required. Dial in using your registered mobile number, press keypad options in Tamil, English, Hindi, or Telugu, and hear live centre/slot lists read aloud via Bhashini TTS.
+                {t('landing.channels.ch2Body')}
               </p>
               <Link to="/ivr" className="btn-accent mt-5 w-fit">
                 {t('landing.ivr.cta') || 'Open IVR Simulator'}
@@ -313,9 +313,9 @@ export default function Landing() {
           <div className="grid gap-6 overflow-hidden rounded-lg border border-border bg-surface p-6 shadow-card md:grid-cols-[1.25fr_0.75fr] md:p-8">
             <div>
               <span className="text-[12px] font-bold uppercase tracking-wider text-accent">
-                Traceable Token Format
+                {t('landing.token.kicker')}
               </span>
-              <h2 className="mt-1 text-h2">Every booking carries a transparent queue token</h2>
+              <h2 className="mt-1 text-h2">{t('landing.token.heading')}</h2>
               <div className="mt-4 rounded border-[1.5px] border-border-strong bg-paper px-4 py-3 font-mono text-[15px] font-semibold text-primary sm:text-[18px]">
                 TNJ-014-20261220-PADDY-S3-Q05
               </div>
@@ -344,18 +344,18 @@ export default function Landing() {
         <AnimatedContent>
           <div className="rounded-lg border border-border bg-surface-alt p-6 md:flex md:items-center md:justify-between md:p-8">
             <div className="max-w-2xl">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">Need Help?</span>
-              <h2 className="mt-1 text-h2">Accessible in 22 languages — online or by phone</h2>
+              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">{t('landing.help.kicker')}</span>
+              <h2 className="mt-1 text-h2">{t('landing.help.heading')}</h2>
               <p className="mt-2 text-p2 text-muted">
-                Switch your preferred language anytime from the top bar. If you need assistance booking a slot, try the keypad IVR simulator or visit your nearest open TNCSC Direct Procurement Centre.
+                {t('landing.help.body')}
               </p>
             </div>
             <div className="mt-5 flex flex-wrap gap-3 md:mt-0">
               <Link to="/ivr" className="btn-primary">
-                Try IVR Simulator
+                {t('landing.hero.tryIvr')}
               </Link>
               <Link to="/centres/schedules" className="btn-outline">
-                Find Nearest DPC
+                {t('landing.help.ctaCentres')}
               </Link>
             </div>
           </div>

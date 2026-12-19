@@ -6,6 +6,7 @@ import { AuthProvider } from './context/AuthContext.jsx';
 import { SocketProvider } from './context/SocketContext.jsx';
 import { LanguageProvider } from './context/LanguageContext.jsx';
 import { PWAProvider } from './context/PWAContext.jsx';
+import { UIProvider } from './context/UIContext.jsx';
 import './styles/index.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
@@ -13,11 +14,13 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <LanguageProvider>
         <PWAProvider>
-          <AuthProvider>
-            <SocketProvider>
-              <App />
-            </SocketProvider>
-          </AuthProvider>
+          <UIProvider>
+            <AuthProvider>
+              <SocketProvider>
+                <App />
+              </SocketProvider>
+            </AuthProvider>
+          </UIProvider>
         </PWAProvider>
       </LanguageProvider>
     </BrowserRouter>

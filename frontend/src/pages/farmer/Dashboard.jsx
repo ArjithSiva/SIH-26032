@@ -45,9 +45,9 @@ export default function MyBookings() {
       <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
         <div>
           <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Procurement Queue</p>
-          <h1 className="mt-1 text-h1">{t('myBookings.title')}</h1>
+          <h1 className="mt-1 text-h1">{t('farmerDashboard.title')}</h1>
         </div>
-        <Link to="/farmer/book" className="btn-primary">{t('myBookings.bookNew')}</Link>
+        <Link to="/farmer/book" className="btn-primary">{t('farmerDashboard.newBooking')}</Link>
       </div>
 
       {/* KPI Strip */}
@@ -81,8 +81,8 @@ export default function MyBookings() {
 
       {!loading && bookings.length === 0 && (
         <div className="card mt-6 border-2 border-dashed border-border-strong bg-surface-alt/40 p-8 text-center">
-          <p className="text-p1-strong text-ink">{t('myBookings.empty')}</p>
-          <Link to="/farmer/book" className="btn-primary mt-4 inline-flex">Book Your First Slot</Link>
+          <p className="text-p1-strong text-ink">{t('farmerDashboard.empty')}</p>
+          <Link to="/farmer/book" className="btn-primary mt-4 inline-flex">{t('farmerDashboard.newBooking')}</Link>
         </div>
       )}
 

@@ -50,12 +50,12 @@ export default function PaymentStatus() {
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
             <div className="card border-t-4 border-t-accent">
-              <p className="text-small-strong uppercase text-muted">Pending Payouts</p>
+              <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPending')}</p>
               <p className="mt-1.5 font-mono text-[24px] font-bold text-accent"><CountUp to={pendingAmt} prefix="₹" /></p>
               <p className="mt-1 text-small text-muted">{pending.length} booking(s)</p>
             </div>
             <div className="card border-t-4 border-t-primary">
-              <p className="text-small-strong uppercase text-muted">Completed Payouts</p>
+              <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPaid')}</p>
               <p className="mt-1.5 font-mono text-[24px] font-bold text-primary"><CountUp to={paidAmt} prefix="₹" /></p>
               <p className="mt-1 text-small text-muted">{completed.length} booking(s)</p>
             </div>
