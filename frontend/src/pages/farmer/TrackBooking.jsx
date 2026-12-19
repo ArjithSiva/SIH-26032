@@ -18,6 +18,7 @@ import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { SkeletonCard } from '../../components/Skeleton.jsx';
+import { loadOfflineGatePass } from '../../utils/offlineCache.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 
 const PIPELINE = [
@@ -62,8 +63,24 @@ export default function TrackBooking() {
   const load = useCallback(() => {
     api
       .get(`/bookings/token/${token}`)
-      .then(({ data: resData }) => setData(resData))
-      .catch(() => setError(t('trackBooking.error.notFound')));
+      .then(({ data: resData }) => {
+        setError('');
+        setData(resData);
+      })
+      .catch(() => {
+        const cached = loadOfflineGatePass(token);
+        if (cached?.booking) {
+          setError('');
+          setData({
+            booking: cached.booking,
+            queue: { aheadCount: 0, estimatedWaitMinutes: 0, currentlyProcessing: null },
+            estimatedPaymentDate: cached.booking.estimatedPaymentDate || null,
+            offlineSnapshot: true,
+          });
+        } else {
+          setError(t('trackBooking.error.notFound'));
+        }
+      });
   }, [token, t]);
 
   useEffect(() => {

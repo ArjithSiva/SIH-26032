@@ -1,14 +1,113 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
+import { VitePWA } from 'vite-plugin-pwa';
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    VitePWA({
+      registerType: 'prompt',
+      strategies: 'generateSW',
+      includeAssets: [
+        'favicon.svg',
+        'favicon-32.png',
+        'apple-touch-icon-180.png',
+        'images/*.jpg',
+      ],
+      manifest: {
+        name: 'HarvQ',
+        short_name: 'HarvQ',
+        description: 'Smart Procurement Queue Management System for Tamil Nadu DPC farmers.',
+        theme_color: '#14532D',
+        background_color: '#FAF8F3',
+        display: 'standalone',
+        start_url: '/',
+        scope: '/',
+        icons: [
+          {
+            src: '/icon-192.png',
+            sizes: '192x192',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icon-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'any',
+          },
+          {
+            src: '/icon-maskable-512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+        shortcuts: [
+          {
+            name: 'Book Slot',
+            short_name: 'Book',
+            url: '/farmer/book',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'My Bookings',
+            short_name: 'Bookings',
+            url: '/farmer/bookings',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'Centre Schedules',
+            short_name: 'Centres',
+            url: '/centres/schedules',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+          {
+            name: 'IVR Demo',
+            short_name: 'IVR',
+            url: '/ivr',
+            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
+          },
+        ],
+      },
+      workbox: {
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
+        navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+        runtimeCaching: [
+          // Never cache auth, OTP, AI, or mutations.
+          {
+            urlPattern: ({ url, request }) =>
+              request.method !== 'GET' ||
+              url.pathname.startsWith('/api/auth') ||
+              url.pathname.startsWith('/api/ai'),
+            handler: 'NetworkOnly',
+          },
+          // Read-only bookings & schedules (purged on logout/user switch).
+          {
+            urlPattern: ({ url, request }) =>
+              request.method === 'GET' &&
+              (url.pathname.startsWith('/api/bookings/farmer/') ||
+                url.pathname.startsWith('/api/bookings/token/') ||
+                url.pathname.startsWith('/api/centres') ||
+                url.pathname.startsWith('/api/admin/crop-rates')),
+            handler: 'NetworkFirst',
+            options: {
+              cacheName: 'harvq-api-read-only',
+              networkTimeoutSeconds: 4,
+              expiration: {
+                maxEntries: 60,
+                maxAgeSeconds: 60 * 60 * 24 * 7, // 7 days
+              },
+              cacheableResponse: { statuses: [0, 200] },
+            },
+          },
+        ],
+      },
+    }),
+  ],
   server: {
     port: 5173,
-    // If 5173 is taken, fail loudly instead of quietly hopping to 5174 -
-    // the backend's CORS_ORIGIN allowlist names localhost:5173 exactly, so a
-    // silent port change would make every API call fail with a confusing
-    // CORS error (most likely to bite when the backend is on Render).
     strictPort: true,
   },
 });

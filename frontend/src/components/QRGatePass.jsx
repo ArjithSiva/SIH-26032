@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { saveOfflineGatePass, loadOfflineGatePass } from '../utils/offlineCache.js';
 import { MotionDiv } from './motion.js';
 
 /**
@@ -17,9 +18,15 @@ export default function QRGatePass({ booking }) {
   useEffect(() => {
     const url = `${window.location.origin}/farmer/track/${booking.token}`;
     QRCode.toDataURL(url, { margin: 1, width: 220 })
-      .then(setQrDataUrl)
-      .catch(() => setQrDataUrl(null));
-  }, [booking.token]);
+      .then((dataUrl) => {
+        setQrDataUrl(dataUrl);
+        saveOfflineGatePass(booking.token, { booking, qrDataUrl: dataUrl });
+      })
+      .catch(() => {
+        const cached = loadOfflineGatePass(booking.token);
+        if (cached?.qrDataUrl) setQrDataUrl(cached.qrDataUrl);
+      });
+  }, [booking]);
 
   return (
     // initial/animate (not whileInView) - this card must be reliably fully

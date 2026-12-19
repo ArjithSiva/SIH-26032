@@ -2,6 +2,7 @@ import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import PwaManager from './components/PwaManager.jsx';
 import Footer from './components/Footer.jsx';
 import NotificationSimulatorPanel from './components/NotificationSimulatorPanel.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -37,6 +38,7 @@ function AppShell() {
       <div className="flex min-h-screen flex-col bg-paper">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <Navbar />
+        <PwaManager />
         <main id="main-content" className="flex-1">
           <AnimatePresence mode="wait">
             <motion.div
