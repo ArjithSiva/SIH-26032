@@ -201,7 +201,6 @@ async function getPublicKioskQueue(req, res) {
     const payload = {
       centre,
       date,
-      updatedAt: new Date().toISOString(),
       summary: {
         totalBooked: bookings.length,
         waiting: bookings.filter((b) => b.queueStatus === 'waiting').length,

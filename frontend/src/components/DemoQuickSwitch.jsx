@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Compass, X } from 'lucide-react';
 import { useUI } from '../context/UIContext.jsx';
@@ -17,6 +17,15 @@ const DEMO_LINKS = [
 export default function DemoQuickSwitch() {
   const { mobileDrawerOpen } = useUI();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [open]);
 
   // Strictly env-gated — never renders in production unless VITE_DEMO_MODE=true.
   if (import.meta.env.VITE_DEMO_MODE !== 'true' || mobileDrawerOpen) {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, CheckCircle2, Keyboard, X } from 'lucide-react';
+import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 function extractTokenFromScan(rawText) {
@@ -20,6 +21,17 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
   const [manualToken, setManualToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [statusMsg, setStatusMsg] = useState('');
+  const [remoteBooking, setRemoteBooking] = useState(null);
+  const [resolving, setResolving] = useState(false);
+  const [resolveError, setResolveError] = useState('');
+
+  useEffect(() => {
+    const onKey = (e) => {
+      if (e.key === 'Escape') onClose?.();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
 
   useEffect(() => {
     let active = true;
@@ -68,9 +80,45 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
   }, []);
 
   const targetToken = (scannedToken || manualToken).trim();
-  const matchedBooking = targetToken
+  const localMatch = targetToken
     ? bookings.find((b) => String(b.token || '').toUpperCase() === targetToken.toUpperCase())
     : null;
+  const matchedBooking = localMatch || remoteBooking;
+
+  // Fallback lookup via backend when token isn't in the currently loaded page/date.
+  useEffect(() => {
+    if (!targetToken || localMatch || targetToken.length < 8) {
+      setRemoteBooking(null);
+      setResolveError('');
+      return undefined;
+    }
+    let active = true;
+    const timer = window.setTimeout(() => {
+      setResolving(true);
+      setResolveError('');
+      api
+        .get(`/bookings/token/${encodeURIComponent(targetToken)}`)
+        .then(({ data }) => {
+          if (active && data?.booking) setRemoteBooking(data.booking);
+        })
+        .catch((err) => {
+          if (!active) return;
+          setRemoteBooking(null);
+          setResolveError(
+            err.response?.status === 403
+              ? 'This token belongs to another procurement centre.'
+              : err.response?.data?.message || 'No booking found for this token.'
+          );
+        })
+        .finally(() => {
+          if (active) setResolving(false);
+        });
+    }, 350);
+    return () => {
+      active = false;
+      window.clearTimeout(timer);
+    };
+  }, [targetToken, localMatch]);
 
   async function handleCheckIn() {
     if (!matchedBooking) return;
@@ -81,6 +129,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
       setStatusMsg(`Checked in ${matchedBooking.token}`);
       setScannedToken('');
       setManualToken('');
+      setRemoteBooking(null);
     } catch (err) {
       setCameraError(err?.response?.data?.message || 'Check-in failed');
     } finally {
@@ -167,9 +216,11 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
                       : t('officerScanner.checkInNow')}
                   </button>
                 </div>
+              ) : resolving ? (
+                <p className="text-small text-muted">Looking up token...</p>
               ) : (
                 <p className="text-small text-danger">
-                  No booking found for this token on the selected date.
+                  {resolveError || 'No booking found for this token on the selected date.'}
                 </p>
               )}
             </div>
