@@ -1,0 +1,178 @@
+require('dotenv').config();
+const mongoose = require('mongoose');
+const bcrypt = require('bcryptjs');
+
+const connectDB = require('../config/db');
+const CropRate = require('../models/CropRate');
+const Staff = require('../models/Staff');
+const Farmer = require('../models/Farmer');
+const Centre = require('../models/Centre');
+const Booking = require('../models/Booking');
+const { ensureSlotsForDate } = require('../utils/slotGenerator');
+const { buildToken } = require('../utils/tokenGenerator');
+const { loadDpcCentres } = require('../utils/loadDpcCentres');
+const { ensureCentreDefaults } = require('../utils/ensureCentreDefaults');
+const { ensureCropRateDefaults } = require('../utils/ensureCropRateDefaults');
+
+const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
+
+function parseArgs(argv) {
+  return {
+    confirm: argv.includes('--confirm'),
+    forceCentres: argv.includes('--force-centres'),
+  };
+}
+
+function futureDateISO(daysAhead = 1) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysAhead);
+  return d.toISOString().slice(0, 10);
+}
+
+async function ensureDemoBooking(farmer) {
+  const existingCount = await Booking.countDocuments({ farmer: farmer._id });
+  if (existingCount > 0) {
+    console.log(`[db:init] Demo farmer already has ${existingCount} booking(s) — skipping sample booking.`);
+    return;
+  }
+
+  const centre =
+    (await Centre.findOne({ district: /thanjavur/i, isActive: true }).sort({ codePrefix: 1 })) ||
+    (await Centre.findOne({ isActive: true }).sort({ codePrefix: 1 }));
+
+  if (!centre) {
+    console.warn('[db:init] No active centre found — skipping sample booking.');
+    return;
+  }
+
+  const date = futureDateISO(1);
+  const slots = await ensureSlotsForDate(centre, date);
+  const slot = slots.find((s) => !s.isClosed && s.bookedCount < s.capacity);
+  if (!slot) {
+    console.warn('[db:init] No available slot found — skipping sample booking.');
+    return;
+  }
+
+  const crop = 'Paddy';
+  const rate = await CropRate.findOne({ crop });
+  const plannedQuantity = 20;
+  const officialRatePerUnit = rate ? rate.ratePerUnit : 1075;
+  const unit = rate ? rate.unit : 'bag';
+  const estimatedValue = Number((plannedQuantity * officialRatePerUnit).toFixed(2));
+
+  const priorToday = await Booking.countDocuments({ centre: centre._id, date });
+  const dailyQueueNumber = priorToday + 1;
+  const token = await buildToken({
+    centre,
+    date,
+    crop,
+    slotId: slot._id,
+    dailyQueueNumber,
+  });
+
+  slot.bookedCount += 1;
+  await slot.save();
+
+  await Booking.create({
+    token,
+    farmer: farmer._id,
+    centre: centre._id,
+    slot: slot._id,
+    date,
+    startTime: slot.startTime,
+    endTime: slot.endTime,
+    channel: 'web',
+    crop,
+    unit,
+    plannedQuantity,
+    officialRatePerUnit,
+    estimatedValue,
+    dailyQueueNumber,
+    paymentStatus: 'pending',
+    queueStatus: 'waiting',
+    procurementStage: 'booked',
+  });
+
+  console.log(`[db:init] Seeded sample booking ${token} for demo farmer ${farmer.mobileNumber} at ${centre.name} (${date}).`);
+}
+
+async function main() {
+  const { confirm, forceCentres } = parseArgs(process.argv.slice(2));
+  const dbName = connectDB.getDbName();
+
+  if (!confirm) {
+    console.error('[db:init] Refusing to run without --confirm.');
+    console.error('  Usage: npm run db:init -- --confirm [--force-centres]');
+    process.exit(1);
+  }
+
+  if (!dbName.startsWith('harvq')) {
+    console.error(`[db:init] Refusing to run against database "${dbName}". MONGO_DB_NAME must start with "harvq".`);
+    process.exit(1);
+  }
+
+  await connectDB();
+
+  // 1. Official crop rates (upsert, non-destructive)
+  await Promise.all(
+    [
+      { crop: 'Paddy', unit: 'bag', unitWeightKg: 50, ratePerUnit: 1075 },
+      { crop: 'Maize', unit: 'bag', unitWeightKg: 50, ratePerUnit: 985 },
+      { crop: 'Groundnut', unit: 'bag', unitWeightKg: 50, ratePerUnit: 2910 },
+    ].map((r) => CropRate.findOneAndUpdate({ crop: r.crop }, { $setOnInsert: r }, { upsert: true }))
+  );
+  await ensureCropRateDefaults();
+
+  // 2. 874 TNCSC DPC centres + schema defaults backfill
+  await loadDpcCentres({ force: forceCentres });
+  await ensureCentreDefaults();
+
+  // 3. State admin account (never overwrites an existing password)
+  const adminPasswordHash = await bcrypt.hash(DEFAULT_ADMIN_PASSWORD, 10);
+  await Staff.findOneAndUpdate(
+    { username: 'admin' },
+    {
+      $setOnInsert: {
+        name: 'State Admin',
+        username: 'admin',
+        passwordHash: adminPasswordHash,
+        role: 'admin',
+        centre: null,
+      },
+    },
+    { upsert: true }
+  );
+
+  // 4. Demo farmer + realistic sample booking (if none exist)
+  const demoFarmer = await Farmer.findOneAndUpdate(
+    { mobileNumber: '9876543210' },
+    {
+      $setOnInsert: {
+        name: 'Murugan S',
+        mobileNumber: '9876543210',
+        preferredLanguage: 'ta',
+        registeredAt: 'Thanjavur CSC',
+        registeredVia: 'centre_staff',
+      },
+    },
+    { upsert: true, new: true }
+  );
+  await ensureDemoBooking(demoFarmer);
+
+  const centreCount = await Centre.countDocuments({ isActive: true });
+  const cropCount = await CropRate.countDocuments();
+  console.log(`[db:init] Complete on database "${dbName}". Active centres: ${centreCount}, crop rates: ${cropCount}.`);
+  console.log(`  Admin login -> username: admin  password: ${DEFAULT_ADMIN_PASSWORD} (change after first login)`);
+  console.log('  Demo farmer -> mobile: 9876543210 (OTP login)');
+}
+
+main()
+  .catch((err) => {
+    console.error('[db:init] Failed:', err.message);
+    process.exitCode = 1;
+  })
+  .finally(async () => {
+    if (mongoose.connection.readyState !== 0) {
+      await mongoose.disconnect();
+    }
+  });

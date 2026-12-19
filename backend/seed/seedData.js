@@ -2,26 +2,16 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 
+const connectDB = require('../config/db');
 const CropRate = require('../models/CropRate');
 const Staff = require('../models/Staff');
 const Farmer = require('../models/Farmer');
 
-// IMPORTANT: this script is wired into the Render deploy command
-// (`npm install && npm run seed`), which runs on *every* deploy. It used to
-// `deleteMany({})` Centres, CropRates, Staff and Farmers and recreate 3
-// fake demo centres from scratch - which meant every redeploy destroyed
-// real registered farmers and the 874 real DPC centres loaded via
-// `npm run seed:dpc`, silently reintroducing the fake centres alongside
-// whatever survived. This version only *ensures baseline reference data
-// exists* (upsert, never delete), so it's safe to run on every deploy.
-// Centre data is owned entirely by seed:dpc / scrape:dpc / the admin panel.
+// IMPORTANT: this script is non-destructive (upsert-only). For a full fresh
+// database initialization (874 DPC centres + defaults + crop rates + demo
+// farmer + sample booking), prefer: npm run db:init -- --confirm
 async function seed() {
-  if (!process.env.MONGODB_URI) {
-    console.error('Set MONGODB_URI in backend/.env before seeding.');
-    process.exit(1);
-  }
-
-  await mongoose.connect(process.env.MONGODB_URI);
+  await connectDB();
   console.log('Connected. Ensuring baseline reference data exists (non-destructive)...');
 
   await Promise.all(
