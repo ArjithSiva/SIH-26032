@@ -1,0 +1,778 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HarvQ — Phase 2 Design Render Gate (3 Options)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=IBM+Plex+Mono:wght@500;600&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       STUDIO CHROME (Preview Switcher Bar — outside the themed canvas)
+       ===================================================================== */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; font-family: 'Inter', system-ui, -apple-system, sans-serif; background: #1f2421; color: #f5f5f4; }
+
+    .studio-bar {
+      position: sticky; top: 0; z-index: 100;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 10px 18px;
+      background: #141816; border-bottom: 1px solid #2e3531;
+    }
+    .studio-brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 14px; letter-spacing: 0.01em; }
+    .studio-pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: #26352c; color: #a7f3d0; border: 1px solid #355442; }
+    .studio-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .studio-btn {
+      appearance: none; border: 1px solid #363e39; background: #1e2420; color: #d6d3d1;
+      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600; cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+    .studio-btn:hover { background: #28302b; color: #fff; }
+    .studio-btn.active { background: #f5f5f4; color: #141816; border-color: #f5f5f4; }
+    .studio-divider { width: 1px; height: 22px; background: #313934; margin: 0 4px; }
+
+    .swatch-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 8px 18px; background: #191e1b; border-bottom: 1px solid #2a312d; font-size: 12px; color: #d6d3d1;
+    }
+    .swatches { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+    .swatch { display: inline-flex; align-items: center; gap: 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; }
+    .swatch-dot { width: 14px; height: 14px; border-radius: 4px; border: 1px solid rgba(255,255,255,0.28); }
+
+    .stage-wrap {
+      display: flex; justify-content: center; padding: 20px 16px 48px;
+      min-height: calc(100vh - 96px);
+    }
+    .stage-frame {
+      width: 100%; max-width: 1240px;
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid #303733;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+      transition: max-width 0.25s ease, border-radius 0.25s ease;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-body);
+    }
+    .stage-frame.mobile {
+      max-width: 390px;
+      border-radius: 28px;
+      border: 8px solid #0e1110;
+    }
+
+    /* =====================================================================
+       THEME A: Earthy Modern Civic-Agri
+       ===================================================================== */
+    [data-theme="earthy"] {
+      --bg: #FAF8F3;
+      --surface: #FFFFFF;
+      --surface-alt: #F2EDE2;
+      --primary: #14532D;
+      --primary-hover: #0F3F22;
+      --primary-soft: #E6F0E8;
+      --accent: #B45309;
+      --accent-bright: #D97706;
+      --accent-soft: #FEF3C7;
+      --ink: #1C1917;
+      --ink-muted: #57534E;
+      --border: #DDD5C7;
+      --border-strong: #C2B7A3;
+      --strip-bg: #14532D;
+      --strip-ink: #FAF8F3;
+      --stripe: #D97706;
+      --radius: 12px;
+      --radius-lg: 18px;
+      --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --shadow: 0 2px 8px rgba(28, 25, 23, 0.06);
+      --ticket-bg: #FFFDF8;
+      --btn-style: solid;
+    }
+
+    /* =====================================================================
+       THEME B: Clean Indian GovTech 2.0
+       ===================================================================== */
+    [data-theme="govtech"] {
+      --bg: #F6F8F7;
+      --surface: #FFFFFF;
+      --surface-alt: #ECF1EF;
+      --primary: #065F46;
+      --primary-hover: #064E3B;
+      --primary-soft: #E6F4EF;
+      --accent: #C2410C;
+      --accent-bright: #EA580C;
+      --accent-soft: #FFF1E8;
+      --ink: #0F172A;
+      --ink-muted: #475569;
+      --border: #CBD5E1;
+      --border-strong: #94A3B8;
+      --strip-bg: #0F172A;
+      --strip-ink: #F8FAFC;
+      --stripe: #EA580C;
+      --radius: 8px;
+      --radius-lg: 12px;
+      --font-display: 'Inter', system-ui, sans-serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --shadow: 0 1px 3px rgba(15, 23, 42, 0.08);
+      --ticket-bg: #FFFFFF;
+      --btn-style: crisp;
+    }
+
+    /* =====================================================================
+       THEME C: Bold Editorial Agritech
+       ===================================================================== */
+    [data-theme="editorial"] {
+      --bg: #F4F1EA;
+      --surface: #FFFDF9;
+      --surface-alt: #EAE4D7;
+      --primary: #1B4332;
+      --primary-hover: #122E22;
+      --primary-soft: #E1ECE6;
+      --accent: #9A3412;
+      --accent-bright: #C25E1A;
+      --accent-soft: #F9E8DB;
+      --ink: #18181B;
+      --ink-muted: #52525B;
+      --border: #27272A;
+      --border-strong: #18181B;
+      --strip-bg: #18181B;
+      --strip-ink: #F4F1EA;
+      --stripe: #C25E1A;
+      --radius: 4px;
+      --radius-lg: 6px;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-body: 'Inter', system-ui, sans-serif;
+      --font-mono: 'IBM Plex Mono', monospace;
+      --shadow: 4px 4px 0 rgba(24, 24, 27, 0.14);
+      --ticket-bg: #FFFCF4;
+      --btn-style: editorial;
+    }
+
+    /* =====================================================================
+       MOCKUP APP COMPONENTS
+       ===================================================================== */
+    .gov-strip {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      padding: 7px 24px; background: var(--strip-bg); color: var(--strip-ink);
+      font-size: 12px; font-weight: 500;
+      border-bottom: 3px solid var(--stripe);
+    }
+    .gov-strip-right { display: flex; align-items: center; gap: 12px; }
+    .lang-chip {
+      padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 600;
+      background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.28); color: #fff;
+    }
+
+    .nav {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 24px; background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--ink); }
+    .brand-mark {
+      width: 36px; height: 36px; border-radius: var(--radius);
+      background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 800; font-size: 17px;
+      font-family: var(--font-display);
+    }
+    .brand-name { font-family: var(--font-display); font-weight: 700; font-size: 20px; line-height: 1.05; letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--ink-muted); font-weight: 500; }
+    .nav-links { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; font-size: 14px; font-weight: 600; color: var(--ink-muted); }
+    .nav-links span.active-link { color: var(--primary); }
+    .mobile .nav-links { display: none; }
+
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: var(--radius);
+      font-size: 14px; font-weight: 700; cursor: pointer; text-decoration: none;
+      border: 1.5px solid transparent; transition: transform 0.1s, background 0.15s;
+      font-family: var(--font-body);
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--surface-alt); }
+    .btn-accent { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .btn-sm { padding: 7px 13px; font-size: 13px; }
+    [data-theme="editorial"] .btn-primary { box-shadow: 3px 3px 0 #18181B; }
+    [data-theme="editorial"] .btn-secondary { box-shadow: 3px 3px 0 #18181B; }
+
+    .section { padding: 36px 24px; }
+    .mobile .section { padding: 24px 16px; }
+    .mobile .gov-strip, .mobile .nav { padding-left: 16px; padding-right: 16px; }
+
+    /* Hero */
+    .hero-grid { display: grid; grid-template-columns: 1.2fr 0.85fr; gap: 32px; align-items: center; }
+    .mobile .hero-grid { grid-template-columns: 1fr; gap: 22px; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 4px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--border);
+      text-transform: uppercase; letter-spacing: 0.05em;
+    }
+    .hero-title {
+      font-family: var(--font-display); font-size: 46px; line-height: 1.08; font-weight: 700;
+      margin: 14px 0 12px; letter-spacing: -0.025em; color: var(--ink);
+    }
+    .mobile .hero-title { font-size: 31px; }
+    .hero-lead { font-size: 17px; line-height: 1.55; color: var(--ink-muted); max-width: 560px; margin: 0 0 22px; }
+    .mobile .hero-lead { font-size: 15px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; }
+
+    .hero-visual {
+      background: var(--surface); border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow);
+    }
+    .hero-visual-caption {
+      display: flex; align-items: center; justify-content: space-between;
+      margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--border-strong);
+      font-family: var(--font-mono); font-size: 12px; color: var(--ink-muted);
+    }
+
+    /* Stats Band */
+    .stats-band {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      background: var(--surface-alt); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    }
+    .mobile .stats-band { grid-template-columns: repeat(2, 1fr); }
+    .stat-cell { padding: 18px 20px; border-right: 1px solid var(--border); }
+    .stat-cell:last-child { border-right: none; }
+    .stat-val { font-family: var(--font-display); font-size: 28px; font-weight: 700; color: var(--primary); line-height: 1.1; }
+    .stat-lbl { font-size: 12.5px; color: var(--ink-muted); margin-top: 4px; font-weight: 600; }
+
+    /* Steps & Cards */
+    .section-head { font-family: var(--font-display); font-size: 26px; font-weight: 700; margin: 0 0 6px; letter-spacing: -0.02em; }
+    .section-sub { font-size: 14.5px; color: var(--ink-muted); margin: 0 0 20px; }
+    .steps-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .mobile .steps-grid { grid-template-columns: 1fr; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow);
+    }
+    .step-num {
+      display: inline-grid; place-items: center; width: 28px; height: 28px;
+      border-radius: var(--radius); background: var(--primary-soft); color: var(--primary);
+      font-family: var(--font-mono); font-size: 13px; font-weight: 700; margin-bottom: 10px;
+    }
+    .card h3 { font-family: var(--font-display); font-size: 16px; margin: 0 0 6px; }
+    .card p { font-size: 13.5px; line-height: 1.5; color: var(--ink-muted); margin: 0; }
+
+    .dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .mobile .dual-grid { grid-template-columns: 1fr; }
+    .dual-tag { font-family: var(--font-mono); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); margin-bottom: 6px; display: block; }
+
+    .portals-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .mobile .portals-grid { grid-template-columns: 1fr 1fr; }
+    .portal-card { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+
+    /* Login View */
+    .auth-shell { max-width: 440px; margin: 0 auto; }
+    .back-home-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; margin-bottom: 18px;
+      background: var(--surface); color: var(--ink);
+      border: 1.5px solid var(--border-strong); border-radius: var(--radius);
+      font-size: 13.5px; font-weight: 700; text-decoration: none; cursor: pointer;
+    }
+    .back-home-btn:hover { background: var(--surface-alt); }
+    .field-label { display: block; font-size: 13px; font-weight: 700; margin-bottom: 6px; color: var(--ink); }
+    .field-input {
+      width: 100%; padding: 12px 14px; font-size: 15px; border-radius: var(--radius);
+      border: 1.5px solid var(--border-strong); background: var(--surface); color: var(--ink);
+      font-family: var(--font-body);
+    }
+    .field-input:focus { outline: 2px solid var(--primary); outline-offset: 1px; border-color: var(--primary); }
+    .otp-badge {
+      padding: 10px 12px; border-radius: var(--radius);
+      background: var(--accent-soft); color: var(--accent);
+      font-size: 12.5px; font-weight: 600; border: 1px solid var(--border);
+    }
+
+    /* Booking + Tactile QR Gate Pass */
+    .booking-grid { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 24px; align-items: start; }
+    .mobile .booking-grid { grid-template-columns: 1fr; }
+    .date-strip { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-bottom: 16px; }
+    .date-chip {
+      padding: 10px 6px; text-align: center; border-radius: var(--radius);
+      border: 1.5px solid var(--border); background: var(--surface); cursor: pointer;
+    }
+    .date-chip.selected { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .date-chip .d-day { font-size: 11px; opacity: 0.85; font-weight: 600; }
+    .date-chip .d-num { font-size: 16px; font-weight: 700; margin-top: 2px; font-family: var(--font-mono); }
+
+    .estimator-box {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 14px 16px; border-radius: var(--radius);
+      background: var(--primary-soft); border: 1px solid var(--border);
+      margin-top: 14px;
+    }
+    .estimator-amt { font-family: var(--font-mono); font-size: 22px; font-weight: 700; color: var(--primary); }
+
+    /* Receipt-Style QR Gate Pass */
+    .pass {
+      background: var(--ticket-bg); border: 2px solid var(--ink);
+      border-radius: var(--radius-lg); overflow: hidden; box-shadow: var(--shadow);
+    }
+    .pass-top {
+      background: var(--primary); color: #fff; padding: 14px 18px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .pass-top .p-title { font-family: var(--font-display); font-weight: 700; font-size: 16px; }
+    .pass-offline {
+      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
+      background: rgba(255,255,255,0.2); border: 1px solid rgba(255,255,255,0.38);
+    }
+    .pass-body { padding: 18px; }
+    .token-box {
+      font-family: var(--font-mono); font-size: 16px; font-weight: 600; letter-spacing: 0.02em;
+      text-align: center; padding: 10px 12px; border-radius: var(--radius);
+      background: var(--surface-alt); border: 1px solid var(--border-strong); color: var(--ink);
+    }
+    .pass-tear {
+      position: relative; border-top: 2px dashed var(--border-strong); margin: 16px -18px;
+    }
+    .pass-qr-row { display: flex; align-items: center; gap: 16px; }
+    .qr-svg { flex-shrink: 0; border: 2px solid var(--ink); border-radius: 6px; padding: 6px; background: #fff; }
+    .pass-meta { font-size: 13px; line-height: 1.6; }
+    .pass-meta strong { color: var(--ink); }
+    .pass-meta div { color: var(--ink-muted); }
+    .pass-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+
+    .view { display: none; }
+    .view.active { display: block; }
+
+    .footer {
+      padding: 18px 24px; background: var(--surface-alt); border-top: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 12px; color: var(--ink-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Sticky Studio Switcher -->
+  <div class="studio-bar">
+    <div class="studio-brand">
+      <span>HarvQ Design Render Gate</span>
+      <span class="studio-pill">Phase 2 · Zero AI Slop</span>
+    </div>
+
+    <div class="studio-group" role="tablist" aria-label="Theme options">
+      <button class="studio-btn active" data-set-theme="earthy">Option A · Earthy Civic-Agri</button>
+      <button class="studio-btn" data-set-theme="govtech">Option B · Clean GovTech 2.0</button>
+      <button class="studio-btn" data-set-theme="editorial">Option C · Bold Editorial Agritech</button>
+    </div>
+
+    <div class="studio-group">
+      <button class="studio-btn active" data-set-view="hero">Hero</button>
+      <button class="studio-btn" data-set-view="login">Farmer Login</button>
+      <button class="studio-btn" data-set-view="booking">Slot &amp; QR Pass</button>
+      <span class="studio-divider"></span>
+      <button class="studio-btn active" data-set-device="desktop">Desktop</button>
+      <button class="studio-btn" data-set-device="mobile">Mobile 390px</button>
+    </div>
+  </div>
+
+  <!-- Live Token Swatch Strip -->
+  <div class="swatch-strip" id="swatchStrip"></div>
+
+  <!-- Preview Canvas -->
+  <div class="stage-wrap">
+    <div class="stage-frame" id="stage" data-theme="earthy">
+      <!-- Government Identity Strip -->
+      <div class="gov-strip">
+        <span>SIH 26032 Prototype · Tamil Nadu DPC Procurement Queue Demo</span>
+        <div class="gov-strip-right">
+          <span>A- A A+</span>
+          <span class="lang-chip">தமிழ் / EN · 22 Languages</span>
+        </div>
+      </div>
+
+      <!-- Navbar -->
+      <header class="nav">
+        <div class="brand">
+          <div class="brand-mark">H</div>
+          <div>
+            <div class="brand-name">HarvQ</div>
+            <div class="brand-sub">Smart Procurement Queue</div>
+          </div>
+        </div>
+        <nav class="nav-links" aria-label="Primary navigation">
+          <span class="active-link">Overview</span>
+          <span>Centre Schedules</span>
+          <span>IVR Simulator</span>
+          <span>Agri AI</span>
+        </nav>
+        <div class="cta-row">
+          <button class="btn btn-primary btn-sm" data-set-view="login">Farmer Login</button>
+        </div>
+      </header>
+
+      <!-- ================= VIEW 1: HERO / OVERVIEW ================= -->
+      <main class="view active" id="view-hero">
+        <section class="section">
+          <div class="hero-grid">
+            <div>
+              <span class="eyebrow">873 Open TNCSC DPC Centres</span>
+              <h1 class="hero-title">Skip the overnight yard queue. Arrive at your exact slot.</h1>
+              <p class="hero-lead">
+                HarvQ schedules Direct Procurement Centre tokens transparently across Tamil Nadu — book by smartphone web app or any basic keypad phone via our Tamil, English, Hindi &amp; Telugu IVR simulator.
+              </p>
+              <div class="cta-row">
+                <button class="btn btn-primary" data-set-view="booking">Farmer Login / Book Slot</button>
+                <button class="btn btn-secondary">Try IVR Phone Simulator</button>
+                <button class="btn btn-secondary">View Open Centres</button>
+              </div>
+            </div>
+
+            <!-- Authentic Agricultural & Gate-Pass Visual (inline SVG, no stock slop) -->
+            <div class="hero-visual">
+              <svg viewBox="0 0 380 230" width="100%" height="auto" role="img" aria-label="Illustration of Thanjavur paddy field, procurement bags, and scheduled queue slot">
+                <rect x="0" y="0" width="380" height="230" rx="10" fill="var(--primary-soft)" />
+                <!-- Sun -->
+                <circle cx="310" cy="52" r="24" fill="var(--accent-bright)" opacity="0.92" />
+                <!-- Distant hills / treeline -->
+                <path d="M0 135 Q95 95 190 128 T380 118 L380 230 L0 230 Z" fill="var(--primary)" opacity="0.22" />
+                <!-- Terraced paddy field rows -->
+                <path d="M0 158 Q110 136 220 158 T380 152 L380 230 L0 230 Z" fill="var(--primary)" opacity="0.88" />
+                <path d="M0 184 Q120 164 250 184 T380 178" fill="none" stroke="#FAF8F3" stroke-width="2" opacity="0.45" />
+                <path d="M0 206 Q130 190 270 206 T380 202" fill="none" stroke="#FAF8F3" stroke-width="2" opacity="0.35" />
+                <!-- Paddy stalks -->
+                <g stroke="var(--accent-bright)" stroke-width="2.5" stroke-linecap="round" fill="none">
+                  <path d="M46 196 Q44 152 60 126" />
+                  <path d="M56 198 Q58 156 76 134" />
+                  <path d="M68 200 Q72 162 88 140" />
+                </g>
+                <!-- Floating crisp receipt ticket preview -->
+                <rect x="116" y="34" width="214" height="126" rx="10" fill="#FFFFFF" stroke="var(--ink)" stroke-width="2" />
+                <rect x="116" y="34" width="214" height="32" rx="8" fill="var(--primary)" />
+                <text x="130" y="54" fill="#FFFFFF" font-family="Inter, sans-serif" font-size="12" font-weight="700">DPC GATE PASS · SLOT S1</text>
+                <text x="130" y="88" fill="var(--ink)" font-family="IBM Plex Mono, monospace" font-size="12.5" font-weight="600">TNJ-001-20261220-S1-Q01</text>
+                <text x="130" y="109" fill="var(--ink-muted)" font-family="Inter, sans-serif" font-size="11.5">Agarappettai DPC · 20 Bags Paddy</text>
+                <rect x="130" y="122" width="96" height="22" rx="5" fill="var(--accent-soft)" />
+                <text x="140" y="137" fill="var(--accent)" font-family="Inter, sans-serif" font-size="10.5" font-weight="700">EST. ₹21,500 MSP</text>
+                <rect x="280" y="114" width="34" height="34" rx="3" fill="var(--ink)" />
+                <rect x="284" y="118" width="10" height="10" fill="#FFFFFF" />
+                <rect x="300" y="118" width="10" height="10" fill="#FFFFFF" />
+                <rect x="284" y="134" width="10" height="10" fill="#FFFFFF" />
+                <rect x="300" y="134" width="6" height="6" fill="#FFFFFF" />
+              </svg>
+              <div class="hero-visual-caption">
+                <span>THANJAVUR · DPC LIVE</span>
+                <span>08:00 AM – 08:45 AM</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Statewide Snapshot Band -->
+        <section class="stats-band" aria-label="Live statewide snapshot">
+          <div class="stat-cell">
+            <div class="stat-val">873</div>
+            <div class="stat-lbl">Unique Open TNCSC DPCs</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-val">22</div>
+            <div class="stat-lbl">Active Districts Covered</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-val">₹1,075</div>
+            <div class="stat-lbl">Paddy MSP / 50 kg Bag</div>
+          </div>
+          <div class="stat-cell">
+            <div class="stat-val">22</div>
+            <div class="stat-lbl">Bhashini UI Languages</div>
+          </div>
+        </section>
+
+        <!-- 4-Step Flow -->
+        <section class="section">
+          <h2 class="section-head">How HarvQ Works</h2>
+          <p class="section-sub">Transparent, rule-based queue assignment from farm gate to payment tracking.</p>
+          <div class="steps-grid">
+            <div class="card">
+              <span class="step-num">01</span>
+              <h3>Register &amp; Verify Land</h3>
+              <p>Complete mobile OTP, Aadhar demo KYC, Patta/Chitta, and lease PDF upload if farming leased land.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">02</span>
+              <h3>Pick Your DPC &amp; Slot</h3>
+              <p>View nearby open centres filtered by crop, check official MSP payout, and reserve a time slot up to 30 days ahead.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">03</span>
+              <h3>Show Offline QR Pass</h3>
+              <p>Your receipt-style gate pass stays saved on your phone even with weak 4G at rural procurement yards.</p>
+            </div>
+            <div class="card">
+              <span class="step-num">04</span>
+              <h3>Weigh &amp; Track Payment</h3>
+              <p>Follow live check-in order, weighing, procurement stage, and estimated DBT payment date in real time.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dual Channel Spotlight -->
+        <section class="section" style="padding-top: 0;">
+          <div class="dual-grid">
+            <div class="card">
+              <span class="dual-tag">Channel 01 · Smartphone</span>
+              <h3>Web App &amp; Offline Gate Pass</h3>
+              <p>Multi-step farmer registration, live MSP estimator, shorter-queue switch alerts, complaint filing, and printable QR passes — built for 320 px screens and outdoor sunlight.</p>
+            </div>
+            <div class="card">
+              <span class="dual-tag">Channel 02 · Feature Phone</span>
+              <h3>Keypad IVR Voice Simulator</h3>
+              <p>No smartphone needed. Farmers dial in, choose Tamil, English, Hindi, or Telugu via keypad, and hit the exact same booking backend using Bhashini TTS voice prompts.</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- Portal Cards -->
+        <section class="section" style="padding-top: 0;">
+          <h2 class="section-head">Choose Your Portal</h2>
+          <p class="section-sub">Separate entry points for farmers, procurement centre staff, and state admins.</p>
+          <div class="portals-grid">
+            <div class="card portal-card">
+              <div><h3>Farmer Portal</h3><p>Register, book slots, view QR pass &amp; payments.</p></div>
+              <button class="btn btn-primary btn-sm" data-set-view="login">Open</button>
+            </div>
+            <div class="card portal-card">
+              <div><h3>Officer Login</h3><p>Manage today's queue, check-in &amp; centre limits.</p></div>
+              <button class="btn btn-secondary btn-sm">Sign In</button>
+            </div>
+            <div class="card portal-card">
+              <div><h3>State Admin</h3><p>873 centres, MSP crop rates, complaints &amp; payouts.</p></div>
+              <button class="btn btn-secondary btn-sm">Sign In</button>
+            </div>
+            <div class="card portal-card">
+              <div><h3>Yard Kiosk TV</h3><p>High-contrast "Now Serving" display board.</p></div>
+              <button class="btn btn-secondary btn-sm">Launch</button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= VIEW 2: FARMER LOGIN ================= -->
+      <main class="view" id="view-login">
+        <section class="section">
+          <div class="auth-shell">
+            <button class="back-home-btn" data-set-view="hero">← Back to Home</button>
+            <div class="card">
+              <span class="dual-tag">Farmer Portal</span>
+              <h1 class="section-head" style="margin-bottom: 4px;">Sign in with Mobile OTP</h1>
+              <p class="section-sub">No password to remember. Use your registered 10-digit mobile number.</p>
+
+              <div style="margin-bottom: 14px;">
+                <label class="field-label" for="demo-mobile">Mobile Number</label>
+                <input id="demo-mobile" class="field-input" type="tel" value="9876543211" />
+              </div>
+
+              <div class="otp-badge" style="margin-bottom: 16px;">
+                Demo mode: OTP is simulated on screen (no real SMS sent).
+                Use <strong>9876543211</strong> for a booked farmer or <strong>9876543210</strong> to test the registration wizard.
+              </div>
+
+              <button class="btn btn-primary" style="width: 100%; margin-bottom: 10px;" data-set-view="booking">
+                Send OTP &amp; Continue
+              </button>
+              <button class="btn btn-secondary" style="width: 100%;">
+                New Farmer? Start Registration
+              </button>
+
+              <p style="text-align: center; font-size: 13px; color: var(--ink-muted); margin: 16px 0 0;">
+                No smartphone? Try the <strong>IVR Phone Simulator</strong> instead.
+              </p>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- ================= VIEW 3: SLOT BOOKING & QR GATE PASS ================= -->
+      <main class="view" id="view-booking">
+        <section class="section">
+          <button class="back-home-btn" data-set-view="hero">← Back to Home</button>
+          <div class="booking-grid">
+            <!-- Left: Slot Selection -->
+            <div class="card">
+              <span class="dual-tag">Step 2 of 3 · Slot Booking</span>
+              <h1 class="section-head" style="margin-bottom: 4px;">Reserve Procurement Slot</h1>
+              <p class="section-sub">Agarappettai DPC (TNJ-001) · Thanjavur District</p>
+
+              <label class="field-label">Select Date</label>
+              <div class="date-strip" id="dateStrip">
+                <div class="date-chip selected"><div class="d-day">SUN</div><div class="d-num">20</div></div>
+                <div class="date-chip"><div class="d-day">MON</div><div class="d-num">21</div></div>
+                <div class="date-chip"><div class="d-day">TUE</div><div class="d-num">22</div></div>
+                <div class="date-chip"><div class="d-day">WED</div><div class="d-num">23</div></div>
+                <div class="date-chip"><div class="d-day">THU</div><div class="d-num">24</div></div>
+              </div>
+
+              <div class="dual-grid" style="margin-bottom: 14px;">
+                <div>
+                  <label class="field-label" for="crop-sel">Crop</label>
+                  <select id="crop-sel" class="field-input">
+                    <option>Paddy (₹1,075 / 50 kg bag)</option>
+                    <option>Maize (₹985 / 50 kg bag)</option>
+                    <option>Groundnut (₹2,910 / 50 kg bag)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="qty-in">Planned Bags</label>
+                  <input id="qty-in" class="field-input" type="number" value="20" min="1" max="500" />
+                </div>
+              </div>
+
+              <div class="estimator-box">
+                <div>
+                  <div style="font-size: 12px; font-weight: 700; color: var(--ink-muted);">ESTIMATED MSP PAYOUT</div>
+                  <div style="font-size: 12px; color: var(--ink-muted);" id="estDetail">20 bags × ₹1,075 official rate</div>
+                </div>
+                <div class="estimator-amt" id="estAmt">₹21,500</div>
+              </div>
+
+              <div style="margin-top: 16px;">
+                <button class="btn btn-accent" style="width: 100%;">Confirm Slot · 08:00 AM – 08:45 AM (3 left)</button>
+              </div>
+            </div>
+
+            <!-- Right: Tactile Receipt-Style QR Gate Pass -->
+            <div class="pass">
+              <div class="pass-top">
+                <div>
+                  <div class="p-title">HarvQ Gate Pass</div>
+                  <div style="font-size: 11.5px; opacity: 0.9;">TNCSC Direct Procurement Centre</div>
+                </div>
+                <span class="pass-offline">Saved Offline</span>
+              </div>
+
+              <div class="pass-body">
+                <div class="token-box">TNJ-001-20261220-PADDY-S1-Q01</div>
+
+                <div class="pass-tear"></div>
+
+                <div class="pass-qr-row">
+                  <svg class="qr-svg" width="96" height="96" viewBox="0 0 25 25" role="img" aria-label="QR Gate Pass preview">
+                    <rect width="25" height="25" fill="#FFFFFF" />
+                    <path fill="#111111" d="M1 1h7v7H1V1zm2 2v3h3V3H3zm14-2h7v7h-7V1zm2 2v3h3V3h-3zM1 17h7v7H1v-7zm2 2v3h3v-3H3zm7-16h2v2h-2V3zm3 0h2v2h-2V3zm-3 3h2v2h-2V6zm0 3h3v2h-3V9zm4 0h2v3h-2V9zm3 0h2v2h-2V9zm-9 4h2v2h-2v-2zm3 0h4v2h-4v-2zm5 0h2v4h-2v-4zm-8 4h2v2h-2v-2zm3 0h2v3h-2v-3zm3 2h3v2h-3v-2zm-3 3h2v2h-2v-2zm5-1h2v3h-2v-3zM4 4h1v1H4V4zm16 0h1v1h-1V4zM4 20h1v1H4v-1z" />
+                  </svg>
+                  <div class="pass-meta">
+                    <div><strong>Farmer:</strong> Kavitha R</div>
+                    <div><strong>Centre:</strong> Agarappettai DPC</div>
+                    <div><strong>Slot:</strong> 20 Dec · 08:00–08:45</div>
+                    <div><strong>Crop:</strong> Paddy · 20 Bags</div>
+                    <div><strong>Queue:</strong> <span style="color: var(--primary); font-weight: 700;">Next Up (~5 min)</span></div>
+                  </div>
+                </div>
+
+                <div class="pass-actions">
+                  <button class="btn btn-primary btn-sm">Print Pass</button>
+                  <button class="btn btn-secondary btn-sm">WhatsApp Share</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <span>HarvQ · SIH PS 26032 Demo Attribution (Not an official live TNCSC portal)</span>
+        <span>GIGW-aligned high-contrast UI · Free-tier stack</span>
+      </footer>
+    </div>
+  </div>
+
+  <script>
+    const THEMES = {
+      earthy: {
+        name: 'Option A: Earthy Modern Civic-Agri',
+        note: 'Warm rice-paper base, deep paddy green, harvest turmeric accents — best outdoor-sunlight readability.',
+        swatches: [
+          ['--bg', '#FAF8F3'], ['--primary', '#14532D'], ['--accent', '#B45309'], ['--ink', '#1C1917'], ['--border', '#DDD5C7']
+        ]
+      },
+      govtech: {
+        name: 'Option B: Clean Indian GovTech 2.0',
+        note: 'Crisp institutional white/slate, forest emerald, restrained saffron stripe — DigiLocker / UPI-grade trust.',
+        swatches: [
+          ['--bg', '#F6F8F7'], ['--primary', '#065F46'], ['--accent', '#C2410C'], ['--ink', '#0F172A'], ['--border', '#CBD5E1']
+        ]
+      },
+      editorial: {
+        name: 'Option C: Bold Editorial Agritech',
+        note: 'Fraunces display serif, crisp charcoal borders, botanical green & clay copper — distinctive portfolio character.',
+        swatches: [
+          ['--bg', '#F4F1EA'], ['--primary', '#1B4332'], ['--accent', '#9A3412'], ['--ink', '#18181B'], ['--border', '#27272A']
+        ]
+      }
+    };
+
+    const stage = document.getElementById('stage');
+    const swatchStrip = document.getElementById('swatchStrip');
+
+    function renderSwatches(key) {
+      const t = THEMES[key];
+      swatchStrip.innerHTML = `
+        <div><strong>${t.name}</strong> — ${t.note}</div>
+        <div class="swatches">
+          ${t.swatches.map(([n, h]) => `<span class="swatch"><span class="swatch-dot" style="background:${h}"></span>${n}: ${h}</span>`).join('')}
+        </div>
+      `;
+    }
+
+    function setTheme(theme) {
+      stage.dataset.theme = theme;
+      document.querySelectorAll('[data-set-theme]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.setTheme === theme);
+      });
+      renderSwatches(theme);
+    }
+
+    function setView(view) {
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      document.querySelectorAll('.studio-btn[data-set-view]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.setView === view);
+      });
+    }
+
+    function setDevice(device) {
+      stage.classList.toggle('mobile', device === 'mobile');
+      document.querySelectorAll('[data-set-device]').forEach((b) => {
+        b.classList.toggle('active', b.dataset.setDevice === device);
+      });
+    }
+
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-set-theme],[data-set-view],[data-set-device],.date-chip');
+      if (!el) return;
+      if (el.dataset.setTheme) setTheme(el.dataset.setTheme);
+      if (el.dataset.setView) setView(el.dataset.setView);
+      if (el.dataset.setDevice) setDevice(el.dataset.setDevice);
+      if (el.classList.contains('date-chip')) {
+        document.querySelectorAll('.date-chip').forEach((c) => c.classList.remove('selected'));
+        el.classList.add('selected');
+      }
+    });
+
+    // Live MSP Estimator inside Booking Preview
+    const cropSel = document.getElementById('crop-sel');
+    const qtyIn = document.getElementById('qty-in');
+    const estAmt = document.getElementById('estAmt');
+    const estDetail = document.getElementById('estDetail');
+    const RATES = [1075, 985, 2910];
+    function updateEstimator() {
+      const rate = RATES[cropSel.selectedIndex] || 1075;
+      const qty = Math.max(0, Number(qtyIn.value) || 0);
+      estAmt.textContent = `₹${(qty * rate).toLocaleString('en-IN')}`;
+      estDetail.textContent = `${qty} bags × ₹${rate.toLocaleString('en-IN')} official rate`;
+    }
+    cropSel.addEventListener('change', updateEstimator);
+    qtyIn.addEventListener('input', updateEstimator);
+
+    renderSwatches('earthy');
+  </script>
+</body>
+</html>
