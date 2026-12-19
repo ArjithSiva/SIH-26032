@@ -5,6 +5,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
+import BackToHomeButton from '../../components/BackToHomeButton.jsx';
+import logo from '../../assets/harvq-logo.svg';
 
 export default function FarmerLogin() {
   const navigate = useNavigate();
@@ -52,9 +54,15 @@ export default function FarmerLogin() {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-gradient-to-br from-primary-light/40 to-[#EEF7FB] px-5 py-12">
-      <MotionDiv className="card w-full max-w-md" {...cardMotion}>
-        <h1 className="text-h1">{t('farmerLogin.title')}</h1>
+    <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-paper px-5 py-12">
+      <div className="w-full max-w-md">
+        <BackToHomeButton />
+        <MotionDiv className="card w-full" {...cardMotion}>
+          <div className="mb-3 flex items-center gap-2.5">
+            <img src={logo} alt="HarvQ" className="h-9 w-9" />
+            <span className="text-small-strong uppercase tracking-wider text-accent">Farmer Portal</span>
+          </div>
+          <h1 className="text-h1">{t('farmerLogin.title')}</h1>
         {location.state?.justRegistered && (
           <p className="mt-1 text-p2 text-primary">{t('farmerLogin.justRegistered')}</p>
         )}
@@ -118,6 +126,7 @@ export default function FarmerLogin() {
           </div>
         </div>
       </MotionDiv>
+      </div>
     </div>
   );
 }

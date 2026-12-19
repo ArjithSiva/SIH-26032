@@ -1,30 +1,30 @@
 import { useLanguage, SUPPORTED_LANGS } from '../context/LanguageContext.jsx';
+import ThemedSelect from './ThemedSelect.jsx';
+import AccessibilityMenu from './AccessibilityMenu.jsx';
 
-// Thin utility strip above the main header, holding just the language
-// switcher - matches the HarvQ visual identity's utility-bar pattern.
-// (Previously this slot held a GIGW-style government identity strip with a
-// department-name placeholder; that's been dropped in favour of the new
-// design direction. See CHANGES.md.)
+// Thin Option A identity, accessibility & language utility strip above the main header.
 export default function UtilityBar() {
   const { lang, setLang, t } = useLanguage();
 
   return (
-    <div className="border-b border-border bg-white text-small text-muted">
-      <div className="mx-auto flex max-w-6xl items-center justify-end gap-1.5 px-5 py-1">
-        <label className="flex items-center gap-1.5">
-          <span className="font-bold">{t('common.language')}</span>
-          <select
-            value={lang}
-            onChange={(e) => setLang(e.target.value)}
-            className="min-w-[92px] rounded-sm border border-border bg-white px-1.5 py-0.5 text-ink"
-          >
-            {SUPPORTED_LANGS.map((l) => (
-              <option key={l.code} value={l.code}>
-                {l.label}
-              </option>
-            ))}
-          </select>
-        </label>
+    <div className="border-b-2 border-accent-bright bg-primary text-small text-white/95">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-1.5">
+        <span className="text-[11px] font-medium tracking-wide text-white/90">
+          SIH 26032 · Tamil Nadu DPC Smart Procurement Queue Demo
+        </span>
+        <div className="flex items-center gap-2.5">
+          <AccessibilityMenu />
+          <div className="flex items-center gap-1.5">
+            <span className="text-[11px] font-bold text-white/90">{t('common.language')}</span>
+            <ThemedSelect
+              value={lang}
+              onChange={setLang}
+              options={SUPPORTED_LANGS.map((l) => ({ value: l.code, label: l.label }))}
+              ariaLabel={t('common.language')}
+              className="min-w-[132px] [&_button]:border-white/25 [&_button]:bg-white/10 [&_button]:px-2.5 [&_button]:py-1 [&_button]:text-[12px] [&_button]:text-white [&_button_svg]:text-white/80 [&_button_span]:text-white"
+            />
+          </div>
+        </div>
       </div>
     </div>
   );

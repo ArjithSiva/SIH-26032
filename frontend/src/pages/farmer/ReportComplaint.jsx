@@ -1,10 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Camera, FileText, Trash2, Upload } from 'lucide-react';
 import api from '../../api/api.js';
 import { resolveFileUrl } from '../../utils/fileUrl.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
+import ThemedSelect from '../../components/ThemedSelect.jsx';
+import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { MotionForm, MotionDiv, sectionMotion, cardMotion } from '../../components/motion.js';
 
 const MAX_FILES = 3;
@@ -32,7 +34,7 @@ export default function ReportComplaint() {
   const [centreId, setCentreId] = useState('');
   const [category, setCategory] = useState('other');
   const [message, setMessage] = useState('');
-  const [files, setFiles] = useState([]); // File[]
+  const [files, setFiles] = useState([]);
   const [error, setError] = useState('');
   const [submitted, setSubmitted] = useState(false);
   const [submitting, setSubmitting] = useState(false);
@@ -49,10 +51,11 @@ export default function ReportComplaint() {
   }, [session.profile]);
 
   const centreOptions = centres.map((c) => ({ value: c._id, label: c.name }));
+  const categoryOptions = CATEGORY_KEYS.map((c) => ({ value: c.value, label: t(c.key) }));
 
   function handleFilesSelected(e) {
     const picked = Array.from(e.target.files || []);
-    e.target.value = ''; // allow re-picking the same file after removing it
+    e.target.value = '';
 
     for (const f of picked) {
       if (!ALLOWED_TYPES.includes(f.type)) {
@@ -88,10 +91,6 @@ export default function ReportComplaint() {
       form.append('message', message);
       files.forEach((f) => form.append('attachments', f));
 
-      // Do NOT set Content-Type manually here - letting axios/the browser
-      // set it (with the multipart boundary) automatically is what makes
-      // this work; setting it by hand strips the boundary and the server
-      // can't parse any field out of the request.
       await api.post('/complaints', form);
       setSubmitted(true);
       setMessage('');
@@ -106,58 +105,73 @@ export default function ReportComplaint() {
   }
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10 animate-fade-in">
-      <Link to="/farmer/home" className="text-p2 text-primary underline">← {t('nav.home')}</Link>
-      <h1 className="mt-2 text-h1">{t('reportComplaint.title')}</h1>
-      <p className="mt-1 text-p2 text-muted">{t('reportComplaint.subtitle')}</p>
+    <div className="mx-auto max-w-4xl px-5 py-8 md:py-10 animate-fade-in">
+      <BackToHomeButton to="/farmer/home" label={t('nav.home')} />
 
-      <MotionForm onSubmit={handleSubmit} className="card mt-6 space-y-4" {...sectionMotion}>
-        {error && <p className="text-p2 text-danger">{error}</p>}
-        {submitted && <p className="text-p2 text-primary">{t('reportComplaint.submittedNotice')}</p>}
+      <div className="border-b border-border pb-5">
+        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Grievance Redressal</p>
+        <h1 className="mt-1 text-h1">{t('reportComplaint.title')}</h1>
+        <p className="mt-1 text-p2 text-muted">{t('reportComplaint.subtitle')}</p>
+      </div>
 
-        <SearchableSelect label={t('reportComplaint.centreLabel')} options={centreOptions} value={centreId} onChange={setCentreId} />
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+        <MotionForm onSubmit={handleSubmit} className="card space-y-4 border-t-4 border-t-primary" {...sectionMotion}>
+          {error && <p className="rounded border border-danger bg-danger-light px-3 py-2 text-p2 font-medium text-danger">{error}</p>}
+          {submitted && <p className="rounded border border-primary bg-primary-light px-3 py-2 text-p2 font-medium text-primary">{t('reportComplaint.submittedNotice')}</p>}
 
-        <div>
-          <label className="field-label">{t('reportComplaint.categoryLabel')}</label>
-          <select className="field-input" value={category} onChange={(e) => setCategory(e.target.value)}>
-            {CATEGORY_KEYS.map((c) => <option key={c.value} value={c.value}>{t(c.key)}</option>)}
-          </select>
-        </div>
+          <SearchableSelect label={t('reportComplaint.centreLabel')} options={centreOptions} value={centreId} onChange={setCentreId} />
 
-        <div>
-          <label className="field-label">{t('reportComplaint.messageLabel')}</label>
-          <textarea required rows={4} className="field-input" value={message} onChange={(e) => setMessage(e.target.value)} />
-        </div>
+          <div>
+            <label className="field-label">{t('reportComplaint.categoryLabel')}</label>
+            <ThemedSelect value={category} onChange={setCategory} options={categoryOptions} />
+          </div>
 
-        <div>
-          <label className="field-label">{t('reportComplaint.attachmentsLabel')}</label>
-          <p className="text-small text-muted">{t('reportComplaint.attachmentsHint')}</p>
+          <div>
+            <label className="field-label">{t('reportComplaint.messageLabel')}</label>
+            <textarea required rows={4} className="field-input" value={message} onChange={(e) => setMessage(e.target.value)} />
+          </div>
 
-          {files.length > 0 && (
-            <ul className="mt-2 space-y-1">
-              {files.map((f, i) => (
-                <li key={`${f.name}-${i}`} className="flex items-center justify-between rounded border border-border px-3 py-1.5 text-p2">
-                  <span className="truncate">{f.name}</span>
-                  <button type="button" onClick={() => removeFile(i)} className="text-danger text-small underline">
-                    {t('reportComplaint.removeFile')}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <div>
+            <label className="field-label">{t('reportComplaint.attachmentsLabel')}</label>
+            <p className="text-small text-muted">{t('reportComplaint.attachmentsHint')}</p>
 
-          {files.length < MAX_FILES && (
-            <div className="mt-2 space-y-2">
-              <input
-                type="file"
-                accept="application/pdf,image/jpeg,image/png"
-                multiple
-                onChange={handleFilesSelected}
-                className="field-input"
-              />
-              {files.length === 0 && (
-                <label className="btn-outline flex w-full cursor-pointer items-center justify-center gap-2">
-                  📷 {t('reportComplaint.takePhoto')}
+            {files.length > 0 && (
+              <ul className="mt-2 space-y-1.5">
+                {files.map((f, i) => (
+                  <li key={`${f.name}-${i}`} className="flex items-center justify-between gap-2 rounded border border-border bg-paper px-3 py-2 text-p2">
+                    <span className="flex min-w-0 items-center gap-2">
+                      <FileText className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
+                      <span className="truncate font-medium text-ink">{f.name}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => removeFile(i)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded px-2 py-1 text-small font-bold text-danger hover:bg-danger-light"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('reportComplaint.removeFile')}</span>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            {files.length < MAX_FILES && (
+              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+                <label className="btn-outline cursor-pointer text-small">
+                  <Upload className="h-4 w-4" aria-hidden="true" />
+                  <span>Upload PDF / Photo</span>
+                  <input
+                    type="file"
+                    accept="application/pdf,image/jpeg,image/png"
+                    multiple
+                    onChange={handleFilesSelected}
+                    className="hidden"
+                  />
+                </label>
+                <label className="btn-outline cursor-pointer text-small">
+                  <Camera className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('reportComplaint.takePhoto')}</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -166,47 +180,61 @@ export default function ReportComplaint() {
                     className="hidden"
                   />
                 </label>
-              )}
+              </div>
+            )}
+          </div>
+
+          <button type="submit" disabled={submitting || !centreId} className="btn-primary w-full">
+            {submitting ? t('reportComplaint.submitting') : t('reportComplaint.submit')}
+          </button>
+        </MotionForm>
+
+        {/* Complaint History */}
+        <div className="space-y-3">
+          <h2 className="text-p2-strong uppercase tracking-wider text-muted">{t('reportComplaint.historyTitle')}</h2>
+          {history.length === 0 ? (
+            <div className="card border-2 border-dashed border-border-strong bg-surface-alt/40 p-6 text-center text-p2 text-muted">
+              No complaints filed yet.
             </div>
-          )}
-        </div>
-
-        <button type="submit" disabled={submitting || !centreId} className="btn-primary w-full">
-          {submitting ? t('reportComplaint.submitting') : t('reportComplaint.submit')}
-        </button>
-      </MotionForm>
-
-      {history.length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-p2 font-semibold text-muted">{t('reportComplaint.historyTitle')}</h2>
-          <div className="space-y-2">
-            {history.map((c, i) => (
-              <MotionDiv key={c._id} className="card" {...cardMotion} transition={{ ...cardMotion.transition, delay: i * 0.06 }}>
-                <div className="flex items-center justify-between">
-                  <p className="font-medium">{c.centre?.name}</p>
-                  <span className="text-small capitalize text-muted">{t(STATUS_KEYS[c.status] || c.status)}</span>
+          ) : (
+            history.map((c, i) => (
+              <MotionDiv key={c._id} className="card space-y-2" {...cardMotion} transition={{ ...cardMotion.transition, delay: i * 0.05 }}>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="font-semibold text-ink">{c.centre?.name}</p>
+                  <span
+                    className={`badge capitalize ${
+                      c.status === 'resolved'
+                        ? 'bg-primary-light text-primary'
+                        : c.status === 'in_progress'
+                        ? 'bg-accent-light text-accent'
+                        : 'bg-surface-alt text-ink'
+                    }`}
+                  >
+                    {t(STATUS_KEYS[c.status] || c.status)}
+                  </span>
                 </div>
-                <p className="mt-1 text-p2 text-muted">{c.message}</p>
+                <p className="text-p2 text-muted">{c.message}</p>
                 {c.attachments?.length > 0 && (
-                  <div className="mt-2 flex flex-wrap gap-2">
-                    {c.attachments.map((a, i) => (
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {c.attachments.map((a, idx) => (
                       <a
                         key={a}
                         href={resolveFileUrl(a)}
                         target="_blank"
                         rel="noreferrer"
-                        className="text-small text-primary underline"
+                        className="inline-flex items-center gap-1.5 rounded border border-border-strong bg-paper px-2.5 py-1 text-[12px] font-bold text-primary no-underline hover:border-primary hover:bg-primary-light"
                       >
-                        {t('reportComplaint.attachmentLink')} {i + 1}
+                        <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>{t('reportComplaint.attachmentLink')} {idx + 1}</span>
                       </a>
                     ))}
                   </div>
                 )}
               </MotionDiv>
-            ))}
-          </div>
+            ))
+          )}
         </div>
-      )}
+      </div>
     </div>
   );
 }

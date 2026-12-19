@@ -4,7 +4,8 @@ import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
-import { MotionP, MotionLink, cardMotion, cardMotionTap } from '../../components/motion.js';
+import { SkeletonGrid, SkeletonCard } from '../../components/Skeleton.jsx';
+import { CountUp } from '../../components/reactbits/index.js';
 
 const ACTIVE_STATUSES = ['waiting', 'processing'];
 
@@ -12,76 +13,126 @@ export default function MyBookings() {
   const { session } = useAuth();
   const { t } = useLanguage();
   const [bookings, setBookings] = useState([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    api.get(`/bookings/farmer/${session.profile._id}`).then(({ data }) => setBookings(data));
+    let active = true;
+    api
+      .get(`/bookings/farmer/${session.profile._id}`)
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) setBookings(data);
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
   }, [session.profile._id]);
 
-  const { active, past } = useMemo(() => {
-    const active = bookings.filter((b) => ACTIVE_STATUSES.includes(b.queueStatus));
-    const past = bookings.filter((b) => !ACTIVE_STATUSES.includes(b.queueStatus));
-    return { active, past };
+  const { active, past, completedCount, totalEstValue } = useMemo(() => {
+    const activeList = bookings.filter((b) => ACTIVE_STATUSES.includes(b.queueStatus));
+    const pastList = bookings.filter((b) => !ACTIVE_STATUSES.includes(b.queueStatus));
+    const completed = bookings.filter((b) => b.queueStatus === 'completed').length;
+    const est = bookings
+      .filter((b) => !['cancelled', 'absent'].includes(b.queueStatus))
+      .reduce((sum, b) => sum + (Number(b.estimatedValue) || 0), 0);
+    return { active: activeList, past: pastList, completedCount: completed, totalEstValue: est };
   }, [bookings]);
 
-  const completedCount = bookings.filter((b) => b.queueStatus === 'completed').length;
-
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
-      <div className="flex items-center justify-between">
-        <h1 className="text-h1">{t('myBookings.title')}</h1>
-        <Link to="/farmer/book" className="btn-accent">{t('myBookings.bookNew')}</Link>
+    <div className="mx-auto max-w-5xl px-5 py-8 md:py-10">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-border pb-5">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Procurement Queue</p>
+          <h1 className="mt-1 text-h1">{t('myBookings.title')}</h1>
+        </div>
+        <Link to="/farmer/book" className="btn-primary">{t('myBookings.bookNew')}</Link>
       </div>
 
-      {bookings.length > 0 && (
-        <p className="mt-2 text-p2 text-muted">
-          {bookings.length} {bookings.length === 1 ? t('myBookings.totalBooking') : t('myBookings.totalBookings')} · {completedCount} {t('myBookings.completed')}
-        </p>
-      )}
-
-      {bookings.length === 0 && (
-        <MotionP className="card mt-6 text-p2 text-muted" {...cardMotion}>{t('myBookings.empty')}</MotionP>
-      )}
-
-      {active.length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-p2 font-semibold text-muted">{t('myBookings.currentHeading')}</h2>
-          <div className="space-y-3">
-            {active.map((b) => <BookingCard key={b._id} booking={b} t={t} />)}
+      {/* KPI Strip */}
+      <div className="mt-6">
+        {loading ? (
+          <SkeletonGrid count={3} className="grid gap-4 sm:grid-cols-3" />
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-3">
+            <div className="card border-t-4 border-t-primary">
+              <p className="text-small-strong uppercase text-muted">Active Tokens</p>
+              <p className="mt-1.5 text-[28px] font-bold text-primary"><CountUp to={active.length} /></p>
+            </div>
+            <div className="card border-t-4 border-t-accent">
+              <p className="text-small-strong uppercase text-muted">Completed Deliveries</p>
+              <p className="mt-1.5 text-[28px] font-bold text-ink"><CountUp to={completedCount} /></p>
+            </div>
+            <div className="card border-t-4 border-t-border-strong">
+              <p className="text-small-strong uppercase text-muted">Total Est. Value</p>
+              <p className="mt-1.5 font-mono text-[24px] font-bold text-primary"><CountUp to={totalEstValue} prefix="₹" /></p>
+            </div>
           </div>
+        )}
+      </div>
+
+      {loading && (
+        <div className="mt-6 space-y-3">
+          <SkeletonCard lines={2} />
+          <SkeletonCard lines={2} />
         </div>
       )}
 
-      {past.length > 0 && (
-        <div className="mt-6">
-          <h2 className="mb-2 text-p2 font-semibold text-muted">{t('myBookings.historyHeading')}</h2>
-          <div className="space-y-3">
-            {past.map((b) => <BookingCard key={b._id} booking={b} t={t} />)}
-          </div>
+      {!loading && bookings.length === 0 && (
+        <div className="card mt-6 border-2 border-dashed border-border-strong bg-surface-alt/40 p-8 text-center">
+          <p className="text-p1-strong text-ink">{t('myBookings.empty')}</p>
+          <Link to="/farmer/book" className="btn-primary mt-4 inline-flex">Book Your First Slot</Link>
         </div>
+      )}
+
+      {!loading && active.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">{t('myBookings.currentHeading')}</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {active.map((b) => <BookingCard key={b._id} booking={b} />)}
+          </div>
+        </section>
+      )}
+
+      {!loading && past.length > 0 && (
+        <section className="mt-8">
+          <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">{t('myBookings.historyHeading')}</h2>
+          <div className="grid gap-3 md:grid-cols-2">
+            {past.map((b) => <BookingCard key={b._id} booking={b} />)}
+          </div>
+        </section>
       )}
     </div>
   );
 }
 
-function BookingCard({ booking: b, t }) {
+function BookingCard({ booking: b }) {
   return (
-    <MotionLink to={`/farmer/track/${b.token}`} className="card block hover:border-primary" {...cardMotionTap}>
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="font-semibold text-primary">{b.token}</p>
-          <p className="text-p2 text-muted">{b.centre?.name} · {b.date} · {b.startTime}–{b.endTime}</p>
+    <Link
+      to={`/farmer/track/${b.token}`}
+      className="card card-hover block border-l-4 border-l-primary hover:border-l-accent-bright"
+    >
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <p className="truncate font-mono text-p2-strong text-primary">{b.token}</p>
+          <p className="mt-1 text-p2 font-semibold text-ink">{b.centre?.name || 'TNCSC DPC'}</p>
+          <p className="mt-0.5 font-mono text-small text-muted">
+            {b.date} · {b.startTime}–{b.endTime}
+          </p>
           {b.crop && (
-            <p className="text-small text-muted">
-              {b.crop} · {b.quantity ?? b.plannedQuantity ?? '—'} {b.unit || ''}{(b.quantity ?? b.plannedQuantity) === 1 ? '' : 's'}
-              {b.estimatedValue ? ` · ₹${b.estimatedValue}` : ''}
+            <p className="mt-2 inline-block rounded bg-surface-alt px-2 py-0.5 text-[12px] font-semibold text-ink">
+              {b.crop} · {b.quantity ?? b.plannedQuantity ?? '—'} {b.unit || 'bag'}
+              {(b.quantity ?? b.plannedQuantity) === 1 ? '' : 's'}
+              {b.estimatedValue ? ` · ₹${Number(b.estimatedValue).toLocaleString('en-IN')}` : ''}
             </p>
           )}
         </div>
-        <div className="flex flex-col items-end gap-1">
+        <div className="flex shrink-0 flex-col items-end gap-1.5">
           <StatusBadge status={b.queueStatus} />
           <StatusBadge status={b.paymentStatus} />
         </div>
       </div>
-    </MotionLink>
+    </Link>
   );
 }

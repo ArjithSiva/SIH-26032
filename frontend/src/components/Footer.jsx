@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import logo from '../assets/harvq-logo.svg';
 
 // Content here is placeholder text in the shape GIGW expects (content
 // ownership, last-updated date, contact point, accessibility statement) -
@@ -22,27 +23,40 @@ function formatDateSafely(date, lang) {
 export default function Footer() {
   const { t, lang } = useLanguage();
   return (
-    <footer data-voiceover-skip className="mt-16 border-t border-border bg-[#EAF4FA]">
-      <div className="mx-auto max-w-6xl px-5 py-8 text-small text-muted">
-        <div className="grid gap-6 sm:grid-cols-3">
-          <div>
-            <p className="text-p2-strong text-primary">HarvQ</p>
-            <p className="mt-1">{t('footer.tagline')}</p>
-            <Link to="/about" className="mt-1 inline-block underline">{t('nav.about')}</Link>
-            <p>{t('footer.department')}</p>
+    <footer data-voiceover-skip className="mt-16 border-t border-border bg-surface-alt">
+      <div className="mx-auto max-w-6xl px-5 py-9 text-small text-muted">
+        <div className="grid gap-6 sm:grid-cols-4">
+          <div className="sm:col-span-2">
+            <div className="flex items-center gap-2.5">
+              <img src={logo} alt="HarvQ" className="h-8 w-8" />
+              <p className="text-p1-strong text-primary">HarvQ</p>
+            </div>
+            <p className="mt-2 max-w-md">{t('footer.tagline')}</p>
+            <div className="mt-2 flex flex-wrap gap-4">
+              <Link to="/welcome" className="underline hover:text-primary">Overview</Link>
+              <Link to="/about" className="underline hover:text-primary">{t('nav.about')}</Link>
+              <Link to="/centres/schedules" className="underline hover:text-primary">{t('nav.centres')}</Link>
+              <Link to="/ivr" className="underline hover:text-primary">IVR Simulator</Link>
+            </div>
           </div>
           <div>
             <p className="text-p2-medium text-ink">{t('footer.contactHeading')}</p>
             <p className="mt-1">{t('footer.helpline')}: 1800-XXX-XXXX</p>
             <p>{t('footer.email')}: support@example.gov.in</p>
+            <p className="mt-1">{t('footer.department')}</p>
           </div>
           <div>
             <p className="text-p2-medium text-ink">{t('footer.policiesHeading')}</p>
             <p className="mt-1">{t('footer.contentOwner')}</p>
             <p>{t('footer.lastUpdated')}: {formatDateSafely(new Date(), lang === 'en' ? 'en-IN' : lang)}</p>
+            {/* Subtle staff portal links — intentionally kept out of the main public/farmer navbar */}
+            <div className="mt-3 flex flex-wrap gap-3 border-t border-border pt-2 text-[11px]">
+              <Link to="/officer/login" className="text-muted underline hover:text-primary">Officer Login</Link>
+              <Link to="/staff/login" className="text-muted underline hover:text-primary">State Admin</Link>
+            </div>
           </div>
         </div>
-        <p className="mt-6 border-t border-border/60 pt-4">{t('footer.gigwNote')}</p>
+        <p className="mt-6 border-t border-border pt-4">{t('footer.gigwNote')}</p>
       </div>
     </footer>
   );
