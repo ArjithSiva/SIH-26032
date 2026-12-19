@@ -5,6 +5,7 @@ const Slot = require('../models/Slot');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { ensureSlotsForDate } = require('../utils/slotGenerator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
+const { sendWithETag, emitQueueUpdate } = require('../lib/realtime');
 
 // GET /api/queue/centre/:centreId/date/:date
 // Everything an officer's dashboard needs to render "today's queue" - or
@@ -54,8 +55,7 @@ async function checkIn(req, res) {
     // Emit here too, not just on call-next - any dashboard watching this
     // centre's queue (a second officer tab, an admin's overview) should see
     // a check-in land live, since it changes who's next in line.
-    const io = req.app.get('io');
-    io.to(`centre:${booking.centre}`).emit('queue:update', { bookingId: booking._id, status: 'checked_in' });
+    emitQueueUpdate(req, booking.centre, { bookingId: booking._id, status: 'checked_in' });
 
     res.json(booking);
   } catch (err) {
@@ -82,7 +82,7 @@ async function callNext(req, res) {
     await booking.save();
 
     const io = req.app.get('io');
-    io.to(`centre:${booking.centre}`).emit('queue:update', { bookingId: booking._id, status: 'processing' });
+    emitQueueUpdate(req, booking.centre, { bookingId: booking._id, status: 'processing' });
     await broadcastEvent(io, {
       farmer: booking.farmer,
       event: 'queue_approaching',
@@ -124,8 +124,7 @@ async function markAbsent(req, res) {
       result = booking;
     });
 
-    const io = req.app.get('io');
-    io.to(`centre:${result.centre}`).emit('queue:update', { bookingId: result._id, status: 'absent' });
+    emitQueueUpdate(req, result.centre, { bookingId: result._id, status: 'absent' });
 
     res.json(result);
   } catch (err) {
@@ -135,4 +134,37 @@ async function markAbsent(req, res) {
   }
 }
 
-module.exports = { getCentreQueue, checkIn, callNext, markAbsent };
+// GET /api/queue/centre/:centreId/live?date=YYYY-MM-DD
+// ETag-enabled live queue endpoint for zero-infra polling on serverless hosts.
+async function getCentreQueueLive(req, res) {
+  try {
+    const { centreId } = req.params;
+    const date = req.query.date || new Date().toISOString().slice(0, 10);
+    assertOfficerOwnsCentre(req, centreId);
+
+    const bookings = await Booking.find({ centre: centreId, date })
+      .populate('farmer', 'name mobileNumber')
+      .sort({ startTime: 1, createdAt: 1 });
+
+    const centre = await Centre.findById(centreId);
+    const slots = centre ? await ensureSlotsForDate(centre, date) : [];
+    const totalCapacityToday = slots.reduce((sum, s) => sum + s.capacity, 0);
+
+    const completed = bookings.filter((b) => b.queueStatus === 'completed').length;
+    const cancelledOrAbsent = bookings.filter((b) => ['cancelled', 'absent'].includes(b.queueStatus)).length;
+
+    const summary = {
+      totalBooked: bookings.length,
+      checkedIn: bookings.filter((b) => b.procurementStage !== 'booked').length,
+      completed,
+      waiting: bookings.filter((b) => b.queueStatus === 'waiting').length,
+      remainingToday: Math.max(totalCapacityToday - completed - cancelledOrAbsent, 0),
+    };
+
+    return sendWithETag(req, res, { date, bookings, summary });
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.message || 'Could not fetch live queue' });
+  }
+}
+
+module.exports = { getCentreQueue, getCentreQueueLive, checkIn, callNext, markAbsent };

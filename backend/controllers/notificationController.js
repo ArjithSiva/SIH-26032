@@ -1,5 +1,6 @@
 const Notification = require('../models/Notification');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
+const { sendWithETag } = require('../lib/realtime');
 
 // A farmer may only view/clear their own notifications; staff can view on a
 // farmer's behalf. Mirrors the same canAct() pattern used in
@@ -101,9 +102,33 @@ async function getRecentFeed(req, res) {
       .populate('farmer', 'name mobileNumber')
       .sort({ createdAt: -1 })
       .limit(30);
-    res.json(notifications);
+    return sendWithETag(req, res, notifications);
   } catch (err) {
     res.status(500).json({ message: 'Could not fetch feed', error: err.message });
+  }
+}
+
+// GET /api/notifications/live
+// Role-scoped ETag-enabled notifications endpoint for serverless polling.
+async function getLiveNotifications(req, res) {
+  try {
+    let filter = {};
+    if (req.user.role === 'farmer') {
+      filter = { recipientRole: 'farmer', farmer: req.user.id };
+    } else if (req.user.role === 'officer') {
+      filter = { recipientRole: 'officer', centre: req.user.centre };
+    } else if (req.user.role === 'admin') {
+      filter = { recipientRole: 'admin' };
+    } else {
+      return res.status(403).json({ message: 'Not authorised' });
+    }
+
+    const notifications = await Notification.find(filter)
+      .sort({ createdAt: -1 })
+      .limit(50);
+    return sendWithETag(req, res, notifications);
+  } catch (err) {
+    return res.status(500).json({ message: 'Could not fetch notifications', error: err.message });
   }
 }
 
@@ -115,4 +140,5 @@ module.exports = {
   getAdminNotifications,
   clearAdminNotifications,
   getRecentFeed,
+  getLiveNotifications,
 };

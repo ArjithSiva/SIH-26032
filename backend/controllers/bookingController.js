@@ -6,6 +6,7 @@ const Farmer = require('../models/Farmer');
 const CropRate = require('../models/CropRate');
 const { buildToken } = require('../utils/tokenGenerator');
 const { broadcastEvent } = require('../utils/notificationSimulator');
+const { emitQueueUpdate } = require('../lib/realtime');
 
 const PAYMENT_ETA_DAYS = 3; // simulated - "instant" backend, but still labelled as an estimate to the farmer
 
@@ -273,7 +274,7 @@ async function cancelBooking(req, res) {
     });
 
     const io = req.app.get('io');
-    io.to(`centre:${result.centre}`).emit('queue:update', { bookingId: result._id, status: 'cancelled' });
+    emitQueueUpdate(req, result.centre, { bookingId: result._id, status: 'cancelled' });
     await broadcastEvent(io, {
       farmer: result.farmer,
       event: 'booking_cancelled',

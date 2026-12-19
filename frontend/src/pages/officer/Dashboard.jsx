@@ -1,7 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useSocket } from '../../context/SocketContext.jsx';
+import { useLiveQueue } from '../../hooks/useLiveQueue.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
@@ -363,37 +363,16 @@ function ChangeOfficerPasswordPanel({ centreId, t }) {
 
 export default function OfficerDashboard() {
   const { session } = useAuth();
-  const { socket } = useSocket();
   const { t } = useLanguage();
   const [date, setDate] = useState(todayISO());
-  const [queueData, setQueueData] = useState(null);
-  const [error, setError] = useState('');
   const [tab, setTab] = useState('queue'); // queue | settings
-
-  const load = useCallback(() => {
-    api
-      .get(`/queue/centre/${session.profile.centre}/date/${date}`)
-      .then(({ data }) => setQueueData(data))
-      .catch((err) => setError(err.response?.data?.message || t('officerDashboard.error.loadQueueFailed')));
-  }, [session.profile.centre, date, t]);
-
-  useEffect(() => {
-    if (tab === 'queue') load();
-  }, [load, tab]);
-
-  // The backend already broadcasts 'queue:update' to this centre's room on
-  // every check-in/call-next/mark-absent/cancel, but until now nothing on
-  // the frontend ever listened for it - each officer's dashboard only ever
-  // refreshed itself right after ITS OWN button click. A second officer or
-  // an admin looking at the same centre's queue in another tab would never
-  // see it move without manually reloading. Subscribing here makes the
-  // queue genuinely live across every open dashboard for this centre.
-  useEffect(() => {
-    if (!socket || tab !== 'queue') return;
-    const onQueueUpdate = () => load();
-    socket.on('queue:update', onQueueUpdate);
-    return () => socket.off('queue:update', onQueueUpdate);
-  }, [socket, tab, load]);
+  const {
+    data: queueData,
+    error: liveError,
+    refresh: refreshLive,
+  } = useLiveQueue(tab === 'queue' ? session.profile.centre : null, tab === 'queue' ? date : null);
+  const error = liveError || '';
+  const load = useCallback(() => refreshLive(), [refreshLive]);
 
   return (
     <div className="mx-auto max-w-3xl px-5 py-10">
