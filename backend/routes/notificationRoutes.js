@@ -7,10 +7,13 @@ const {
   getAdminNotifications,
   clearAdminNotifications,
   getRecentFeed,
+  getLiveNotifications,
 } = require('../controllers/notificationController');
 const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
+
+router.get('/live', requireAuth(['farmer', 'officer', 'admin']), getLiveNotifications);
 
 router.get('/farmer/:farmerId', requireAuth(['farmer', 'officer', 'admin']), getFarmerNotifications);
 router.delete('/farmer/:farmerId', requireAuth(['farmer', 'officer', 'admin']), clearFarmerNotifications);

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { resolveFileUrl } from '../../utils/fileUrl.js';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
@@ -848,7 +849,7 @@ function ComplaintsTab({ t }) {
                 {c.attachments.map((a, i) => (
                   <a
                     key={a}
-                    href={`${api.defaults.baseURL.replace(/\/api\/?$/, '')}/uploads/${a}`}
+                    href={resolveFileUrl(a)}
                     target="_blank"
                     rel="noreferrer"
                     className="text-small text-primary underline"

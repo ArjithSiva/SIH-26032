@@ -181,7 +181,7 @@ async function officerLogin(req, res) {
   }
 }
 
-// --- IVR: identify a farmer by their calling number, no OTP needed for basic lookup ---
+// --- IVR: identify a farmer by their calling number and issue a 10-min scoped IVR session token ---
 async function lookupFarmerByMobile(req, res) {
   try {
     const { mobileNumber } = req.query;
@@ -190,7 +190,13 @@ async function lookupFarmerByMobile(req, res) {
     const farmer = await Farmer.findOne({ mobileNumber }).select('name mobileNumber preferredLanguage');
     if (!farmer) return res.status(404).json({ message: 'Number not registered' });
 
-    res.json(farmer);
+    const ivrToken = jwt.sign(
+      { id: String(farmer._id), farmerId: String(farmer._id), role: 'ivr_session' },
+      process.env.JWT_SECRET,
+      { expiresIn: '10m' }
+    );
+
+    res.json({ ...farmer.toObject(), ivrToken });
   } catch (err) {
     res.status(500).json({ message: 'Lookup failed', error: err.message });
   }

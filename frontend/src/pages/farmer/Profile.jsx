@@ -1,11 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
-import api, { API_BASE_URL } from '../../api/api.js';
+import api from '../../api/api.js';
+import { resolveFileUrl } from '../../utils/fileUrl.js';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
-
-const FILE_ORIGIN = API_BASE_URL.replace(/\/api\/?$/, '');
 
 function Section({ title, children, delayIndex = 0 }) {
   return (
@@ -165,7 +164,7 @@ function LandDetailsSection({ farmer, t, delayIndex }) {
       <p className="text-muted">{t('profile.land.patta')}: {farmer.pattaNumber || '-'} &nbsp; {t('profile.land.surveyChitta')}: {farmer.chittaNumber || '-'}</p>
       <p className="text-muted">{t('profile.land.tenure')}: {farmer.landTenure || 'owned'}</p>
       {farmer.leaseDocumentPath && (
-        <a href={`${FILE_ORIGIN}${farmer.leaseDocumentPath}`} target="_blank" rel="noreferrer" className="text-p2 text-primary underline">
+        <a href={resolveFileUrl(farmer.leaseDocumentPath)} target="_blank" rel="noreferrer" className="text-p2 text-primary underline">
           {t('profile.land.viewLeaseDocument')}
         </a>
       )}

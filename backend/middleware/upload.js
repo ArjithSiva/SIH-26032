@@ -1,90 +1,74 @@
-const fs = require('fs');
-const path = require('path');
 const multer = require('multer');
-
-// NOTE ON PERSISTENCE: this stores files on the local disk under
-// backend/uploads/. That's fine for local development, but most hosted
-// platforms (including Render's default web service plan) give a
-// container an EPHEMERAL filesystem - anything written here is wiped on
-// every redeploy or restart. Before relying on this for real farmer
-// documents in production, either add a persistent disk (Render's paid
-// disk add-on) or switch this to an object-storage service (S3,
-// Cloudinary, etc.) - the rest of the app only ever deals with the
-// relative path/URL this middleware produces, so swapping the storage
-// backend later doesn't require touching any calling code.
-const UPLOAD_ROOT = path.join(__dirname, '..', 'uploads');
-const LEASE_DOCS_DIR = path.join(UPLOAD_ROOT, 'lease-documents');
-const COMPLAINT_ATTACHMENTS_DIR = path.join(UPLOAD_ROOT, 'complaint-attachments');
-fs.mkdirSync(LEASE_DOCS_DIR, { recursive: true });
-fs.mkdirSync(COMPLAINT_ATTACHMENTS_DIR, { recursive: true });
+const { UPLOAD_ROOT, detectMagicMime } = require('../lib/fileStore');
 
 const ALLOWED_MIME_TYPES = new Set(['application/pdf', 'image/jpeg', 'image/jpg', 'image/png']);
-const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5MB
+// Kept <= 4 MB so multipart uploads stay safely beneath Vercel's 4.5 MB body limit.
+const MAX_FILE_SIZE_BYTES = 4 * 1024 * 1024; // 4 MB
 const MAX_COMPLAINT_FILES = 3;
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, LEASE_DOCS_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeExt = ['.pdf', '.jpg', '.jpeg', '.png'].includes(ext) ? ext : '';
-    cb(null, `${req.params.id}-${Date.now()}${safeExt}`);
-  },
-});
+const memoryStorage = multer.memoryStorage();
+
+function fileFilter(req, file, cb) {
+  if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
+    return cb(new Error('Only PDF, JPEG or PNG files are accepted'));
+  }
+  return cb(null, true);
+}
+
+function validateMagicBytesForFiles(files) {
+  for (const file of files) {
+    const detected = detectMagicMime(file.buffer);
+    if (!detected) {
+      return `Invalid file content for "${file.originalname}". Only genuine PDF, JPEG, or PNG files are accepted.`;
+    }
+    file.detectedMime = detected;
+  }
+  return null;
+}
 
 const uploadLeaseDocument = multer({
-  storage,
+  storage: memoryStorage,
   limits: { fileSize: MAX_FILE_SIZE_BYTES },
-  fileFilter: (req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only PDF, JPEG or PNG files are accepted'));
-    }
-    return cb(null, true);
-  },
+  fileFilter,
 }).single('leaseDocument');
 
-// Wraps multer's callback-style middleware so a bad upload (wrong file
-// type, too large) reaches the caller as a normal JSON 400 response
-// instead of an unhandled error/HTML stack trace.
 function handleLeaseDocumentUpload(req, res, next) {
   uploadLeaseDocument(req, res, (err) => {
-    if (err) return res.status(400).json({ message: err.message || 'Could not process the uploaded file' });
-    next();
+    if (err) {
+      return res.status(400).json({ message: err.message || 'Could not process the uploaded file' });
+    }
+    if (req.file) {
+      const magicErr = validateMagicBytesForFiles([req.file]);
+      if (magicErr) return res.status(400).json({ message: magicErr });
+    }
+    return next();
   });
 }
 
-// Up to MAX_COMPLAINT_FILES (3) supporting documents/photos for a farmer
-// complaint. Same allowed types/size limit as the lease-document upload.
-// Runs after requireAuth on the route, so req.user is already set.
-const complaintAttachmentsStorage = multer.diskStorage({
-  destination: (req, file, cb) => cb(null, COMPLAINT_ATTACHMENTS_DIR),
-  filename: (req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeExt = ['.pdf', '.jpg', '.jpeg', '.png'].includes(ext) ? ext : '';
-    const who = req.user?.id || 'anon';
-    cb(null, `${who}-${Date.now()}-${Math.round(Math.random() * 1e9)}${safeExt}`);
-  },
-});
-
 const uploadComplaintAttachments = multer({
-  storage: complaintAttachmentsStorage,
+  storage: memoryStorage,
   limits: { fileSize: MAX_FILE_SIZE_BYTES, files: MAX_COMPLAINT_FILES },
-  fileFilter: (req, file, cb) => {
-    if (!ALLOWED_MIME_TYPES.has(file.mimetype)) {
-      return cb(new Error('Only PDF, JPEG or PNG files are accepted'));
-    }
-    return cb(null, true);
-  },
+  fileFilter,
 }).array('attachments', MAX_COMPLAINT_FILES);
 
 function handleComplaintAttachmentsUpload(req, res, next) {
   uploadComplaintAttachments(req, res, (err) => {
     if (err) {
-      const message = err.code === 'LIMIT_FILE_COUNT'
-        ? `You can attach at most ${MAX_COMPLAINT_FILES} files`
-        : err.message || 'Could not process the uploaded file(s)';
+      const message =
+        err.code === 'LIMIT_FILE_COUNT'
+          ? `You can attach at most ${MAX_COMPLAINT_FILES} files`
+          : err.message || 'Could not process the uploaded file(s)';
       return res.status(400).json({ message });
     }
-    next();
+    if (req.files && req.files.length > 0) {
+      const totalBytes = req.files.reduce((sum, f) => sum + (f.size || 0), 0);
+      if (totalBytes > MAX_FILE_SIZE_BYTES) {
+        return res.status(400).json({ message: 'Total attachment size must be 4 MB or less' });
+      }
+      const magicErr = validateMagicBytesForFiles(req.files);
+      if (magicErr) return res.status(400).json({ message: magicErr });
+    }
+    return next();
   });
 }
 
@@ -92,5 +76,6 @@ module.exports = {
   handleLeaseDocumentUpload,
   handleComplaintAttachmentsUpload,
   MAX_COMPLAINT_FILES,
+  MAX_FILE_SIZE_BYTES,
   UPLOAD_ROOT,
 };

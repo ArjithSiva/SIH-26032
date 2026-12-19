@@ -1,41 +1,40 @@
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState } from 'react';
 import api from '../api/api.js';
-import { useSocket } from '../context/SocketContext.jsx';
+import { useLiveNotifications } from '../hooks/useLiveNotifications.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
-// Generic "my notifications" list + Clear button, reused as-is for the
-// farmer's, officer's and admin's own notification centre - each caller
-// just points it at a different fetch/clear URL. Real-time updates arrive
-// via the 'notification:new' socket event, which notificationSimulator.js
-// already routes to the right room (farmer:<id> / centre:<id> / admin)
-// server-side, so this component doesn't need to know which room it's in.
+// Generic "my notifications" list + Clear button, reused for farmer, officer,
+// and admin notification centres. Uses ETag / 304 polling (paused when tab is
+// hidden or offline) so live updates work on Vercel serverless without sockets.
 export default function NotificationCentre({ fetchUrl, clearUrl, titleKey = 'notificationCentre.title', emptyKey = 'notificationCentre.empty' }) {
   const { t } = useLanguage();
-  const { socket } = useSocket();
-  const [notifications, setNotifications] = useState([]);
+  const { notifications, refresh, setNotifications } = useLiveNotifications({
+    enabled: Boolean(fetchUrl),
+    mode: 'scoped',
+    intervalMs: 6000,
+  });
   const [loading, setLoading] = useState(true);
   const [clearing, setClearing] = useState(false);
   const [error, setError] = useState('');
 
-  const load = useCallback(() => {
+  useEffect(() => {
+    let active = true;
+    setLoading(true);
     api
       .get(fetchUrl)
-      .then(({ data }) => setNotifications(data))
-      .catch((err) => setError(err.response?.data?.message || t('notificationCentre.error.loadFailed')))
-      .finally(() => setLoading(false));
-  }, [fetchUrl, t]);
-
-  useEffect(() => {
-    setLoading(true);
-    load();
-  }, [load]);
-
-  useEffect(() => {
-    if (!socket) return undefined;
-    const onNew = (notification) => setNotifications((prev) => [notification, ...prev].slice(0, 50));
-    socket.on('notification:new', onNew);
-    return () => socket.off('notification:new', onNew);
-  }, [socket]);
+      .then(({ data }) => {
+        if (active && Array.isArray(data)) setNotifications(data);
+      })
+      .catch((err) => {
+        if (active) setError(err.response?.data?.message || t('notificationCentre.error.loadFailed'));
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [fetchUrl, t, setNotifications]);
 
   async function handleClear() {
     if (!window.confirm(t('notificationCentre.clearConfirm'))) return;

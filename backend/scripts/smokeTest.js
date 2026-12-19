@@ -9,6 +9,7 @@
 const path = require('path');
 const fs = require('fs');
 const { spawn } = require('child_process');
+const { v2: cloudinary } = require('cloudinary');
 
 const BACKEND_DIR = path.resolve(__dirname, '..');
 const PORT = Number(process.env.SMOKE_PORT || 5098);
@@ -97,6 +98,7 @@ async function main() {
   let createdFarmerIds = [];
   let createdSlotIds = [];
   let uploadedFilePath = null;
+  let uploadedCloudinaryUrl = null;
 
   try {
     await waitForHealth(25000);
@@ -124,7 +126,27 @@ async function main() {
     const farmerBId = b.farmer._id || b.farmer.id;
     createdFarmerIds.push(farmerAId, farmerBId);
 
-    console.log('\n[2] Land Records + Lease PDF Upload');
+    console.log('\n[2] Land Records + Magic-Bytes Check + Lease PDF Upload');
+    // Fake PDF (plain text disguised as application/pdf) must be rejected by magic bytes.
+    const fakeForm = new FormData();
+    fakeForm.append('landDistrict', 'Thanjavur');
+    fakeForm.append('landTaluk', 'Thanjavur');
+    fakeForm.append('landVillage', 'Thanjavur');
+    fakeForm.append('pattaNumber', 'SMOKE-PATTA-FAKE');
+    fakeForm.append('chittaNumber', 'SMOKE-CHITTA-FAKE');
+    fakeForm.append('landTenure', 'leased');
+    fakeForm.append(
+      'leaseDocument',
+      new Blob([Buffer.from('not a real pdf')], { type: 'application/pdf' }),
+      'fake.pdf'
+    );
+    const fakeRes = await fetch(`${BASE}/farmers/${farmerAId}/land-records`, {
+      method: 'PUT',
+      headers: authA,
+      body: fakeForm,
+    });
+    assert(fakeRes.status === 400, `fake PDF rejected by magic-bytes check (${fakeRes.status})`);
+
     const form = new FormData();
     form.append('landDistrict', 'Thanjavur');
     form.append('landTaluk', 'Thanjavur');
@@ -132,7 +154,15 @@ async function main() {
     form.append('pattaNumber', 'SMOKE-PATTA-1');
     form.append('chittaNumber', 'SMOKE-CHITTA-1');
     form.append('landTenure', 'leased');
-    const pdfBytes = Buffer.from('%PDF-1.4\n% smoke test lease document\n%%EOF\n');
+    // Minimal valid 1-page PDF (with Catalog/Pages/Page/xref/trailer) so Cloudinary accepts it.
+    const pdfBytes = Buffer.from(
+      '%PDF-1.4\n' +
+        '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj\n' +
+        '2 0 obj << /Type /Pages /Kids [3 0 R] /Count 1 >> endobj\n' +
+        '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 200 200] >> endobj\n' +
+        'xref\n0 4\n0000000000 65535 f \n0000000009 00000 n \n0000000058 00000 n \n0000000115 00000 n \n' +
+        'trailer << /Size 4 /Root 1 0 R >>\nstartxref\n182\n%%EOF\n'
+    );
     form.append('leaseDocument', new Blob([pdfBytes], { type: 'application/pdf' }), 'smoke-lease.pdf');
     const landRes = await fetch(`${BASE}/farmers/${farmerAId}/land-records`, {
       method: 'PUT',
@@ -144,6 +174,10 @@ async function main() {
     assert(Boolean(landBody.leaseDocumentPath), `leaseDocumentPath saved: ${landBody.leaseDocumentPath}`);
     if (landBody.leaseDocumentPath.startsWith('/uploads/')) {
       uploadedFilePath = path.join(BACKEND_DIR, landBody.leaseDocumentPath.replace(/^\//, ''));
+    } else if (/^https:\/\/res\.cloudinary\.com\//i.test(landBody.leaseDocumentPath)) {
+      uploadedCloudinaryUrl = landBody.leaseDocumentPath;
+      const headRes = await fetch(uploadedCloudinaryUrl, { method: 'HEAD' });
+      assert(headRes.status === 200, `Cloudinary PDF URL is reachable (${headRes.status})`);
     }
 
     const slotsRes = await jsonReq(`${BASE}/slots?centreId=${centre1._id}&date=${testDate}`);
@@ -257,9 +291,31 @@ async function main() {
       `slot bookedCount released on absent (${beforeAbsent.bookedCount} -> ${afterAbsent.bookedCount})`
     );
 
-    console.log('\n[7] IVR Booking (non-spoofable channel) + Sanitized GETs');
+    console.log('\n[6b] ETag / 304 Not Modified Live Queue Polling');
+    const live1 = await fetch(`${BASE}/queue/centre/${centre1._id}/live?date=${testDate}`, {
+      headers: authOff1,
+    });
+    const etag = live1.headers.get('etag');
+    assert(live1.status === 200 && Boolean(etag), `live queue returned 200 with ETag (${etag})`);
+    const live2 = await fetch(`${BASE}/queue/centre/${centre1._id}/live?date=${testDate}`, {
+      headers: { ...authOff1, 'If-None-Match': etag },
+    });
+    assert(live2.status === 304, `live queue with matching If-None-Match returned 304`);
+
+    console.log('\n[7] IVR Session Token + Non-Spoofable Channel + Sanitized GETs');
+    const ivrNoToken = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`);
+    assert(ivrNoToken.status === 401, 'unauthenticated IVR bookings list blocked (401)');
+
+    const lookupA = await jsonReq(`${BASE}/auth/farmer/lookup?mobileNumber=9000000001`);
+    assert(lookupA.status === 200 && Boolean(lookupA.body?.ivrToken), 'IVR lookup issued 10-min ivrToken');
+    const authIvrA = { Authorization: `Bearer ${lookupA.body.ivrToken}` };
+
+    const ivrCrossFarmer = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerBId}`, { headers: authIvrA });
+    assert(ivrCrossFarmer.status === 403, 'IVR token for A reading B bookings blocked (403)');
+
     const ivrBook = await jsonReq(`${BASE}/ivr/bookings`, {
       method: 'POST',
+      headers: authIvrA,
       body: JSON.stringify({
         farmerId: farmerAId,
         slotId: slot._id,
@@ -273,10 +329,10 @@ async function main() {
     const freshFarmerA = await Farmer.findById(farmerAId);
     assert(!freshFarmerA.bankDetails?.accountNumber, 'IVR booking did NOT write bankDetails to farmer profile');
 
-    const ivrList = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`);
+    const ivrList = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`, { headers: authIvrA });
     assert(ivrList.status === 200 && !('bankSnapshot' in ivrList.body[0]), 'IVR list omits bankSnapshot');
 
-    const ivrToken = await jsonReq(`${BASE}/ivr/bookings/token/${ivrBook.body.token}`);
+    const ivrToken = await jsonReq(`${BASE}/ivr/bookings/token/${ivrBook.body.token}`, { headers: authIvrA });
     assert(
       ivrToken.status === 200 &&
         !('bankSnapshot' in ivrToken.body.booking) &&
@@ -304,6 +360,34 @@ async function main() {
       }
       if (uploadedFilePath && fs.existsSync(uploadedFilePath)) {
         fs.unlinkSync(uploadedFilePath);
+      }
+      if (
+        uploadedCloudinaryUrl &&
+        process.env.CLOUDINARY_CLOUD_NAME &&
+        process.env.CLOUDINARY_API_KEY &&
+        process.env.CLOUDINARY_API_SECRET
+      ) {
+        cloudinary.config({
+          cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+          api_key: process.env.CLOUDINARY_API_KEY,
+          api_secret: process.env.CLOUDINARY_API_SECRET,
+          secure: true,
+        });
+        // Extract public_id (with folder) from https://res.cloudinary.com/<cloud>/<type>/upload/v<ver>/<public_id>.<ext>
+        const m = uploadedCloudinaryUrl.match(/\/(image|raw|video)\/upload\/(?:v\d+\/)?(.+?)(?:\.[^./]+)?$/);
+        if (m) {
+          const [, resourceType, publicId] = m;
+          // Try matching resourceType; for raw PDFs keep extension if needed.
+          const destroyRes = await cloudinary.uploader.destroy(publicId, { resource_type: resourceType });
+          console.log(`  Cloudinary cleanup (${resourceType}:${publicId}): ${destroyRes.result}`);
+          if (destroyRes.result === 'not found' && resourceType === 'image') {
+            const mRaw = uploadedCloudinaryUrl.match(/\/raw\/upload\/(?:v\d+\/)?(.+)$/);
+            if (mRaw) {
+              const rawRes = await cloudinary.uploader.destroy(mRaw[1], { resource_type: 'raw' });
+              console.log(`  Cloudinary cleanup (raw:${mRaw[1]}): ${rawRes.result}`);
+            }
+          }
+        }
       }
     } catch (cleanErr) {
       console.error('  Cleanup warning:', cleanErr.message);
