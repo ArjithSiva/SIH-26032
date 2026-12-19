@@ -9,6 +9,29 @@ Budget about 45–60 minutes the first time through.
 
 ---
 
+## Phase 1 Vercel Architecture (Recommended — Zero Spin-Down)
+
+HarvQ deploys as **two Vercel Hobby projects** in Mumbai (`bom1`, matching MongoDB Atlas `ap-south-1`):
+1. **Backend project (`harvq-backend`):** Root directory `backend/`. Uses `backend/api/index.js` + `backend/vercel.json` (`regions: ["bom1"]`, `maxDuration: 60`).
+2. **Frontend project (`harvq-frontend`):** Root directory `frontend/`. Uses `frontend/vercel.json` to rewrite `/api/:path*` → backend URL **before** the SPA fallback, so the browser talks same-origin (`/api`) in production.
+
+### Exact Deploy Order
+1. **Deploy backend first** (`harvq-backend`) with Root Directory = `backend/`. Set env vars:
+   - `MONGODB_URI`, `MONGO_DB_NAME=harvq`
+   - `JWT_SECRET` (32+ random chars), `JWT_EXPIRES_IN=7d`
+   - `CORS_ORIGIN` (exact frontend origin, e.g. `https://harvq-frontend.vercel.app`)
+   - `CORS_PREVIEW_ORIGIN_REGEX` (optional, e.g. `^https://harvq(-[a-z0-9-]+)?\.vercel\.app$`)
+   - `SIMULATE_OTP=true`, `SIMULATE_NOTIFICATIONS=true`, `DEFAULT_OFFICER_PASSWORD`
+   - `BHASHINI_USER_ID`, `BHASHINI_API_KEY`
+   - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
+2. **Verify backend health:** open `https://<your-backend>.vercel.app/api/health`.
+3. **Update `frontend/vercel.json`:** replace `REPLACE_WITH_BACKEND_VERCEL_URL` with your actual backend Vercel hostname (no trailing slash).
+4. **Deploy frontend** (`harvq-frontend`) with Root Directory = `frontend/`. Leave `VITE_API_BASE_URL` unset so `api.js` defaults to same-origin `/api` in production.
+
+> **Note:** Local dev still works with `npm run dev` in `backend/` (optional Socket.IO enabled) and `frontend/` (defaults to `http://localhost:5000/api`). Uploads fall back to `backend/uploads/` when Cloudinary env vars are unset.
+
+---
+
 ## 0. Prerequisites
 
 - A GitHub account (all three platforms deploy from a Git repo)

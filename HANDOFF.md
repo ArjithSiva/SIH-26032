@@ -220,7 +220,15 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
-## Phase 0 progress (branch `phase-0-isolation`)
+## Phase 1 progress (branch `phase-1-vercel`)
+- **Serverless Express split:** `backend/app.js` exports the Express app (`app.set('trust proxy', 1)`, `exposedHeaders: ['ETag']`, cached DB middleware skipping `/api/health`); `backend/api/index.js` is the Vercel entrypoint; `backend/server.js` is now a thin local-dev wrapper (Socket.IO local only).
+- **Cached Mongo (`backend/lib/mongo.js`):** `globalThis` connection cache, `bufferCommands: false`, `maxPoolSize: 5`, `serverSelectionTimeoutMS: 15000`, explicit `dbName: MONGO_DB_NAME || 'harvq'`.
+- **Zero-infra realtime (`backend/lib/realtime.js`):** replaced Socket.IO dependency on serverless with ETag / `304 Not Modified` polling endpoints (`GET /api/queue/centre/:centreId/live`, `GET /api/notifications/live`, ETag on `/api/notifications/feed`). Added `useLiveQueue.js` and `useLiveNotifications.js` hooks (6s poll, `304` accepted in Axios `validateStatus`, paused when hidden or offline) and wired into `SocketContext.jsx`, `NotificationCentre.jsx`, and `officer/Dashboard.jsx`.
+- **Persistent cloud uploads (`backend/lib/fileStore.js`):** Cloudinary (`resource_type: 'auto'`) behind a `FileStore` adapter with local disk fallback for dev. Enforced MIME + magic-bytes validation and ≤ 4 MB total size (`backend/middleware/upload.js`). Added `frontend/src/utils/fileUrl.js` (`resolveFileUrl`) across `admin/Dashboard.jsx`, `farmer/Profile.jsx`, and `farmer/ReportComplaint.jsx`.
+- **Short-lived IVR session token:** `GET /api/auth/farmer/lookup` now issues a 10-min `role: 'ivr_session'` JWT; `/api/ivr/bookings*` requires it and enforces matching `farmerId` / booking owner. Updated `IVRSimulator.jsx` and `api.js` (per-request `Authorization` header respected, defaults to `/api` in production).
+- **Vercel configs:** added `backend/vercel.json` (`regions: ["bom1"]`, `maxDuration: 60`) and `frontend/vercel.json` (same-origin `/api/:path*` rewrite placeholder before SPA fallback). Deploy order documented in `DEPLOYMENT.md`.
+
+## Phase 0 progress (branch `phase-0-isolation`, merged into `main`)
 - **DB isolation (`backend/config/db.js`, `backend/.env.example`)**: explicit `MONGO_DB_NAME` (default `harvq`), passed as `{ dbName }` to Mongoose, logs `host/dbName`, throws on missing `MONGODB_URI` instead of `process.exit(1)`.
 - **Guarded `db:init` CLI (`backend/seed/dbInit.js`, `npm run db:init -- --confirm`)**: idempotent init for 874 DPC centres, schema defaults, crop rates, `admin` staff, demo farmer + sample booking. Refuses to run without `--confirm` or on any DB whose name does not start with `harvq`. Removed background startup migrations from `backend/server.js`.
 - **Booking auth & IVR isolation**: `POST /api/bookings`, `GET /api/bookings/farmer/:farmerId`, and `GET /api/bookings/token/:token` now require JWT auth (`requireAuth`) with ownership checks (farmer = own bookings; officer = own centre; admin = all). `IVRSimulator.jsx` now calls `/api/ivr/bookings*`, which delegates server-side to the same `bookingController` handlers, forces `channel: 'ivr'` server-side, strips `bankDetails` on write, and omits `bankSnapshot` / `mobileNumber` from unauthenticated IVR responses.
