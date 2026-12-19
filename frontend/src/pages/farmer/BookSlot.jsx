@@ -4,7 +4,7 @@ import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
-import { centreMapUrl } from '../../utils/centreMap.js';
+import MapButton from '../../components/MapButton.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
@@ -215,11 +215,7 @@ export default function BookSlot() {
                 <p className="text-small font-semibold uppercase tracking-wide text-primary-dark">{t('bookSlot.centre.recommended')}</p>
                 <div className="mt-1 flex items-start justify-between gap-2">
                   <p className="text-p1 font-semibold text-primary-dark">{recommendation.recommended.centre.name}</p>
-                  {centreMapUrl(recommendation.recommended.centre) && (
-                    <a href={centreMapUrl(recommendation.recommended.centre)} target="_blank" rel="noreferrer" className="shrink-0 whitespace-nowrap text-small font-bold text-primary-dark underline">
-                      📍 {t('common.viewOnMap')}
-                    </a>
-                  )}
+                  <MapButton centre={recommendation.recommended.centre} label={t('common.viewOnMap')} />
                 </div>
                 <p className="text-p2 text-primary-dark">
                   {recommendation.recommended.bestSlot
@@ -247,11 +243,7 @@ export default function BookSlot() {
                       <div>
                         <div className="flex items-center gap-2">
                           <p className="text-p2 font-medium">{alt.centre.name}</p>
-                          {centreMapUrl(alt.centre) && (
-                            <a href={centreMapUrl(alt.centre)} target="_blank" rel="noreferrer" className="text-small text-primary underline">
-                              📍 {t('common.viewOnMap')}
-                            </a>
-                          )}
+                          <MapButton centre={alt.centre} label={t('common.viewOnMap')} />
                         </div>
                         <p className="text-small text-muted">
                           {alt.bestSlot ? `${alt.bestSlot.startTime}–${alt.bestSlot.endTime} · ${alt.bestSlot.bookedCount} ${t('bookSlot.centre.inQueue')}` : t('bookSlot.centre.noSlotAvailable')}
@@ -342,16 +334,7 @@ export default function BookSlot() {
               <p className="text-p2 text-muted">{t('bookSlot.confirm.pleaseConfirm')}</p>
               <div className="mt-1 flex items-start justify-between gap-2">
                 <p className="text-p1 font-semibold">{selectedSlot.centreName}</p>
-                {centreMapUrl(allCentres.find((c) => c._id === selectedSlot.centreId)) && (
-                  <a
-                    href={centreMapUrl(allCentres.find((c) => c._id === selectedSlot.centreId))}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="shrink-0 whitespace-nowrap text-small font-bold text-primary underline"
-                  >
-                    📍 {t('common.viewOnMap')}
-                  </a>
-                )}
+                <MapButton centre={allCentres.find((c) => c._id === selectedSlot.centreId)} label={t('common.viewOnMap')} />
               </div>
               <p className="text-p2">{date} · {crop} · {plannedQuantity || '—'} {unit}(s)</p>
               {estimatedValue != null && <p className="text-p2">{t('bookSlot.crop.estimatedValue')}: ₹{estimatedValue}</p>}

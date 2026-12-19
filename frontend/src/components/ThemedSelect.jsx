@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Check, ChevronDown } from 'lucide-react';
 
 function normalizeOption(opt) {
   if (typeof opt === 'string') return { value: opt, label: opt };
@@ -160,7 +161,7 @@ export default function ThemedSelect({
                   }`}
                 >
                   <span className="truncate">{opt.label}</span>
-                  {isSelected && <span aria-hidden="true" className="ml-2 text-primary">✓</span>}
+                  {isSelected && <Check className="ml-2 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />}
                 </li>
               );
             })}

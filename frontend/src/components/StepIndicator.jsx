@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { Check } from 'lucide-react';
 
 /**
  * Centered numbered step indicator for the 6-step Farmer Registration wizard.
@@ -27,7 +28,7 @@ export default function StepIndicator({ steps = [], currentStep = 0, className =
                       : 'border-border-strong bg-surface text-muted'
                   }`}
                 >
-                  {isCompleted ? '✓' : idx + 1}
+                  {isCompleted ? <Check className="h-4 w-4" strokeWidth={3} aria-hidden="true" /> : idx + 1}
                 </motion.span>
                 <div
                   className={`h-0.5 flex-1 ${

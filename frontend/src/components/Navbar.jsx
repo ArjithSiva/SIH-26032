@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import UtilityBar from './UtilityBar.jsx';
@@ -73,7 +74,7 @@ export default function Navbar() {
           aria-expanded={menuOpen}
           aria-label={t('nav.menu')}
         >
-          <span aria-hidden="true" className="text-xl">{menuOpen ? '✕' : '☰'}</span>
+          {menuOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
         </button>
 
         <nav className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-3 pt-3 text-p2 font-bold md:flex md:w-auto md:flex-row md:items-center md:gap-6 md:pt-0`}>

@@ -4,7 +4,8 @@ import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
-import { centreMapUrl } from '../../utils/centreMap.js';
+import MapButton from '../../components/MapButton.jsx';
+import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { MotionDiv, MotionLi, sectionMotion, cardMotionDelayed } from '../../components/motion.js';
 
 const PIPELINE = [
@@ -107,23 +108,16 @@ export default function TrackBooking() {
 
   return (
     <div className="mx-auto max-w-2xl px-5 py-10">
-      <Link to="/farmer/bookings" className="text-p2 text-primary underline">← {t('trackBooking.backToBookings')}</Link>
+      <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
 
       <MotionDiv className="card mt-4" {...sectionMotion}>
         <div className="flex items-baseline justify-between">
           <h1 className="text-h1 text-primary">{booking.token}</h1>
           <StatusBadge status={booking.queueStatus} />
         </div>
-        <p className="mt-1 text-p2 text-muted">
-          {booking.centre?.name} · {booking.date} · {booking.startTime}–{booking.endTime}
-          {centreMapUrl(booking.centre) && (
-            <>
-              {' · '}
-              <a href={centreMapUrl(booking.centre)} target="_blank" rel="noreferrer" className="font-bold text-primary underline">
-                📍 {t('common.viewOnMap')}
-              </a>
-            </>
-          )}
+        <p className="mt-1 flex flex-wrap items-center gap-2 text-p2 text-muted">
+          <span>{booking.centre?.name} · {booking.date} · {booking.startTime}–{booking.endTime}</span>
+          <MapButton centre={booking.centre} label={t('common.viewOnMap')} />
         </p>
 
         {booking.queueStatus === 'waiting' && (

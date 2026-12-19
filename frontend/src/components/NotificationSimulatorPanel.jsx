@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Bell, X } from 'lucide-react';
 import { useSocket } from '../context/SocketContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
@@ -20,8 +21,8 @@ export default function NotificationSimulatorPanel() {
         <div className="mb-3 w-80 rounded-lg border border-border bg-surface shadow-lg">
           <div className="flex items-center justify-between border-b border-border px-4 py-2">
             <h3 className="text-p2-medium">{t('notificationSimulator.panelTitle')}</h3>
-            <button onClick={() => setOpen(false)} className="text-muted hover:text-ink" aria-label={t('common.close')}>
-              ✕
+            <button onClick={() => setOpen(false)} className="rounded p-1 text-muted hover:bg-surface-alt hover:text-ink" aria-label={t('common.close')}>
+              <X className="h-4 w-4" aria-hidden="true" />
             </button>
           </div>
           <div className="max-h-96 overflow-y-auto p-3">

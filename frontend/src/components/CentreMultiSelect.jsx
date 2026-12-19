@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { centreMapUrl } from '../utils/centreMap.js';
+import MapButton from './MapButton.jsx';
 
 /**
  * `centres` - full list of candidate centres ({_id, name, district, taluk, village}).
@@ -84,17 +84,7 @@ export default function CentreMultiSelect({ centres, selectedIds, onChange }) {
                 <span className="font-medium">{c.name}</span>
                 <span className="text-muted"> · {c.village}, {c.taluk}, {c.district}</span>
               </button>
-              {centreMapUrl(c) && (
-                <a
-                  href={centreMapUrl(c)}
-                  target="_blank"
-                  rel="noreferrer"
-                  onClick={(e) => e.stopPropagation()}
-                  className="shrink-0 whitespace-nowrap pr-3 text-small text-primary underline"
-                >
-                  📍 {t('common.viewOnMap')}
-                </a>
-              )}
+              <div className="pr-2"><MapButton centre={c} label={t('common.viewOnMap')} /></div>
             </li>
           ))}
         </ul>
