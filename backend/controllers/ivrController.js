@@ -11,6 +11,11 @@
 // file doesn't already carry hand-written text for.
 const { translateText, translateBatch } = require('../utils/translateService');
 const { textToSpeech, isConfigured: bhashiniConfigured } = require('../utils/bhashiniClient');
+const {
+  createBooking,
+  getBookingsForFarmer,
+  getBookingByToken,
+} = require('./bookingController');
 
 const PROMPTS = {
   welcome: {
@@ -126,4 +131,25 @@ async function speak(req, res) {
   res.json({ audioContent, bhashiniConfigured: bhashiniConfigured() });
 }
 
-module.exports = { getPrompt, getAllPrompts, translateArbitraryText, speak };
+async function ivrCreateBooking(req, res) {
+  req.body = { ...req.body, channel: 'ivr' };
+  return createBooking(req, res);
+}
+
+async function ivrGetBookingsForFarmer(req, res) {
+  return getBookingsForFarmer(req, res);
+}
+
+async function ivrGetBookingByToken(req, res) {
+  return getBookingByToken(req, res);
+}
+
+module.exports = {
+  getPrompt,
+  getAllPrompts,
+  translateArbitraryText,
+  speak,
+  ivrCreateBooking,
+  ivrGetBookingsForFarmer,
+  ivrGetBookingByToken,
+};

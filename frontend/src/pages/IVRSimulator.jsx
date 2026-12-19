@@ -159,7 +159,7 @@ export default function IVRSimulator() {
     setFlowData((f) => ({ ...f, slot }));
     try {
       const crop = flowData.centre.supportedCrops?.[0] || 'Paddy';
-      const { data: booking } = await api.post('/bookings', {
+      const { data: booking } = await api.post('/ivr/bookings', {
         farmerId: farmer._id,
         slotId: slot._id,
         crop,
@@ -176,13 +176,13 @@ export default function IVRSimulator() {
   }
 
   async function checkTokenStatus() {
-    const { data } = await api.get(`/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
     if (!data.length) {
       speak('You have no bookings yet.');
       return;
     }
     const latest = data[0];
-    const { data: detail } = await api.get(`/bookings/token/${latest.token}`);
+    const { data: detail } = await api.get(`/ivr/bookings/token/${latest.token}`);
     speak(
       `Your latest token is ${latest.token.split('').join(' ')}. ${
         detail.queue.aheadCount > 0
@@ -193,13 +193,13 @@ export default function IVRSimulator() {
   }
 
   async function checkProcurementStatus() {
-    const { data } = await api.get(`/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
     if (!data.length) return speak('You have no bookings yet.');
     speak(`Procurement stage: ${data[0].procurementStage.replace(/_/g, ' ')}.`);
   }
 
   async function checkPaymentStatus() {
-    const { data } = await api.get(`/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
     if (!data.length) return speak('You have no bookings yet.');
     const b = data[0];
     speak(

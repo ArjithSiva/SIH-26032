@@ -36,6 +36,9 @@ async function createBooking(req, res) {
       if (!farmerId || !slotId) {
         throw Object.assign(new Error('farmerId and slotId are required'), { status: 400 });
       }
+      if (req.user && req.user.role === 'farmer' && String(req.user.id) !== String(farmerId)) {
+        throw Object.assign(new Error('You can only create bookings for your own account'), { status: 403 });
+      }
 
       const slot = await Slot.findById(slotId).session(session);
       if (!slot) throw Object.assign(new Error('Slot not found'), { status: 404 });
@@ -295,6 +298,15 @@ async function getBookingByToken(req, res) {
       .populate('farmer', 'name mobileNumber preferredLanguage');
     if (!booking) return res.status(404).json({ message: 'Token not found' });
 
+    if (req.user) {
+      if (req.user.role === 'farmer' && String(booking.farmer?._id || booking.farmer) !== String(req.user.id)) {
+        return res.status(403).json({ message: 'Not authorised to view this booking' });
+      }
+      if (req.user.role === 'officer' && String(booking.centre?._id || booking.centre) !== String(req.user.centre)) {
+        return res.status(403).json({ message: 'Not authorised for this centre' });
+      }
+    }
+
     const queueInfo = await computeQueueInfo(booking);
     res.json({ booking, queue: queueInfo, estimatedPaymentDate: estimatedPaymentDateFor(booking) });
   } catch (err) {
@@ -305,7 +317,17 @@ async function getBookingByToken(req, res) {
 // GET /api/bookings/farmer/:farmerId
 async function getBookingsForFarmer(req, res) {
   try {
-    const bookings = await Booking.find({ farmer: req.params.farmerId })
+    const filter = { farmer: req.params.farmerId };
+    if (req.user) {
+      if (req.user.role === 'farmer' && String(req.user.id) !== String(req.params.farmerId)) {
+        return res.status(403).json({ message: 'Not authorised to view these bookings' });
+      }
+      if (req.user.role === 'officer') {
+        filter.centre = req.user.centre;
+      }
+    }
+
+    const bookings = await Booking.find(filter)
       .populate('centre', 'name district codePrefix')
       .sort({ createdAt: -1 });
     const withEstimates = bookings.map((b) => ({
