@@ -19,14 +19,18 @@ export default function SplitText({
   return (
     <span className={className} aria-label={text}>
       {words.map((word, idx) => (
-        <span key={`${word}-${idx}`} className="inline-block overflow-hidden align-top mr-[0.26em] last:mr-0">
+        <span
+          key={`${word}-${idx}`}
+          className="inline-block overflow-hidden pb-[0.08em] align-top"
+          style={{ marginRight: idx < words.length - 1 ? '0.28em' : 0 }}
+        >
           <motion.span
             aria-hidden="true"
             className="inline-block"
-            initial={{ opacity: 0, y: '0.65em' }}
+            initial={{ opacity: 0, y: '0.5em' }}
             animate={{ opacity: 1, y: 0 }}
             transition={{
-              duration: 0.45,
+              duration: 0.42,
               delay: delay + idx * stagger,
               ease: [0.22, 1, 0.36, 1],
             }}

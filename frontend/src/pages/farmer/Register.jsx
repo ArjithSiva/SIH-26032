@@ -581,8 +581,11 @@ export default function FarmerRegister() {
         </MotionDiv>
 
         {step === 'basic' && (
-          <p className="mt-4 text-p2 text-white/85">
-            {t('register.alreadyRegistered')} <Link to="/farmer/login" className="text-[#A4ED8D] underline">{t('register.loginHere')}</Link>
+          <p className="mt-5 text-center text-p2 text-ink">
+            {t('register.alreadyRegistered')}{' '}
+            <Link to="/farmer/login" className="font-bold text-primary underline underline-offset-4 hover:text-primary-dark">
+              {t('register.loginHere')}
+            </Link>
           </p>
         )}
       </div>

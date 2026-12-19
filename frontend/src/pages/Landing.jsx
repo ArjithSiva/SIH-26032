@@ -81,13 +81,7 @@ export default function Landing() {
 
         <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.8fr] md:py-20">
           <div>
-            <FadeContent>
-              <span className="inline-flex items-center gap-2 rounded-full border border-accent-bright/60 bg-accent-bright/20 px-3.5 py-1 text-[12px] font-bold uppercase tracking-wider text-accent-light">
-                SIH PS 26032 · Tamil Nadu DPC Queue System
-              </span>
-            </FadeContent>
-
-            <h1 className="mt-4 text-[32px] font-bold leading-[1.1] tracking-[-0.025em] text-white md:text-[48px]">
+            <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-white md:text-[46px]">
               <SplitText text="Skip the overnight yard queue. Arrive at your exact slot." />
             </h1>
 
