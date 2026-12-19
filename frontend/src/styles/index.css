@@ -163,4 +163,38 @@
   body {
     top: 0 !important;
   }
+
+  /* Accessibility Menu modes (persisted in localStorage, applied on <html>) */
+  html.a11y-text-large {
+    font-size: 112.5%;
+  }
+  html.a11y-text-xlarge {
+    font-size: 125%;
+  }
+  html.a11y-high-contrast {
+    --harvq-bg: #FFFFFF;
+    --harvq-surface: #FFFFFF;
+    --harvq-surface-alt: #F3F4F6;
+    --harvq-border: #1C1917;
+    --harvq-border-strong: #1C1917;
+    --harvq-muted: #292524;
+  }
+  html.a11y-high-contrast .card,
+  html.a11y-high-contrast .field-input,
+  html.a11y-high-contrast .btn-outline {
+    border-color: #1C1917 !important;
+  }
+  html.a11y-readable-spacing body {
+    letter-spacing: 0.03em;
+    word-spacing: 0.08em;
+    line-height: 1.7;
+  }
+  html.a11y-reduce-motion *,
+  html.a11y-reduce-motion *::before,
+  html.a11y-reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

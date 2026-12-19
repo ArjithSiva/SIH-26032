@@ -33,7 +33,6 @@ export default function Navbar() {
       <NavLink to="/farmer/bookings" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.myBookings')}</NavLink>
       <NavLink to="/farmer/payments" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.payments')}</NavLink>
       <NavLink to="/farmer/complaint" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.reportIssue')}</NavLink>
-      <NavLink to="/farmer/profile" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.profile')}</NavLink>
     </>
   );
 
@@ -82,12 +81,36 @@ export default function Navbar() {
           <NavLink to="/about" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.about')}</NavLink>
           {session?.role === 'farmer' ? farmerLinks : !session ? guestLinks : null}
           {session && (
-            <>
-              <span className="font-normal text-muted">{session.profile?.name || session.profile?.mobileNumber}</span>
-              <button onClick={handleLogout} className="btn-outline px-3 py-1 text-p2">
+            <div className="flex flex-wrap items-center gap-2.5">
+              {session.role === 'farmer' ? (
+                <NavLink
+                  to="/farmer/profile"
+                  onClick={() => setMenuOpen(false)}
+                  className={({ isActive }) =>
+                    `inline-flex items-center gap-2 rounded-full border px-2.5 py-1 no-underline transition-colors ${
+                      isActive
+                        ? 'border-primary bg-primary-light ring-2 ring-primary/25'
+                        : 'border-border bg-paper hover:bg-surface-alt'
+                    }`
+                  }
+                >
+                  <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-bold text-white">
+                    {(session.profile?.name || 'F').trim().slice(0, 1).toUpperCase()}
+                  </span>
+                  <span className="leading-tight">
+                    <span className="block text-[12px] font-bold text-ink">
+                      {(session.profile?.name || session.profile?.mobileNumber || 'Farmer').split(' ')[0]}
+                    </span>
+                    <span className="block text-[10px] font-medium text-muted">Profile</span>
+                  </span>
+                </NavLink>
+              ) : (
+                <span className="font-normal text-muted">{session.profile?.name || session.profile?.mobileNumber}</span>
+              )}
+              <button onClick={handleLogout} className="btn-outline px-3 py-1.5 text-p2">
                 {t('nav.logout')}
               </button>
-            </>
+            </div>
           )}
         </nav>
       </div>

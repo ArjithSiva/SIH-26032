@@ -1,12 +1,24 @@
 import { useEffect, useState, useCallback } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
+import {
+  CheckCircle2,
+  Clock,
+  Scale,
+  ShieldCheck,
+  PackageCheck,
+  Landmark,
+  Wallet,
+  ArrowRightLeft,
+  XCircle,
+} from 'lucide-react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
-import { MotionDiv, MotionLi, sectionMotion, cardMotionDelayed } from '../../components/motion.js';
+import { SkeletonCard } from '../../components/Skeleton.jsx';
+import { MotionDiv, sectionMotion } from '../../components/motion.js';
 
 const PIPELINE = [
   'booked',
@@ -28,6 +40,16 @@ const STAGE_KEYS = {
   payment_completed: 'trackBooking.stage.paymentCompleted',
 };
 
+const STAGE_ICONS = {
+  booked: Clock,
+  checked_in: CheckCircle2,
+  weighing: Scale,
+  quality_verification: ShieldCheck,
+  procurement_completed: PackageCheck,
+  payment_processing: Landmark,
+  payment_completed: Wallet,
+};
+
 export default function TrackBooking() {
   const { token } = useParams();
   const { t } = useLanguage();
@@ -40,18 +62,16 @@ export default function TrackBooking() {
   const load = useCallback(() => {
     api
       .get(`/bookings/token/${token}`)
-      .then(({ data }) => setData(data))
+      .then(({ data: resData }) => setData(resData))
       .catch(() => setError(t('trackBooking.error.notFound')));
   }, [token, t]);
 
   useEffect(() => {
     load();
-    const interval = setInterval(load, 10000); // poll for queue movement
+    const interval = setInterval(load, 10000);
     return () => clearInterval(interval);
   }, [load]);
 
-  // Look for a same-day, same-centre slot with a shorter queue than the
-  // one currently booked, so the farmer can switch if it's worth it.
   useEffect(() => {
     if (!data || data.booking.queueStatus !== 'waiting' || data.booking.procurementStage !== 'booked') {
       setBetterSlot(null);
@@ -83,10 +103,6 @@ export default function TrackBooking() {
     }
   }
 
-  // Cancelling was a genuine gap: queueStatus already had a 'cancelled'
-  // value in the schema, but no button or endpoint anywhere ever let a
-  // farmer reach it. Only offered while still waiting and not yet checked
-  // in, matching the backend's own guard.
   async function handleCancel() {
     if (!window.confirm(t('trackBooking.cancelConfirm'))) return;
     setCancelling(true);
@@ -100,104 +116,210 @@ export default function TrackBooking() {
     }
   }
 
-  if (error) return <div className="mx-auto max-w-2xl px-5 py-10 text-danger">{error}</div>;
-  if (!data) return <div className="mx-auto max-w-2xl px-5 py-10 text-muted">{t('common.loading')}</div>;
+  if (error) {
+    return (
+      <div className="mx-auto max-w-4xl px-5 py-10">
+        <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
+        <div className="card border-danger bg-danger-light text-p2 font-semibold text-danger">{error}</div>
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-4xl space-y-4 px-5 py-10">
+        <SkeletonCard lines={4} />
+        <SkeletonCard lines={3} />
+      </div>
+    );
+  }
 
   const { booking, queue, estimatedPaymentDate } = data;
   const stageIndex = PIPELINE.indexOf(booking.procurementStage);
 
   return (
-    <div className="mx-auto max-w-2xl px-5 py-10">
+    <div className="mx-auto max-w-5xl px-5 py-8 md:py-10">
       <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
 
-      <MotionDiv className="card mt-4" {...sectionMotion}>
-        <div className="flex items-baseline justify-between">
-          <h1 className="text-h1 text-primary">{booking.token}</h1>
+      {/* Tactile Option A Header Card */}
+      <MotionDiv className="overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card" {...sectionMotion}>
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-6 py-4 text-white">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-accent-light">Live Procurement Token</p>
+            <h1 className="mt-0.5 font-mono text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
+              {booking.token}
+            </h1>
+          </div>
           <StatusBadge status={booking.queueStatus} />
         </div>
-        <p className="mt-1 flex flex-wrap items-center gap-2 text-p2 text-muted">
-          <span>{booking.centre?.name} · {booking.date} · {booking.startTime}–{booking.endTime}</span>
-          <MapButton centre={booking.centre} label={t('common.viewOnMap')} />
-        </p>
 
-        {booking.queueStatus === 'waiting' && (
-          <div className="mt-4 rounded bg-primary-light p-4">
-            <p className="text-p2 text-primary-dark">
-              {queue.aheadCount} {queue.aheadCount === 1 ? t('trackBooking.farmerAhead') : t('trackBooking.farmersAhead')}
-              {queue.currentlyProcessing && <> · {t('trackBooking.currentlyProcessing')} {queue.currentlyProcessing}</>}
-            </p>
-            <p className="text-small text-primary-dark">{t('trackBooking.estimatedWait')}: ~{queue.estimatedWaitMinutes} {t('common.minutes')}</p>
+        <div className="p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
+            <div>
+              <p className="text-p1-strong text-ink">{booking.centre?.name}</p>
+              <p className="font-mono text-small text-muted">
+                {booking.date} · {booking.startTime}–{booking.endTime}
+              </p>
+            </div>
+            <MapButton centre={booking.centre} label={t('common.viewOnMap')} />
           </div>
-        )}
 
-        {betterSlot && (
-          <div className="mt-3 flex items-center justify-between rounded border border-accent bg-accent-light p-3">
-            <p className="text-p2 text-accent-dark">
-              {t('trackBooking.betterSlotFound', { start: betterSlot.startTime, end: betterSlot.endTime, count: betterSlot.bookedCount })}
-            </p>
-            <button type="button" disabled={rescheduling} onClick={handleReschedule} className="btn-outline text-small">
-              {rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
-            </button>
-          </div>
-        )}
+          {/* Live Queue Position Spotlight */}
+          {booking.queueStatus === 'waiting' && (
+            <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-live="polite">
+              <div className="rounded-lg border border-border bg-primary-light/70 p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Farmers Ahead</p>
+                <p className="mt-1 font-mono text-[28px] font-bold leading-none text-primary">
+                  {queue.aheadCount}
+                </p>
+                <p className="mt-1 text-small text-ink">
+                  {queue.aheadCount === 1 ? t('trackBooking.farmerAhead') : t('trackBooking.farmersAhead')}
+                </p>
+              </div>
+              <div className="rounded-lg border border-border bg-accent-light/70 p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Estimated Wait</p>
+                <p className="mt-1 font-mono text-[28px] font-bold leading-none text-accent">
+                  ~{queue.estimatedWaitMinutes}m
+                </p>
+                <p className="mt-1 text-small text-ink">{t('common.minutes')}</p>
+              </div>
+              <div className="rounded-lg border border-border bg-paper p-4">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Now Serving</p>
+                <p className="mt-1 truncate font-mono text-[15px] font-bold text-ink">
+                  {queue.currentlyProcessing || 'Starting soon'}
+                </p>
+                <p className="mt-1 text-small text-muted">Auto-refreshes every 10s</p>
+              </div>
+            </div>
+          )}
 
-        {booking.queueStatus === 'waiting' && booking.procurementStage === 'booked' && (
-          <div className="mt-3 text-right">
-            <button type="button" disabled={cancelling} onClick={handleCancel} className="text-small text-danger underline">
-              {cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}
-            </button>
-          </div>
-        )}
-      </MotionDiv>
+          {/* Switch to Shorter Queue Alert */}
+          {betterSlot && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-lg border-2 border-accent-bright bg-accent-light p-4">
+              <div className="flex items-start gap-2.5">
+                <ArrowRightLeft className="mt-0.5 h-5 w-5 shrink-0 text-accent" aria-hidden="true" />
+                <p className="text-p2 font-medium text-ink">
+                  {t('trackBooking.betterSlotFound', {
+                    start: betterSlot.startTime,
+                    end: betterSlot.endTime,
+                    count: betterSlot.bookedCount,
+                  })}
+                </p>
+              </div>
+              <button
+                type="button"
+                disabled={rescheduling}
+                onClick={handleReschedule}
+                className="btn-accent shrink-0 px-4 py-2 text-small"
+              >
+                {rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
+              </button>
+            </div>
+          )}
 
-      <MotionDiv className="card mt-4" {...cardMotionDelayed(1, 0.08)}>
-        <h2 className="text-p2 font-semibold text-muted">{t('trackBooking.progressHeading')}</h2>
-        <ol className="mt-3 space-y-2">
-          {PIPELINE.map((stage, i) => (
-            <MotionLi
-              key={stage}
-              className="flex items-center gap-3 text-p2"
-              initial={{ opacity: 0, x: -8 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.25, delay: i * 0.05 }}
-            >
-              <span
-                className={`h-2.5 w-2.5 rounded-full ${
-                  i <= stageIndex ? 'bg-primary' : 'bg-border'
-                }`}
-              />
-              <span className={i <= stageIndex ? 'text-ink' : 'text-muted'}>{t(STAGE_KEYS[stage])}</span>
-            </MotionLi>
-          ))}
-        </ol>
-      </MotionDiv>
-
-      {booking.crop && (
-        <MotionDiv className="card mt-4" {...cardMotionDelayed(2, 0.08)}>
-          <h2 className="text-p2 font-semibold text-muted">{t('trackBooking.valueHeading')}</h2>
-          <p className="mt-1 text-p2">
-            {booking.quantity ?? booking.plannedQuantity ?? '—'} {booking.unit || ''}{(booking.quantity ?? booking.plannedQuantity) === 1 ? '' : 's'} {t('common.of')} {booking.crop} × ₹{booking.officialRatePerUnit ?? '—'}/{booking.unit || t('qrGatePass.unitFallback')}
-          </p>
-          <p className="mt-1 text-h3 text-primary">
-            {booking.estimatedValue ? `₹${booking.estimatedValue}` : t('trackBooking.pendingCheck')}
-          </p>
-          <p className="mt-1 text-small text-muted">{t('trackBooking.finalPaymentNote')}</p>
-        </MotionDiv>
-      )}
-
-      <MotionDiv className="card mt-4" {...cardMotionDelayed(3, 0.08)}>
-        <h2 className="text-p2 font-semibold text-muted">{t('trackBooking.paymentHeading')}</h2>
-        <div className="mt-2 flex items-center justify-between">
-          <StatusBadge status={booking.paymentStatus} />
-          {booking.paidAmount != null && <span className="font-semibold">₹{booking.paidAmount}</span>}
+          {booking.queueStatus === 'waiting' && booking.procurementStage === 'booked' && (
+            <div className="mt-4 flex justify-end">
+              <button
+                type="button"
+                disabled={cancelling}
+                onClick={handleCancel}
+                className="inline-flex items-center gap-1.5 rounded border-[1.5px] border-danger/40 bg-surface px-3.5 py-2 text-small font-bold text-danger transition-colors hover:bg-danger-light"
+              >
+                <XCircle className="h-4 w-4" aria-hidden="true" />
+                <span>{cancelling ? t('trackBooking.cancelling') : t('trackBooking.cancelBooking')}</span>
+              </button>
+            </div>
+          )}
         </div>
-        {booking.paymentStatus !== 'completed' && estimatedPaymentDate && (
-          <p className="mt-1 text-small text-muted">{t('paymentStatus.estimatedDate')}: {estimatedPaymentDate}</p>
-        )}
       </MotionDiv>
 
-      <QRGatePass booking={booking} />
+      {/* 2-Column Body: Timeline + Value/Payment Cards */}
+      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+        {/* Left: Procurement Stage Stepper */}
+        <div className="card">
+          <h2 className="text-h3">{t('trackBooking.progressHeading')}</h2>
+          <ol className="mt-5 space-y-1">
+            {PIPELINE.map((stage, i) => {
+              const Icon = STAGE_ICONS[stage] || Clock;
+              const isDone = i < stageIndex;
+              const isCurrent = i === stageIndex;
+              return (
+                <li key={stage} className="flex items-start gap-3.5">
+                  <div className="flex flex-col items-center">
+                    <span
+                      className={`grid h-9 w-9 shrink-0 place-items-center rounded-full border-2 transition-colors ${
+                        isDone
+                          ? 'border-primary bg-primary text-white'
+                          : isCurrent
+                          ? 'border-accent bg-accent-light text-accent'
+                          : 'border-border-strong bg-paper text-muted'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4" aria-hidden="true" />
+                    </span>
+                    {i < PIPELINE.length - 1 && (
+                      <span className={`my-1 h-5 w-0.5 ${i < stageIndex ? 'bg-primary' : 'bg-border-strong'}`} />
+                    )}
+                  </div>
+                  <div className="pt-1.5">
+                    <p
+                      className={`text-p2 ${
+                        isCurrent
+                          ? 'font-bold text-accent'
+                          : isDone
+                          ? 'font-semibold text-ink'
+                          : 'text-muted'
+                      }`}
+                    >
+                      {t(STAGE_KEYS[stage])}
+                    </p>
+                  </div>
+                </li>
+              );
+            })}
+          </ol>
+        </div>
+
+        {/* Right: Crop Value + Payment Status */}
+        <div className="space-y-5">
+          {booking.crop && (
+            <div className="card border-t-4 border-t-primary">
+              <h2 className="text-small-strong uppercase tracking-wider text-muted">{t('trackBooking.valueHeading')}</h2>
+              <p className="mt-2 text-p2 text-ink">
+                <strong>{booking.quantity ?? booking.plannedQuantity ?? '—'} {booking.unit || ''}{(booking.quantity ?? booking.plannedQuantity) === 1 ? '' : 's'}</strong>{' '}
+                {t('common.of')} <strong>{booking.crop}</strong> ×{' '}
+                <span className="font-mono">₹{booking.officialRatePerUnit ?? '—'}/{booking.unit || t('qrGatePass.unitFallback')}</span>
+              </p>
+              <p className="mt-2 font-mono text-[28px] font-bold leading-none text-primary">
+                {booking.estimatedValue ? `₹${Number(booking.estimatedValue).toLocaleString('en-IN')}` : t('trackBooking.pendingCheck')}
+              </p>
+              <p className="mt-2 text-small text-muted">{t('trackBooking.finalPaymentNote')}</p>
+            </div>
+          )}
+
+          <div className="card border-t-4 border-t-accent">
+            <h2 className="text-small-strong uppercase tracking-wider text-muted">{t('trackBooking.paymentHeading')}</h2>
+            <div className="mt-3 flex items-center justify-between gap-2">
+              <StatusBadge status={booking.paymentStatus} />
+              {booking.paidAmount != null && (
+                <span className="font-mono text-[22px] font-bold text-primary">
+                  ₹{Number(booking.paidAmount).toLocaleString('en-IN')}
+                </span>
+              )}
+            </div>
+            {booking.paymentStatus !== 'completed' && estimatedPaymentDate && (
+              <p className="mt-3 rounded border border-border bg-paper px-3 py-2 text-small font-medium text-muted">
+                {t('paymentStatus.estimatedDate')}: <strong className="font-mono text-ink">{estimatedPaymentDate}</strong>
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Tactile Option A QR Gate Pass */}
+      <div className="mt-6">
+        <QRGatePass booking={booking} />
+      </div>
     </div>
   );
 }
