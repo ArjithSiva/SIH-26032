@@ -220,6 +220,13 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
+## Phase 0 progress (branch `phase-0-isolation`)
+- **DB isolation (`backend/config/db.js`, `backend/.env.example`)**: explicit `MONGO_DB_NAME` (default `harvq`), passed as `{ dbName }` to Mongoose, logs `host/dbName`, throws on missing `MONGODB_URI` instead of `process.exit(1)`.
+- **Guarded `db:init` CLI (`backend/seed/dbInit.js`, `npm run db:init -- --confirm`)**: idempotent init for 874 DPC centres, schema defaults, crop rates, `admin` staff, demo farmer + sample booking. Refuses to run without `--confirm` or on any DB whose name does not start with `harvq`. Removed background startup migrations from `backend/server.js`.
+- **Booking auth & IVR isolation**: `POST /api/bookings`, `GET /api/bookings/farmer/:farmerId`, and `GET /api/bookings/token/:token` now require JWT auth (`requireAuth`) with ownership checks (farmer = own bookings; officer = own centre; admin = all). `IVRSimulator.jsx` now calls `/api/ivr/bookings*`, which delegates server-side to the same `bookingController` handlers.
+- **Security hardening**: added `helmet`, `zod` validation middleware (`backend/middleware/validate.js`, `backend/validators/schemas.js`), `express-rate-limit` v8 limiters using `ipKeyGenerator` (`backend/middleware/rateLimit.js`), `JWT_SECRET` boot check, `express.json({ limit: '1mb' })`, and strict CORS (exact `CORS_ORIGIN` list + optional `CORS_PREVIEW_ORIGIN_REGEX`, no wildcard `*` or blanket `*.vercel.app`).
+- **Pending live verification (0.4)**: awaiting owner-provided `backend/.env` to run `npm run db:init -- --confirm`, Atlas smoke test, and `npm run test:bhashini`.
+
 ## Next steps (pick up here)
 - Confirm Bhashini Manager's Approval has cleared; run
   `npm run test:bhashini`, then `npm run generate:translations` once it
