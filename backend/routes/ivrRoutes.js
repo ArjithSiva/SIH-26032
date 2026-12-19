@@ -8,6 +8,8 @@ const {
   ivrGetBookingsForFarmer,
   ivrGetBookingByToken,
 } = require('../controllers/ivrController');
+const { validate } = require('../middleware/validate');
+const { createBookingBody } = require('../validators/schemas');
 
 const router = express.Router();
 
@@ -18,7 +20,7 @@ router.post('/speak', speak);
 
 // IVR simulator booking/status endpoints: delegate server-side to the exact
 // same bookingController functions so /api/bookings can stay fully authenticated.
-router.post('/bookings', ivrCreateBooking);
+router.post('/bookings', validate({ body: createBookingBody }), ivrCreateBooking);
 router.get('/bookings/farmer/:farmerId', ivrGetBookingsForFarmer);
 router.get('/bookings/token/:token', ivrGetBookingByToken);
 
