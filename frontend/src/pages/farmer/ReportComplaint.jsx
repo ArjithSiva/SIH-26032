@@ -115,7 +115,7 @@ export default function ReportComplaint() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        <MotionForm onSubmit={handleSubmit} className="card space-y-4 border-t-4 border-t-primary" {...sectionMotion}>
+        <MotionForm onSubmit={handleSubmit} className="card space-y-4" {...sectionMotion}>
           {error && <p className="rounded border border-danger bg-danger-light px-3 py-2 text-p2 font-medium text-danger">{error}</p>}
           {submitted && <p className="rounded border border-primary bg-primary-light px-3 py-2 text-p2 font-medium text-primary">{t('reportComplaint.submittedNotice')}</p>}
 

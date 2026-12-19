@@ -583,7 +583,7 @@ export default function FarmerRegister() {
         {step === 'basic' && (
           <p className="mt-5 text-center text-p2 text-ink">
             {t('register.alreadyRegistered')}{' '}
-            <Link to="/farmer/login" className="font-bold text-primary underline underline-offset-4 hover:text-primary-dark">
+            <Link to="/farmer/login" className="font-bold text-primary font-semibold no-underline hover:opacity-80 hover:text-primary-dark">
               {t('register.loginHere')}
             </Link>
           </p>

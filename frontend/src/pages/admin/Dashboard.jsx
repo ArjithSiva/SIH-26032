@@ -268,7 +268,7 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
           <button type="button" onClick={() => removeCrop(i)} className="btn-outline px-3 text-danger">×</button>
         </div>
       ))}
-      <button type="button" onClick={addCrop} className="text-p2 text-primary underline">+ {t('officerDashboard.settings.addCrop')}</button>
+      <button type="button" onClick={addCrop} className="text-p2 text-primary font-semibold no-underline hover:opacity-80">+ {t('officerDashboard.settings.addCrop')}</button>
 
       <p className="field-label mt-2">{t('adminDashboard.centres.policyLimitsHeading')}</p>
       <div className="grid grid-cols-2 gap-2">
@@ -379,7 +379,7 @@ function CentresTab({ t }) {
   if (creating) {
     return (
       <div>
-        <button onClick={() => setCreating(false)} className="mb-3 text-p2 text-primary underline">← {t('adminDashboard.centres.backToList')}</button>
+        <button onClick={() => setCreating(false)} className="mb-3 text-p2 text-primary font-semibold no-underline hover:opacity-80">← {t('adminDashboard.centres.backToList')}</button>
         <CentreForm initial={emptyCentreForm()} onSubmit={handleCreate} submitLabel={t('adminDashboard.centres.createCentre')} t={t} />
       </div>
     );
@@ -387,7 +387,7 @@ function CentresTab({ t }) {
   if (editing) {
     return (
       <div>
-        <button onClick={() => setEditing(null)} className="mb-3 text-p2 text-primary underline">← {t('adminDashboard.centres.backToList')}</button>
+        <button onClick={() => setEditing(null)} className="mb-3 text-p2 text-primary font-semibold no-underline hover:opacity-80">← {t('adminDashboard.centres.backToList')}</button>
         <CentreForm
           initial={{
             ...editing,
@@ -855,7 +855,7 @@ function ComplaintsTab({ t }) {
                     href={resolveFileUrl(a)}
                     target="_blank"
                     rel="noreferrer"
-                    className="text-small text-primary underline"
+                    className="text-small text-primary font-semibold no-underline hover:opacity-80"
                   >
                     {t('reportComplaint.attachmentLink')} {i + 1}
                   </a>

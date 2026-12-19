@@ -15,7 +15,7 @@ const TITLES = [
   { prefix: '/staff/login', title: 'State Admin Login' },
   { prefix: '/admin', title: 'State Admin Dashboard' },
   { prefix: '/centres/schedules', title: 'Procurement Centre Schedules' },
-  { prefix: '/ivr', title: 'IVR Demo' },
+  { prefix: '/ivr', title: 'Keypad IVR Voice' },
 ];
 
 const SITE_NAME = 'HarvQ — Procurement Queue Service';

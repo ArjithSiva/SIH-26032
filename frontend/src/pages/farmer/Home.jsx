@@ -115,7 +115,7 @@ export default function FarmerHome() {
   const locationText = [session?.profile?.village, session?.profile?.district].filter(Boolean).join(', ');
 
   return (
-    <div className="mx-auto max-w-6xl px-5 py-8 md:py-10">
+    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
       {/* Header Band */}
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
         <div>
@@ -145,20 +145,20 @@ export default function FarmerHome() {
           <SkeletonGrid count={4} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" />
         ) : (
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <AnimatedContent delay={0}>
-              <div className="card border-t-4 border-t-primary">
+            <AnimatedContent delay={0} className="min-w-0">
+              <div className="card h-full min-w-0">
                 <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.activeBookings')}</p>
-                <p className="mt-2 text-[28px] font-bold leading-none text-primary">
+                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-primary sm:text-[26px]">
                   <CountUp to={activeBookings.length} />
                 </p>
                 <p className="mt-1.5 text-small text-muted">{bookings.length} total recorded</p>
               </div>
             </AnimatedContent>
 
-            <AnimatedContent delay={0.05}>
-              <div className="card border-t-4 border-t-accent">
+            <AnimatedContent delay={0.05} className="min-w-0">
+              <div className="card h-full min-w-0">
                 <p className="text-small-strong uppercase tracking-wide text-muted">Next Slot</p>
-                <p className="mt-2 font-mono text-[18px] font-bold leading-tight text-ink">
+                <p className="mt-2 break-words font-mono text-[17px] font-bold leading-tight tabular-nums text-ink sm:text-[18px]">
                   {nextBooking ? nextBooking.date : 'None scheduled'}
                 </p>
                 <p className="mt-1.5 text-small text-muted">
@@ -167,10 +167,10 @@ export default function FarmerHome() {
               </div>
             </AnimatedContent>
 
-            <AnimatedContent delay={0.1}>
-              <div className="card border-t-4 border-t-primary">
+            <AnimatedContent delay={0.1} className="min-w-0">
+              <div className="card h-full min-w-0">
                 <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.estMsp')}</p>
-                <p className="mt-2 font-mono text-[24px] font-bold leading-none text-primary">
+                <p className="mt-2 break-words font-mono text-[20px] font-bold leading-tight tabular-nums text-primary sm:text-[22px]">
                   <CountUp to={pendingMspValue} prefix="₹" />
                 </p>
                 <p className="mt-1.5 text-small text-muted">
@@ -179,13 +179,13 @@ export default function FarmerHome() {
               </div>
             </AnimatedContent>
 
-            <AnimatedContent delay={0.15}>
-              <div className="card border-t-4 border-t-border-strong">
+            <AnimatedContent delay={0.15} className="min-w-0">
+              <div className="card h-full min-w-0">
                 <p className="text-small-strong uppercase tracking-wide text-muted">Preferred Centres</p>
-                <p className="mt-2 text-[28px] font-bold leading-none text-ink">
+                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-ink sm:text-[26px]">
                   <CountUp to={preferredCount} />
                 </p>
-                <Link to="/centres/schedules" className="mt-1.5 inline-block text-small-strong text-primary underline">
+                <Link to="/centres/schedules" className="mt-1.5 inline-block text-small-strong text-primary no-underline transition-colors hover:text-primary-dark">
                   Browse schedules →
                 </Link>
               </div>
@@ -197,12 +197,12 @@ export default function FarmerHome() {
       {/* Main 2-Column Workspace */}
       <div className="mt-7 grid gap-6 lg:grid-cols-[1.35fr_0.95fr]">
         {/* Left: Active Gate Pass Spotlight + Recent Bookings */}
-        <div className="space-y-6">
+        <div className="min-w-0 space-y-6">
           {loading ? (
             <SkeletonCard lines={4} />
           ) : nextBooking ? (
             <AnimatedContent>
-              <div className="overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card">
+              <div className="overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent-light">
@@ -213,7 +213,7 @@ export default function FarmerHome() {
                   <StatusBadge status={nextBooking.queueStatus} />
                 </div>
                 <div className="p-5">
-                  <div className="rounded border-[1.5px] border-border-strong bg-paper px-3.5 py-2.5 text-center font-mono text-[16px] font-semibold text-primary sm:text-[18px]">
+                  <div className="break-all rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[14px] font-semibold text-primary sm:break-normal sm:px-3.5 sm:text-[17px]">
                     {nextBooking.token}
                   </div>
                   <div className="my-4 -mx-5 border-t-2 border-dashed border-border-strong" />
@@ -268,7 +268,7 @@ export default function FarmerHome() {
             <div className="card overflow-hidden p-0">
               <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
                 <h2 className="text-p1-strong text-ink">{t('farmerHome.recentBookings')}</h2>
-                <Link to="/farmer/bookings" className="text-small-strong text-primary underline">
+                <Link to="/farmer/bookings" className="text-small-strong text-primary font-semibold no-underline hover:opacity-80">
                   {t('farmerHome.viewAll')} →
                 </Link>
               </div>
@@ -286,7 +286,7 @@ export default function FarmerHome() {
                     {bookings.slice(0, 4).map((b) => (
                       <tr key={b._id} className="transition-colors hover:bg-paper">
                         <td className="px-4 py-3 font-mono text-small-strong text-primary">
-                          <Link to={`/farmer/track/${b.token}`} className="hover:underline">
+                          <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">
                             {b.token}
                           </Link>
                         </td>
@@ -313,7 +313,7 @@ export default function FarmerHome() {
                 <Link
                   key={action.to}
                   to={action.to}
-                  className="card card-hover flex flex-col gap-2.5 border-l-4 border-l-primary p-4 hover:border-l-accent-bright"
+                  className="card card-hover flex flex-col gap-2.5 p-4"
                 >
                   <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-light">
                     <ActionIcon name={action.icon} />

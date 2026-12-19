@@ -5,15 +5,6 @@ const PWAContext = createContext(null);
 const INSTALL_SNOOZE_KEY = 'harvq-install-snoozed-until';
 const SNOOZE_DAYS = 7;
 
-function isInstallSnoozed() {
-  try {
-    const until = Number(localStorage.getItem(INSTALL_SNOOZE_KEY) || 0);
-    return until > Date.now();
-  } catch {
-    return false;
-  }
-}
-
 function detectStandalone() {
   if (typeof window === 'undefined') return false;
   return (
@@ -86,7 +77,10 @@ export function PWAProvider({ children }) {
     }
   }, [deferredPrompt]);
 
-  const openInstallModal = useCallback(() => setInstallModalOpen(true), []);
+  const openInstallModal = useCallback(() => {
+    if (isStandalone) return;
+    setInstallModalOpen(true);
+  }, [isStandalone]);
   const closeInstallModal = useCallback(() => {
     setInstallModalOpen(false);
     try {
@@ -95,23 +89,14 @@ export function PWAProvider({ children }) {
     } catch {}
   }, []);
 
-  // Show a non-blocking Install HarvQ prompt briefly after load if not already
-  // installed and not recently snoozed.
-  useEffect(() => {
-    if (isStandalone || isInstallSnoozed()) return undefined;
-    const timer = window.setTimeout(() => {
-      setInstallModalOpen(true);
-    }, 1800);
-    return () => window.clearTimeout(timer);
-  }, [isStandalone]);
-
   const triggerInstall = useCallback(async () => {
+    if (isStandalone) return;
     if (deferredPrompt) {
       await promptInstall();
       return;
     }
     setInstallModalOpen(true);
-  }, [deferredPrompt, promptInstall]);
+  }, [isStandalone, deferredPrompt, promptInstall]);
 
   const value = useMemo(
     () => ({

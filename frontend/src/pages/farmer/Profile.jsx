@@ -15,7 +15,7 @@ import { MotionDiv, sectionMotion } from '../../components/motion.js';
 function Section({ title, icon: Icon, children, delayIndex = 0 }) {
   return (
     <MotionDiv
-      className="card h-full border-t-4 border-t-primary"
+      className="card h-full"
       {...sectionMotion}
       transition={{ ...sectionMotion.transition, delay: delayIndex * 0.05 }}
     >
@@ -70,7 +70,7 @@ export default function FarmerProfile() {
       <BackToHomeButton to="/farmer/home" label={t('nav.home')} />
 
       {/* Profile Header Summary */}
-      <div className="card mb-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-l-primary bg-surface">
+      <div className="card mb-6 flex flex-wrap items-center justify-between gap-4 bg-surface">
         <div className="flex items-center gap-4">
           <div className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-primary text-[22px] font-bold text-white">
             {(farmer.name || 'F').slice(0, 1).toUpperCase()}

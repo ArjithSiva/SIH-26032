@@ -57,9 +57,7 @@ export default function PwaManager() {
             exit={{ opacity: 0, y: 16 }}
             role="status"
             aria-live="polite"
-            className={`fixed left-4 right-20 z-40 flex items-center justify-between gap-2.5 rounded-lg border-2 border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md ${
-              import.meta.env.VITE_DEMO_MODE === 'true' ? 'bottom-16' : 'bottom-4'
-            }`}
+            className="fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between gap-2.5 rounded-lg border border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md"
           >
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -88,7 +86,7 @@ export default function PwaManager() {
 
       {/* Cross-Platform Install Modal (Android / iOS Safari / Desktop) */}
       <AnimatePresence>
-        {installModalOpen && (
+        {installModalOpen && !isStandalone && (
           <>
             <motion.div
               key="pwa-modal-backdrop"
@@ -108,7 +106,7 @@ export default function PwaManager() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-x-4 top-1/2 z-[60] mx-auto max-w-md -translate-y-1/2 rounded-lg border-2 border-ink bg-surface p-5 shadow-card-hover"
+              className="fixed inset-x-4 top-1/2 z-[60] mx-auto max-h-[90dvh] max-w-md -translate-y-1/2 overflow-y-auto rounded-lg border border-border-strong bg-surface p-5 shadow-card-hover"
             >
               <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                 <div className="flex items-center gap-2.5">

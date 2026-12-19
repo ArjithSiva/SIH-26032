@@ -2,7 +2,7 @@ import { MapPin } from 'lucide-react';
 import { centreMapUrl } from '../utils/centreMap.js';
 
 /**
- * Reusable Option A "View on Map" button (no underline, no emoji).
+ * Reusable Option A "View on Map" button (no font-semibold no-underline hover:opacity-80, no emoji).
  * Returns null if the centre has no coordinates/address to link to.
  */
 export default function MapButton({ centre, label = 'View on Map', className = '' }) {

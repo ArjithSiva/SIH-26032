@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Clock, Map as MapIcon, Search, Wheat } from 'lucide-react';
+import { Clock, Map as MapIcon, MapPin, Search, Wheat } from 'lucide-react';
 import SearchableSelect from '../components/SearchableSelect.jsx';
 import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import MapButton from '../components/MapButton.jsx';
@@ -17,16 +17,27 @@ const DAY_KEYS = {
 
 function CentreCard({ c, t }) {
   return (
-    <MotionDiv className="card card-hover flex h-full flex-col justify-between gap-3 border-l-4 border-l-primary" {...cardMotion}>
+    <MotionDiv className="card card-hover flex h-full flex-col justify-between gap-3" {...cardMotion}>
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
             <p className="text-p1-strong text-ink">{c.name}</p>
-            <p className="font-mono text-[11px] font-semibold text-accent">{c.codePrefix}</p>
+            <div className="mt-0.5 flex flex-wrap items-center gap-2">
+              <p className="font-mono text-[11px] font-semibold text-accent">{c.codePrefix}</p>
+              {c.distanceKm != null && (
+                <span className="inline-flex items-center gap-1 rounded bg-primary-light px-2 py-0.5 font-mono text-[11px] font-bold text-primary">
+                  <MapPin className="h-3 w-3 shrink-0" aria-hidden="true" />
+                  {c.distanceKm} km away
+                </span>
+              )}
+            </div>
           </div>
           <MapButton centre={c} label={t('common.viewOnMap')} />
         </div>
-        <p className="mt-1 text-p2 text-muted">{c.village}, {c.taluk}, {c.district}</p>
+        <p className="mt-1 text-p2 text-muted">
+          {[c.village, c.taluk, c.district].filter(Boolean).join(', ')}
+          {c.pincode ? ` · ${c.pincode}` : ''}
+        </p>
 
         <div className="mt-3 grid grid-cols-3 gap-2 rounded border border-border bg-paper p-2.5 text-center text-[12px]">
           <div>
@@ -89,9 +100,16 @@ export default function CentreSchedules() {
   const [myCentres, setMyCentres] = useState([]);
   const [centres, setCentres] = useState([]);
   const [districts, setDistricts] = useState([]);
+  const [cropOptions, setCropOptions] = useState([]);
   const [district, setDistrict] = useState('');
+  const [crop, setCrop] = useState('');
+  const [pincode, setPincode] = useState(() => session?.profile?.pincode || '');
+  const [originInfo, setOriginInfo] = useState(null);
+  const [pincodeError, setPincodeError] = useState('');
   const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(true);
+
+  const validPincode = pincode.replace(/\D/g, '').length === 6 ? pincode.replace(/\D/g, '') : '';
 
   useEffect(() => {
     if (isFarmer) {
@@ -103,27 +121,88 @@ export default function CentreSchedules() {
   }, [isFarmer, session]);
 
   useEffect(() => {
+    let active = true;
     setLoading(true);
-    api
-      .get('/centres', { params: { district: district || undefined } })
-      .then(({ data }) => setCentres(data))
-      .finally(() => setLoading(false));
-  }, [district]);
+    setPincodeError('');
+
+    if (validPincode) {
+      api
+        .get('/centres/nearest', {
+          params: {
+            pincode: validPincode,
+            crop: crop || undefined,
+            limit: 60,
+          },
+        })
+        .then(({ data }) => {
+          if (!active) return;
+          setCentres(Array.isArray(data?.centres) ? data.centres : []);
+          setOriginInfo(data?.origin || null);
+        })
+        .catch((err) => {
+          if (!active) return;
+          setOriginInfo(null);
+          setCentres([]);
+          setPincodeError(err.response?.data?.message || 'Could not resolve pincode');
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    } else {
+      setOriginInfo(null);
+      api
+        .get('/centres', {
+          params: {
+            district: district || undefined,
+            crop: crop || undefined,
+          },
+        })
+        .then(({ data }) => {
+          if (!active) return;
+          setCentres(Array.isArray(data) ? data : []);
+        })
+        .finally(() => {
+          if (active) setLoading(false);
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, [district, crop, validPincode]);
 
   useEffect(() => {
     api.get('/centres/districts').then(({ data }) => setDistricts(data));
+    api
+      .get('/admin/crop-rates')
+      .then(({ data }) => {
+        if (Array.isArray(data)) {
+          setCropOptions(data.map((r) => r.crop).filter(Boolean).sort());
+        }
+      })
+      .catch(() => {});
   }, []);
 
   const myCentreIds = useMemo(() => new Set(myCentres.map((c) => c._id)), [myCentres]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    const pool = centres.filter((c) => !myCentreIds.has(c._id));
-    if (!q) return pool.slice(0, 60);
-    return pool.filter((c) => c.name.toLowerCase().includes(q) || c.village?.toLowerCase().includes(q)).slice(0, 60);
-  }, [centres, search, myCentreIds]);
+    const pool = centres.filter((c) => {
+      if (!validPincode && myCentreIds.has(c._id)) return false;
+      if (district && validPincode && c.district !== district) return false;
+      if (!q) return true;
+      return (
+        c.name?.toLowerCase().includes(q) ||
+        c.village?.toLowerCase().includes(q) ||
+        c.district?.toLowerCase().includes(q) ||
+        String(c.pincode || '').includes(q)
+      );
+    });
+    return pool.slice(0, 60);
+  }, [centres, search, myCentreIds, validPincode, district]);
 
   const allDistrictsLabel = t('centreSchedules.allDistricts');
+  const allCropsLabel = 'All Crops';
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-8 md:py-10 animate-fade-in">
@@ -155,8 +234,28 @@ export default function CentreSchedules() {
           <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">{t('centreSchedules.findAnother')}</h2>
         )}
 
-        <div className="card flex flex-wrap items-end gap-3 bg-surface-alt/40 p-4">
-          <div className="w-full sm:w-64">
+        <div className="card grid gap-3 bg-surface-alt/40 p-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="min-w-0">
+            <label className="field-label" htmlFor="centre-pincode-input">Pincode (Nearest First)</label>
+            <input
+              id="centre-pincode-input"
+              inputMode="numeric"
+              maxLength={6}
+              className="field-input font-mono"
+              placeholder="e.g. 600100"
+              value={pincode}
+              onChange={(e) => setPincode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+            />
+          </div>
+          <div className="min-w-0">
+            <SearchableSelect
+              label="Crop Accepted"
+              options={[allCropsLabel, ...cropOptions]}
+              value={crop || allCropsLabel}
+              onChange={(v) => setCrop(v === allCropsLabel ? '' : v)}
+            />
+          </div>
+          <div className="min-w-0">
             <SearchableSelect
               label={t('centreSchedules.districtLabel')}
               options={[allDistrictsLabel, ...districts]}
@@ -164,13 +263,13 @@ export default function CentreSchedules() {
               onChange={(v) => setDistrict(v === allDistrictsLabel ? '' : v)}
             />
           </div>
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-0">
             <label className="field-label">{t('centreSchedules.searchLabel')}</label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
               <input
                 className="field-input pl-9"
-                placeholder="Search by centre or village name..."
+                placeholder="Centre, village, or pincode..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
@@ -178,8 +277,25 @@ export default function CentreSchedules() {
           </div>
         </div>
 
+        {pincodeError && (
+          <p className="mt-2 rounded border border-danger/30 bg-danger-light px-3 py-2 text-small font-semibold text-danger">
+            {pincodeError}
+          </p>
+        )}
+
+        {originInfo && !pincodeError && (
+          <p className="mt-3 inline-flex flex-wrap items-center gap-2 rounded border border-border bg-primary-light/60 px-3 py-1.5 text-small font-semibold text-primary">
+            <MapPin className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span>
+              Sorted nearest to <strong>{originInfo.pincode}</strong> ({originInfo.area}, {originInfo.district})
+              {crop ? ` · Only centres accepting ${crop}` : ''}
+            </span>
+          </p>
+        )}
+
         <p className="mt-3 text-small font-semibold text-muted">
-          {centres.length} {t('centreSchedules.centresCount')}
+          {filtered.length} {t('centreSchedules.centresCount')}
+          {crop ? ` accepting ${crop}` : ''}
           {filtered.length < centres.length ? ` · ${t('centreSchedules.showingFirst')} ${filtered.length}` : ''}
         </p>
 

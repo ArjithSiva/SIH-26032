@@ -53,7 +53,7 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
     // visible for window.print() below, so its entrance can't depend on an
     // IntersectionObserver actually firing before the user hits print.
     <MotionDiv
-      className="mt-4 overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card print:shadow-none"
+      className="mt-4 overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card print:shadow-none"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
@@ -99,7 +99,7 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
         <div className="my-4 -mx-5 border-t-2 border-dashed border-border-strong" />
 
         <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-          <div className="flex h-[200px] w-[200px] flex-shrink-0 items-center justify-center rounded border-2 border-ink bg-white p-1.5">
+          <div className="flex h-[200px] w-[200px] flex-shrink-0 items-center justify-center rounded border border-border-strong bg-white p-1.5">
             {qrDataUrl ? (
               <img src={qrDataUrl} alt={t('qrGatePass.qrAlt')} width={188} height={188} />
             ) : (

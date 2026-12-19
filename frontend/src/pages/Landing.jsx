@@ -133,7 +133,7 @@ export default function Landing() {
 
           {/* Tactile Gate Pass Preview Card */}
           <AnimatedContent distance={22} delay={0.2}>
-            <div className="overflow-hidden rounded-lg border-2 border-ink bg-surface text-ink shadow-card-hover">
+            <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-ink shadow-card-hover">
               <div className="flex items-center justify-between bg-surface-alt px-4 py-3 border-b border-border">
                 <div>
                   <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Live Token Format</p>
@@ -280,7 +280,7 @@ export default function Landing() {
 
         <div className="mt-7 grid gap-5 md:grid-cols-2">
           <AnimatedContent delay={0.05}>
-            <div className="card card-hover h-full border-t-4 border-t-primary">
+            <div className="card card-hover h-full">
               <span className="badge bg-primary-light text-primary">{t('landing.channels.ch1Badge')}</span>
               <h3 className="mt-3 text-h3">{t('landing.channels.ch1Title')}</h3>
               <p className="mt-2 text-p2 text-muted">
@@ -293,7 +293,7 @@ export default function Landing() {
           </AnimatedContent>
 
           <AnimatedContent delay={0.12}>
-            <div className="card card-hover h-full border-t-4 border-t-accent">
+            <div className="card card-hover h-full">
               <span className="badge bg-accent-light text-accent">{t('landing.channels.ch2Badge')}</span>
               <h3 className="mt-3 text-h3">{t('landing.channels.ch2Title')}</h3>
               <p className="mt-2 text-p2 text-muted">

@@ -79,7 +79,7 @@ export default function OfficerLogin() {
           </button>
         </form>
         <p className="mt-4 text-p2 text-muted">
-          <Link to="/staff/login" className="text-primary underline">{t('officerLogin.stateAdminLoginLink')}</Link>
+          <Link to="/staff/login" className="text-primary font-semibold no-underline hover:opacity-80">{t('officerLogin.stateAdminLoginLink')}</Link>
         </p>
       </MotionDiv>
       </div>

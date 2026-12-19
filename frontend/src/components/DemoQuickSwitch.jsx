@@ -41,7 +41,7 @@ export default function DemoQuickSwitch() {
       className="fixed z-40"
     >
       {open ? (
-        <div className="w-64 overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card-hover">
+        <div className="w-64 overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card-hover">
           <div className="flex items-center justify-between bg-accent px-3 py-2 text-white">
             <span className="text-[12px] font-bold uppercase tracking-wider">SIH Judge Switch</span>
             <button

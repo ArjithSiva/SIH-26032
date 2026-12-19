@@ -56,17 +56,17 @@ export default function MyBookings() {
           <SkeletonGrid count={3} className="grid gap-4 sm:grid-cols-3" />
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="card border-t-4 border-t-primary">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">Active Tokens</p>
-              <p className="mt-1.5 text-[28px] font-bold text-primary"><CountUp to={active.length} /></p>
+              <p className="mt-1.5 font-mono text-[24px] font-bold tabular-nums text-primary sm:text-[26px]"><CountUp to={active.length} /></p>
             </div>
-            <div className="card border-t-4 border-t-accent">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">Completed Deliveries</p>
-              <p className="mt-1.5 text-[28px] font-bold text-ink"><CountUp to={completedCount} /></p>
+              <p className="mt-1.5 font-mono text-[24px] font-bold tabular-nums text-ink sm:text-[26px]"><CountUp to={completedCount} /></p>
             </div>
-            <div className="card border-t-4 border-t-border-strong">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">Total Est. Value</p>
-              <p className="mt-1.5 font-mono text-[24px] font-bold text-primary"><CountUp to={totalEstValue} prefix="₹" /></p>
+              <p className="mt-1.5 break-words font-mono text-[20px] font-bold tabular-nums text-primary sm:text-[22px]"><CountUp to={totalEstValue} prefix="₹" /></p>
             </div>
           </div>
         )}
@@ -111,7 +111,7 @@ function BookingCard({ booking: b }) {
   return (
     <Link
       to={`/farmer/track/${b.token}`}
-      className="card card-hover block border-l-4 border-l-primary hover:border-l-accent-bright"
+      className="card card-hover block"
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">

@@ -1,12 +1,11 @@
 import { useEffect } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Bell, CheckCircle2, Download, LogOut, Menu, X } from 'lucide-react';
+import { Download, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import { useUI } from '../context/UIContext.jsx';
-import { useSocket } from '../context/SocketContext.jsx';
 import UtilityBar from './UtilityBar.jsx';
 import logo from '../assets/harvq-logo.svg';
 
@@ -81,26 +80,10 @@ export default function Navbar() {
   const { session, logout } = useAuth();
   const { t } = useLanguage();
   const { isStandalone, triggerInstall } = usePWA();
-  const { mobileDrawerOpen: drawerOpen, setMobileDrawerOpen: setDrawerOpen, openNotifications } = useUI();
-  const { feed } = useSocket();
+  const { mobileDrawerOpen: drawerOpen, setMobileDrawerOpen: setDrawerOpen } = useUI();
   const navigate = useNavigate();
 
   const closeDrawer = () => setDrawerOpen(false);
-
-  const unreadCount = (() => {
-    try {
-      const clearedAt = Number(localStorage.getItem('harvq-sim-notifications-cleared-at') || 0);
-      const raw = localStorage.getItem('harvq-sim-notifications-dismissed-ids');
-      const dismissed = new Set(Array.isArray(raw ? JSON.parse(raw) : []) ? JSON.parse(raw || '[]') : []);
-      return feed.filter((n) => {
-        if (n._id && dismissed.has(n._id)) return false;
-        const ts = new Date(n.createdAt).getTime();
-        return Number.isNaN(ts) || ts > clearedAt;
-      }).length;
-    } catch {
-      return feed.length;
-    }
-  })();
 
   // Lock body scroll & dismiss on Escape while mobile drawer is open.
   useEffect(() => {
@@ -256,7 +239,7 @@ export default function Navbar() {
                 paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
                 paddingRight: 'max(1rem, env(safe-area-inset-right))',
               }}
-              className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[82vw] max-w-xs flex-col border-l border-border bg-surface pl-4 shadow-card-hover lg:hidden"
+              className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[min(86vw,20rem)] flex-col overflow-x-hidden border-l border-border bg-surface pl-4 shadow-card-hover lg:hidden"
             >
               {/* Drawer Header (pinned) */}
               <div className="flex shrink-0 items-center justify-between border-b border-border pb-3">
@@ -315,36 +298,19 @@ export default function Navbar() {
                         </NavLink>
                       </motion.div>
                     ))}
-                    <button
-                      type="button"
-                      onClick={() => openNotifications()}
-                      className="flex w-full items-center justify-between gap-2 rounded-lg px-3.5 py-2.5 text-left text-p2 font-bold text-ink transition-colors hover:bg-surface-alt hover:text-primary"
-                    >
-                      <span className="inline-flex items-center gap-2">
-                        <Bell className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
-                        <span>{t('notificationSimulator.button')}</span>
-                      </span>
-                      {unreadCount > 0 && (
-                        <span className="grid min-w-[20px] place-items-center rounded-full bg-accent-bright px-1.5 py-0.5 font-mono text-[11px] font-bold leading-none text-ink">
-                          {unreadCount > 99 ? '99+' : unreadCount}
-                        </span>
-                      )}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        closeDrawer();
-                        triggerInstall();
-                      }}
-                      className="mt-1 flex w-full items-center gap-2 rounded-lg border border-primary/30 bg-primary-light/70 px-3.5 py-2.5 text-left text-p2 font-bold text-primary transition-colors hover:bg-primary-light"
-                    >
-                      {isStandalone ? (
-                        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      ) : (
+                    {!isStandalone && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          closeDrawer();
+                          triggerInstall();
+                        }}
+                        className="mt-1 flex w-full min-w-0 items-center gap-2 rounded-lg border border-border-strong bg-primary-light/70 px-3.5 py-2.5 text-left text-p2 font-bold text-primary transition-colors hover:bg-primary-light"
+                      >
                         <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
-                      )}
-                      <span>{isStandalone ? t('home.cta.installApp.installed') : t('home.cta.installApp.label')}</span>
-                    </button>
+                        <span className="truncate">{t('home.cta.installApp.label')}</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </nav>

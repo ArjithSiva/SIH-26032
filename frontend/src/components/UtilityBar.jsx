@@ -10,7 +10,7 @@ export default function UtilityBar() {
     <div className="border-b-2 border-accent-bright bg-primary text-small text-white/95">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-5 py-1.5">
         <span className="text-[11px] font-medium tracking-wide text-white/90">
-          SIH 26032 · Tamil Nadu DPC Smart Procurement Queue Demo
+          SIH 26032 · Tamil Nadu DPC Smart Procurement Queue
         </span>
         <div className="flex items-center gap-2.5">
           <AccessibilityMenu />

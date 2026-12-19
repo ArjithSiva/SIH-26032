@@ -9,6 +9,7 @@ const {
   listDistricts,
   listTaluks,
   listVillages,
+  getNearestCentres,
   getRecommendations,
 } = require('../controllers/centreController');
 const { requireAuth } = require('../middleware/auth');
@@ -22,6 +23,7 @@ router.get('/states', listStates);
 router.get('/districts', listDistricts);
 router.get('/taluks', listTaluks);
 router.get('/villages', listVillages);
+router.get('/nearest', getNearestCentres);
 router.get('/recommendations', getRecommendations);
 router.get('/', listCentres);
 router.get('/:id', getCentre);

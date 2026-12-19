@@ -458,7 +458,7 @@ export default function AgriAI() {
 
             {recResult && (
               <div className="space-y-5">
-                <div className="card border-l-4 border-l-primary">
+                <div className="card">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h2 className="text-h3">AI Agronomist Summary ({recResult.season?.name})</h2>
                     <span className="badge bg-primary-light font-mono text-[11px] text-primary">
@@ -470,7 +470,7 @@ export default function AgriAI() {
 
                 <div className="grid gap-4 md:grid-cols-3">
                   {(recResult.recommendations || []).slice(0, 6).map((c) => (
-                    <div key={c.crop} className="card card-hover border-t-4 border-t-primary">
+                    <div key={c.crop} className="card card-hover">
                       <div className="flex items-center justify-between gap-2">
                         <h3 className="text-h3 text-ink">{c.crop}</h3>
                         <span className="badge bg-accent-light font-mono text-accent">Score {c.score}</span>
@@ -499,7 +499,7 @@ export default function AgriAI() {
         {/* TAB 2: Rain-Risk Advisor & Bag Estimator */}
         {activeTab === 'weather' && (
           <div className="space-y-5">
-            <div className="card border-t-4 border-t-accent">
+            <div className="card">
               <h2 className="text-h3">Yield &amp; Official MSP Payout Estimator</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
                 <div>
@@ -749,15 +749,15 @@ export default function AgriAI() {
             ) : insights ? (
               <>
                 <div className="grid gap-4 sm:grid-cols-3">
-                  <div className="card border-t-4 border-t-primary">
+                  <div className="card">
                     <p className="text-small-strong uppercase text-muted">Open DPC Centres ({district})</p>
                     <p className="mt-1 text-[28px] font-bold text-primary">{insights.centreCount}</p>
                   </div>
-                  <div className="card border-t-4 border-t-accent">
+                  <div className="card">
                     <p className="text-small-strong uppercase text-muted">Active Queue Bookings</p>
                     <p className="mt-1 text-[28px] font-bold text-ink">{insights.activeBookingsStatewide}</p>
                   </div>
-                  <div className="card border-t-4 border-t-border-strong">
+                  <div className="card">
                     <p className="text-small-strong uppercase text-muted">Avg. Processing Pace</p>
                     <p className="mt-1 font-mono text-[24px] font-bold text-primary">~{insights.estMinutesPerFarmer} min/farmer</p>
                   </div>

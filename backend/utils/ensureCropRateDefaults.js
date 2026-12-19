@@ -1,12 +1,5 @@
 const mongoose = require('mongoose');
-
-// Same canonical rates seed/seedData.js uses for a brand-new database - the
-// only crops this app has ever shipped with a known official rate for.
-const KNOWN_DEFAULTS = {
-  Paddy: { unit: 'bag', unitWeightKg: 50, ratePerUnit: 1075 },
-  Maize: { unit: 'bag', unitWeightKg: 50, ratePerUnit: 985 },
-  Groundnut: { unit: 'bag', unitWeightKg: 50, ratePerUnit: 2910 },
-};
+const { KNOWN_DEFAULTS } = require('../data/cropCatalog');
 
 /**
  * Runs once at server startup (see server.js). `upsertCropRate` used to

@@ -12,6 +12,7 @@ const centreSchema = new mongoose.Schema(
     district: { type: String, required: true, trim: true }, // TNCSC "Region Name"
     taluk: { type: String, trim: true },
     village: { type: String, trim: true }, // TNCSC "Village Name" - the DPC's actual location
+    pincode: { type: String, trim: true, default: null },
     address: { type: String, trim: true },
     location: {
       latitude: Number,
@@ -92,6 +93,7 @@ const centreSchema = new mongoose.Schema(
 );
 
 centreSchema.index({ district: 1, taluk: 1 });
+centreSchema.index({ pincode: 1 });
 
 centreSchema.virtual('supportedCrops').get(function supportedCrops() {
   return (this.crops || []).map((c) => c.name);

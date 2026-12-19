@@ -114,15 +114,15 @@ export default function FarmerLogin() {
         )}
 
         <p className="mt-4 text-p2 text-muted">
-          {t('farmerLogin.newFarmer')} <Link to="/farmer/register" className="text-primary underline">{t('farmerLogin.registerHere')}</Link>
+          {t('farmerLogin.newFarmer')} <Link to="/farmer/register" className="text-primary font-semibold no-underline hover:opacity-80">{t('farmerLogin.registerHere')}</Link>
         </p>
 
         <div className="mt-6 border-t border-border pt-4 text-center text-p2">
           <p className="font-bold text-ink">{t('home.help.heading')}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link to="/about" className="text-primary underline">{t('nav.about')}</Link>
-            <Link to="/centres/schedules" className="text-primary underline">{t('home.help.centres')}</Link>
-            <a href="tel:1800XXXXXXX" className="text-primary underline">{t('home.help.contact')}</a>
+            <Link to="/about" className="text-primary font-semibold no-underline hover:opacity-80">{t('nav.about')}</Link>
+            <Link to="/centres/schedules" className="text-primary font-semibold no-underline hover:opacity-80">{t('home.help.centres')}</Link>
+            <a href="tel:1800XXXXXXX" className="text-primary font-semibold no-underline hover:opacity-80">{t('home.help.contact')}</a>
           </div>
         </div>
       </MotionDiv>

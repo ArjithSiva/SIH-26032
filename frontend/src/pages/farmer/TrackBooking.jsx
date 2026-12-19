@@ -197,7 +197,7 @@ export default function TrackBooking() {
       <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
 
       {/* Tactile Option A Header Card */}
-      <MotionDiv className="overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card" {...sectionMotion}>
+      <MotionDiv className="overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card" {...sectionMotion}>
         <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-6 py-4 text-white">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-widest text-accent-light">Live Procurement Token</p>
@@ -340,7 +340,7 @@ export default function TrackBooking() {
         {/* Right: Crop Value + Payment Status */}
         <div className="space-y-5">
           {booking.crop && (
-            <div className="card border-t-4 border-t-primary">
+            <div className="card">
               <h2 className="text-small-strong uppercase tracking-wider text-muted">{t('trackBooking.valueHeading')}</h2>
               <p className="mt-2 text-p2 text-ink">
                 <strong>{booking.quantity ?? booking.plannedQuantity ?? '—'} {booking.unit || ''}{(booking.quantity ?? booking.plannedQuantity) === 1 ? '' : 's'}</strong>{' '}
@@ -354,7 +354,7 @@ export default function TrackBooking() {
             </div>
           )}
 
-          <div className="card border-t-4 border-t-accent">
+          <div className="card">
             <h2 className="text-small-strong uppercase tracking-wider text-muted">{t('trackBooking.paymentHeading')}</h2>
             <div className="mt-3 flex items-center justify-between gap-2">
               <StatusBadge status={booking.paymentStatus} />

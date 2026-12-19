@@ -4,22 +4,89 @@ const Booking = require('../models/Booking');
 const { generateCentrePrefix } = require('../utils/centrePrefix');
 const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
 const { DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
+const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
+
+function escapeRegex(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function attachDistanceAndSort(centres, origin) {
+  return centres
+    .map((c) => {
+      const obj = typeof c.toObject === 'function' ? c.toObject({ virtuals: true }) : { ...c };
+      const lat = obj.location?.latitude;
+      const lng = obj.location?.longitude;
+      const distanceKm =
+        Number.isFinite(lat) && Number.isFinite(lng)
+          ? haversineKm(origin.lat, origin.lng, lat, lng)
+          : null;
+      return { ...obj, distanceKm };
+    })
+    .sort((a, b) => {
+      if (a.distanceKm == null && b.distanceKm == null) return 0;
+      if (a.distanceKm == null) return 1;
+      if (b.distanceKm == null) return -1;
+      return a.distanceKm - b.distanceKm;
+    });
+}
 
 async function listCentres(req, res) {
   try {
-    const { state, district, taluk, village, crop, ids } = req.query;
+    const { state, district, taluk, village, crop, ids, pincode } = req.query;
     const filter = { isActive: true };
     if (state) filter.state = state;
     if (district) filter.district = district;
     if (taluk) filter.taluk = taluk;
     if (village) filter.village = village;
-    if (crop) filter['crops.name'] = crop;
+    if (crop) filter['crops.name'] = new RegExp(`^${escapeRegex(String(crop).trim())}$`, 'i');
     if (ids) filter._id = { $in: String(ids).split(',').filter(Boolean) };
 
     const centres = await Centre.find(filter).sort({ village: 1, name: 1 });
+    if (pincode) {
+      const origin = resolvePincodeCoords(pincode);
+      if (origin) {
+        return res.json(attachDistanceAndSort(centres, origin));
+      }
+    }
     res.json(centres);
   } catch (err) {
     res.status(500).json({ message: 'Could not fetch centres', error: err.message });
+  }
+}
+
+// GET /api/centres/nearest?pincode=600100&crop=Paddy&limit=20
+// Resolves the pincode to (lat, lng), strictly filters centres that accept
+// `crop` when supplied, computes real Haversine distance in km, and sorts
+// nearest-to-farthest.
+async function getNearestCentres(req, res) {
+  try {
+    const { pincode, crop, limit } = req.query;
+    const origin = resolvePincodeCoords(pincode);
+    if (!origin) {
+      return res.status(400).json({
+        message: 'Please enter a valid 6-digit Tamil Nadu pincode (for example 600100).',
+      });
+    }
+
+    const filter = { isActive: true };
+    const cleanCrop = String(crop || '').trim();
+    if (cleanCrop) {
+      filter['crops.name'] = new RegExp(`^${escapeRegex(cleanCrop)}$`, 'i');
+    }
+
+    const centres = await Centre.find(filter);
+    const ranked = attachDistanceAndSort(centres, origin);
+    const maxItems = Math.min(Math.max(Number(limit) || 24, 1), 100);
+
+    return res.json({
+      pincode: origin.pincode,
+      origin,
+      crop: cleanCrop || null,
+      totalMatches: ranked.length,
+      centres: ranked.slice(0, maxItems),
+    });
+  } catch (err) {
+    return res.status(500).json({ message: 'Could not find nearest centres', error: err.message });
   }
 }
 
@@ -318,5 +385,6 @@ module.exports = {
   listDistricts,
   listTaluks,
   listVillages,
+  getNearestCentres,
   getRecommendations,
 };

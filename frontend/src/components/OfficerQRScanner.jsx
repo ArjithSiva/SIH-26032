@@ -143,7 +143,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
         role="dialog"
         aria-modal="true"
         aria-label={t('officerScanner.title')}
-        className="w-full max-w-md overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card-hover"
+        className="w-full max-w-md overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card-hover"
       >
         <div className="flex items-center justify-between bg-primary px-4 py-3 text-white">
           <div className="flex items-center gap-2">

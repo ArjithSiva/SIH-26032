@@ -5,8 +5,6 @@ import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import PwaManager from './components/PwaManager.jsx';
 import Footer from './components/Footer.jsx';
-import NotificationSimulatorPanel from './components/NotificationSimulatorPanel.jsx';
-import DemoQuickSwitch from './components/DemoQuickSwitch.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { SkeletonCard } from './components/Skeleton.jsx';
 import usePageTitle from './hooks/usePageTitle.js';
@@ -49,7 +47,7 @@ function AppShell() {
 
   return (
     <MotionConfig reducedMotion={prefs.reduceMotion ? 'always' : 'user'}>
-      <div className="flex min-h-screen flex-col bg-paper">
+      <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <Navbar />
         <PwaManager />
@@ -94,8 +92,6 @@ function AppShell() {
           </AnimatePresence>
         </main>
         <Footer />
-        <DemoQuickSwitch />
-        <NotificationSimulatorPanel />
       </div>
     </MotionConfig>
   );

@@ -33,16 +33,16 @@ export default function Footer() {
             </div>
             <p className="mt-2 max-w-md">{t('footer.tagline')}</p>
             <div className="mt-2 flex flex-wrap gap-4">
-              <Link to="/welcome" className="underline hover:text-primary">Overview</Link>
-              <Link to="/about" className="underline hover:text-primary">{t('nav.about')}</Link>
-              <Link to="/centres/schedules" className="underline hover:text-primary">{t('nav.centres')}</Link>
-              <Link to="/ivr" className="underline hover:text-primary">IVR Simulator</Link>
+              <Link to="/welcome" className="font-semibold text-ink no-underline transition-colors hover:text-primary">Overview</Link>
+              <Link to="/about" className="font-semibold text-ink no-underline transition-colors hover:text-primary">{t('nav.about')}</Link>
+              <Link to="/centres/schedules" className="font-semibold text-ink no-underline transition-colors hover:text-primary">{t('nav.centres')}</Link>
+              <Link to="/ivr" className="font-semibold text-ink no-underline transition-colors hover:text-primary">Keypad IVR Voice</Link>
             </div>
           </div>
           <div>
             <p className="text-p2-medium text-ink">{t('footer.contactHeading')}</p>
-            <p className="mt-1">SIH 2026 Problem Statement 26032 — Prototype Demo</p>
-            <p>Simulated OTP, DBT &amp; IVR channels for evaluation only.</p>
+            <p className="mt-1">SIH 2026 Problem Statement 26032 · Tamil Nadu DPC Procurement</p>
+            <p>OTP, DBT &amp; IVR channels are provided for queue workflow evaluation.</p>
             <p className="mt-1">{t('footer.department')}</p>
           </div>
           <div>
@@ -51,8 +51,8 @@ export default function Footer() {
             <p>{t('footer.lastUpdated')}: {formatDateSafely(new Date(), lang === 'en' ? 'en-IN' : lang)}</p>
             {/* Subtle staff portal links — intentionally kept out of the main public/farmer navbar */}
             <div className="mt-3 flex flex-wrap gap-3 border-t border-border pt-2 text-[11px]">
-              <Link to="/officer/login" className="text-muted underline hover:text-primary">Officer Login</Link>
-              <Link to="/staff/login" className="text-muted underline hover:text-primary">State Admin</Link>
+              <Link to="/officer/login" className="font-semibold text-muted no-underline transition-colors hover:text-primary">Officer Login</Link>
+              <Link to="/staff/login" className="font-semibold text-muted no-underline transition-colors hover:text-primary">State Admin</Link>
             </div>
           </div>
         </div>

@@ -9,9 +9,12 @@ const mongoose = require('mongoose');
 const cropRateSchema = new mongoose.Schema(
   {
     crop: { type: String, required: true, unique: true, trim: true },
+    cropCode: { type: String, trim: true, uppercase: true, default: null },
     unit: { type: String, trim: true, default: 'bag' },
     ratePerUnit: { type: Number, required: true },
     unitWeightKg: { type: Number, default: null },
+    maxMoisturePct: { type: Number, default: null },
+    baggingRule: { type: String, trim: true, default: null },
     state: { type: String, default: 'Tamil Nadu' },
     effectiveFrom: { type: Date, default: Date.now },
   },

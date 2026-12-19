@@ -167,7 +167,7 @@ export default function BookSlot() {
 
       <div className="grid items-start gap-6 lg:grid-cols-[1.35fr_0.85fr]">
         {/* Left: Active Booking Step */}
-        <MotionDiv className="card space-y-5 border-t-4 border-t-primary" {...sectionMotion}>
+        <MotionDiv className="card space-y-5" {...sectionMotion}>
           {error && <p className="rounded border border-danger bg-danger-light px-3 py-2 text-p2 font-medium text-danger">{error}</p>}
 
           {stage === 'crop' && (
@@ -472,7 +472,7 @@ export default function BookSlot() {
                 <h2 className="text-h3">Review &amp; Confirm Booking</h2>
                 <p className="text-small text-muted">{t('bookSlot.confirm.pleaseConfirm')}</p>
               </div>
-              <div className="rounded-lg border-2 border-ink bg-paper p-5">
+              <div className="rounded-lg border border-border-strong bg-paper p-5">
                 <div className="flex flex-wrap items-start justify-between gap-2">
                   <div>
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Selected Centre</p>
@@ -511,7 +511,7 @@ export default function BookSlot() {
         </MotionDiv>
 
         {/* Right: Sticky Live MSP & Booking Summary Panel */}
-        <aside className="card space-y-4 border-t-4 border-t-accent lg:sticky lg:top-24">
+        <aside className="card space-y-4 lg:sticky lg:top-24">
           <h2 className="text-small-strong uppercase tracking-wider text-accent">Live Booking Summary</h2>
           <dl className="space-y-2.5 text-p2">
             <div className="flex justify-between gap-2">

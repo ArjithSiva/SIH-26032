@@ -10,6 +10,8 @@ import {
 const require = createRequire(import.meta.url);
 const schemas = require('../../backend/validators/schemas.js');
 const { cropCode, dateCompact } = require('../../backend/utils/tokenGenerator.js');
+const { resolvePincodeCoords, haversineKm } = require('../../backend/utils/pincodeGeo.js');
+const { CROP_CATALOG } = require('../../backend/data/cropCatalog.js');
 const tnCrops = require('../../backend/data/tnCrops.json');
 
 describe('Backend zod validators (schemas.js)', () => {
@@ -205,5 +207,32 @@ describe('Offline Gate Pass cache isolation (offlineCache.js)', () => {
     expect(loadOfflineGatePass('TNJ-001-20260908-PADDY-S1-Q01')).toBeNull();
     expect(localStorage.getItem('siteLang')).toBe('ta');
     expect(globalThis.caches.delete).toHaveBeenCalledWith('harvq-api-read-only');
+  });
+});
+
+describe('Expanded crop catalog & pincode distance helpers', () => {
+  it('ships 12 unique crops with valid codes and positive MSP rates', () => {
+    expect(CROP_CATALOG.length).toBeGreaterThanOrEqual(12);
+    const codes = new Set(CROP_CATALOG.map((c) => c.cropCode));
+    expect(codes.size).toBe(CROP_CATALOG.length);
+    for (const c of CROP_CATALOG) {
+      expect(c.ratePerUnit).toBeGreaterThan(0);
+      expect(c.unitWeightKg).toBe(50);
+    }
+  });
+
+  it('resolves Chennai pincode 600100 accurately and ranks nearby hubs closer than Thanjavur', () => {
+    const origin = resolvePincodeCoords('600100');
+    expect(origin).not.toBeNull();
+    expect(origin.precision).toBe('exact');
+    expect(origin.district).toBe('Chennai');
+
+    const distSholinganallur = haversineKm(origin.lat, origin.lng, 12.9010, 80.2279);
+    const distTambaram = haversineKm(origin.lat, origin.lng, 12.9249, 80.1000);
+    const distThanjavur = haversineKm(origin.lat, origin.lng, 10.7870, 79.1378);
+
+    expect(distSholinganallur).toBeLessThan(10);
+    expect(distTambaram).toBeLessThan(15);
+    expect(distSholinganallur).toBeLessThan(distThanjavur);
   });
 });

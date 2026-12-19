@@ -314,7 +314,7 @@ function CentreSettingsPanel({ centreId, t }) {
             </div>
           ))}
         </div>
-        <button type="button" onClick={addCropRow} className="mt-2 text-p2 text-primary underline">+ {t('officerDashboard.settings.addCrop')}</button>
+        <button type="button" onClick={addCropRow} className="mt-2 text-p2 text-primary font-semibold no-underline hover:opacity-80">+ {t('officerDashboard.settings.addCrop')}</button>
       </div>
 
       <button type="submit" disabled={saving} className="btn-primary w-full">

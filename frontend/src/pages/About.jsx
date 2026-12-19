@@ -149,7 +149,7 @@ export default function About() {
           <div className="mt-7 grid gap-5 md:grid-cols-3">
             {PILLARS.map((p, idx) => (
               <AnimatedContent key={p.num} delay={idx * 0.06}>
-                <div className="card card-hover h-full border-t-4 border-t-primary">
+                <div className="card card-hover h-full">
                   <span className="font-mono text-small-strong text-accent">{p.num}</span>
                   <h3 className="mt-2 text-h3">{p.title}</h3>
                   <p className="mt-2 text-p2 text-muted">{p.body}</p>

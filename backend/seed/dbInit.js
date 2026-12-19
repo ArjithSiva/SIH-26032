@@ -11,8 +11,10 @@ const Booking = require('../models/Booking');
 const { ensureSlotsForDate } = require('../utils/slotGenerator');
 const { buildToken } = require('../utils/tokenGenerator');
 const { loadDpcCentres } = require('../utils/loadDpcCentres');
-const { ensureCentreDefaults } = require('../utils/ensureCentreDefaults');
+const { ensureCentreDefaults, DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
 const { ensureCropRateDefaults } = require('../utils/ensureCropRateDefaults');
+const { CROP_CATALOG } = require('../data/cropCatalog');
+const { PROCUREMENT_HUBS } = require('./data/procurementHubs');
 
 const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
 
@@ -113,18 +115,65 @@ async function main() {
 
   await connectDB();
 
-  // 1. Official crop rates (upsert, non-destructive)
+  // 1. Official crop rates (12 crops, idempotent upsert)
   await Promise.all(
-    [
-      { crop: 'Paddy', unit: 'bag', unitWeightKg: 50, ratePerUnit: 1075 },
-      { crop: 'Maize', unit: 'bag', unitWeightKg: 50, ratePerUnit: 985 },
-      { crop: 'Groundnut', unit: 'bag', unitWeightKg: 50, ratePerUnit: 2910 },
-    ].map((r) => CropRate.findOneAndUpdate({ crop: r.crop }, { $setOnInsert: r }, { upsert: true }))
+    CROP_CATALOG.map((r) =>
+      CropRate.findOneAndUpdate(
+        { crop: r.crop },
+        {
+          $setOnInsert: {
+            crop: r.crop,
+            ratePerUnit: r.ratePerUnit,
+            unit: r.unit,
+            unitWeightKg: r.unitWeightKg,
+          },
+          $set: {
+            cropCode: r.cropCode,
+            maxMoisturePct: r.maxMoisturePct,
+            baggingRule: r.baggingRule,
+          },
+        },
+        { upsert: true }
+      )
+    )
   );
   await ensureCropRateDefaults();
 
-  // 2. 874 TNCSC DPC centres + schema defaults backfill
+  // 2. 873 TNCSC DPC centres + 20 diverse multi-crop procurement hubs (idempotent)
   await loadDpcCentres({ force: forceCentres });
+  const defaultOfficerHash = await bcrypt.hash(DEFAULT_OFFICER_PASSWORD, 10);
+  await Promise.all(
+    PROCUREMENT_HUBS.map((hub) =>
+      Centre.findOneAndUpdate(
+        { codePrefix: hub.codePrefix },
+        {
+          $set: {
+            name: hub.name,
+            state: 'Tamil Nadu',
+            district: hub.district,
+            taluk: hub.taluk,
+            village: hub.village,
+            pincode: hub.pincode,
+            address: hub.address,
+            location: hub.location,
+            openingTime: hub.openingTime,
+            closingTime: hub.closingTime,
+            capacityPerSlot: hub.capacityPerSlot,
+            crops: hub.crops,
+            dpcStatus: 'Open',
+            isActive: true,
+          },
+          $setOnInsert: {
+            codePrefix: hub.codePrefix,
+            slotDurationMinutes: 60,
+            officerPasswordHash: defaultOfficerHash,
+            mustChangeOfficerPassword: true,
+          },
+        },
+        { upsert: true }
+      )
+    )
+  );
   await ensureCentreDefaults();
 
   // 3. State admin account (never overwrites an existing password)

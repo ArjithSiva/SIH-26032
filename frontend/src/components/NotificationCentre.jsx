@@ -95,7 +95,7 @@ export default function NotificationCentre({
             type="button"
             disabled={clearing}
             onClick={handleClear}
-            className="text-small text-danger underline"
+            className="text-small text-danger font-semibold no-underline hover:opacity-80"
           >
             {clearing ? t('notificationCentre.clearing') : t('notificationCentre.clear')}
           </button>

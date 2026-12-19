@@ -49,19 +49,19 @@ export default function PaymentStatus() {
           <SkeletonGrid count={3} className="grid gap-4 sm:grid-cols-3" />
         ) : (
           <div className="grid gap-4 sm:grid-cols-3">
-            <div className="card border-t-4 border-t-accent">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPending')}</p>
-              <p className="mt-1.5 font-mono text-[24px] font-bold text-accent"><CountUp to={pendingAmt} prefix="₹" /></p>
+              <p className="mt-1.5 break-words font-mono text-[20px] font-bold tabular-nums text-accent sm:text-[22px]"><CountUp to={pendingAmt} prefix="₹" /></p>
               <p className="mt-1 text-small text-muted">{pending.length} booking(s)</p>
             </div>
-            <div className="card border-t-4 border-t-primary">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPaid')}</p>
-              <p className="mt-1.5 font-mono text-[24px] font-bold text-primary"><CountUp to={paidAmt} prefix="₹" /></p>
+              <p className="mt-1.5 break-words font-mono text-[20px] font-bold tabular-nums text-primary sm:text-[22px]"><CountUp to={paidAmt} prefix="₹" /></p>
               <p className="mt-1 text-small text-muted">{completed.length} booking(s)</p>
             </div>
-            <div className="card border-t-4 border-t-border-strong">
+            <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">Total Records</p>
-              <p className="mt-1.5 text-[28px] font-bold text-ink"><CountUp to={bookings.length} /></p>
+              <p className="mt-1.5 font-mono text-[24px] font-bold tabular-nums text-ink sm:text-[26px]"><CountUp to={bookings.length} /></p>
             </div>
           </div>
         )}
@@ -98,7 +98,7 @@ export default function PaymentStatus() {
                   {pending.map((b) => (
                     <tr key={b._id} className="hover:bg-paper">
                       <td className="px-4 py-3 font-mono text-small-strong text-primary">
-                        <Link to={`/farmer/track/${b.token}`} className="hover:underline">{b.token}</Link>
+                        <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">{b.token}</Link>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-ink">{b.centre?.name}</div>
@@ -136,7 +136,7 @@ export default function PaymentStatus() {
                   {completed.map((b) => (
                     <tr key={b._id} className="hover:bg-paper">
                       <td className="px-4 py-3 font-mono text-small-strong text-primary">
-                        <Link to={`/farmer/track/${b.token}`} className="hover:underline">{b.token}</Link>
+                        <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">{b.token}</Link>
                       </td>
                       <td className="px-4 py-3">
                         <div className="font-semibold text-ink">{b.centre?.name}</div>

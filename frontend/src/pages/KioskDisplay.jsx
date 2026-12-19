@@ -114,19 +114,19 @@ export default function KioskDisplay() {
       {/* KPI Strip */}
       {data?.summary && (
         <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
-          <div className="card border-t-4 border-t-primary text-center">
+          <div className="card text-center">
             <p className="text-small-strong uppercase text-muted">Total Booked</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-primary">{data.summary.totalBooked}</p>
           </div>
-          <div className="card border-t-4 border-t-accent text-center">
+          <div className="card text-center">
             <p className="text-small-strong uppercase text-muted">Now Serving</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-accent">{data.summary.processing}</p>
           </div>
-          <div className="card border-t-4 border-t-border-strong text-center">
+          <div className="card text-center">
             <p className="text-small-strong uppercase text-muted">Waiting</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-ink">{data.summary.waiting}</p>
           </div>
-          <div className="card border-t-4 border-t-primary text-center">
+          <div className="card text-center">
             <p className="text-small-strong uppercase text-muted">Completed</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-primary">{data.summary.completed}</p>
           </div>

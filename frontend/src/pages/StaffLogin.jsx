@@ -69,7 +69,7 @@ export default function StaffLogin() {
           {t('staffLogin.demoAccountNotice')}
         </p>
         <p className="mt-3 text-p2 text-muted">
-          {t('staffLogin.lookingForOfficerLogin')} <Link to="/officer/login" className="text-primary underline">{t('staffLogin.goHere')}</Link>
+          {t('staffLogin.lookingForOfficerLogin')} <Link to="/officer/login" className="text-primary font-semibold no-underline hover:opacity-80">{t('staffLogin.goHere')}</Link>
         </p>
       </MotionDiv>
       </div>
