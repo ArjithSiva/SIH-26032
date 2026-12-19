@@ -26,7 +26,11 @@ export default function IVRSimulator() {
   const [mobileNumber, setMobileNumber] = useState('');
   const [connected, setConnected] = useState(false);
   const [farmer, setFarmer] = useState(null);
+  const ivrTokenRef = useRef('');
   const [lang, setLang] = useState('en');
+
+  const ivrAuthHeaders = () =>
+    ivrTokenRef.current ? { Authorization: `Bearer ${ivrTokenRef.current}` } : {};
   const [step, setStep] = useState('idle'); // idle -> language_select -> main_menu -> ...
   const [promptText, setPromptText] = useState('');
   const [captionLog, setCaptionLog] = useState([]);
@@ -97,6 +101,7 @@ export default function IVRSimulator() {
     historyRef.current = [];
     try {
       const { data } = await api.get('/auth/farmer/lookup', { params: { mobileNumber } });
+      ivrTokenRef.current = data.ivrToken || '';
       setFarmer(data);
       setConnected(true);
       setLang(data.preferredLanguage || 'en');
@@ -159,12 +164,16 @@ export default function IVRSimulator() {
     setFlowData((f) => ({ ...f, slot }));
     try {
       const crop = flowData.centre.supportedCrops?.[0] || 'Paddy';
-      const { data: booking } = await api.post('/ivr/bookings', {
-        farmerId: farmer._id,
-        slotId: slot._id,
-        crop,
-        channel: 'ivr',
-      });
+      const { data: booking } = await api.post(
+        '/ivr/bookings',
+        {
+          farmerId: farmer._id,
+          slotId: slot._id,
+          crop,
+          channel: 'ivr',
+        },
+        { headers: ivrAuthHeaders() }
+      );
       setFlowData((f) => ({ ...f, booking }));
       setStep('booking_confirmed');
       await playPrompt('booking_confirmed');
@@ -176,13 +185,13 @@ export default function IVRSimulator() {
   }
 
   async function checkTokenStatus() {
-    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`, { headers: ivrAuthHeaders() });
     if (!data.length) {
       speak('You have no bookings yet.');
       return;
     }
     const latest = data[0];
-    const { data: detail } = await api.get(`/ivr/bookings/token/${latest.token}`);
+    const { data: detail } = await api.get(`/ivr/bookings/token/${latest.token}`, { headers: ivrAuthHeaders() });
     speak(
       `Your latest token is ${latest.token.split('').join(' ')}. ${
         detail.queue.aheadCount > 0
@@ -193,13 +202,13 @@ export default function IVRSimulator() {
   }
 
   async function checkProcurementStatus() {
-    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`, { headers: ivrAuthHeaders() });
     if (!data.length) return speak('You have no bookings yet.');
     speak(`Procurement stage: ${data[0].procurementStage.replace(/_/g, ' ')}.`);
   }
 
   async function checkPaymentStatus() {
-    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`);
+    const { data } = await api.get(`/ivr/bookings/farmer/${farmer._id}`, { headers: ivrAuthHeaders() });
     if (!data.length) return speak('You have no bookings yet.');
     const b = data[0];
     speak(
@@ -266,6 +275,7 @@ export default function IVRSimulator() {
   function endCall() {
     cancelSpeech();
     setConnected(false);
+    ivrTokenRef.current = '';
     setFarmer(null);
     setStep('idle');
     setCaptionLog([]);

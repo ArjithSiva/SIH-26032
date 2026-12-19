@@ -158,16 +158,27 @@ async function speak(req, res) {
   res.json({ audioContent, bhashiniConfigured: bhashiniConfigured() });
 }
 
+function getIvrFarmerId(req) {
+  return String(req.user?.farmerId || req.user?.id || '');
+}
+
 async function ivrCreateBooking(req, res) {
-  // Force channel server-side (cannot be spoofed via req.body.channel) and
-  // prevent unauthenticated IVR booking calls from writing bank details.
+  // Force channel server-side (cannot be spoofed via req.body.channel),
+  // prevent unauthenticated IVR booking calls from writing bank details, and
+  // enforce that the short-lived IVR session token owns the target farmerId.
   const { bankDetails, channel, ...rest } = req.body || {};
+  if (getIvrFarmerId(req) !== String(rest.farmerId || '')) {
+    return res.status(403).json({ message: 'IVR session token is not authorised for this farmer' });
+  }
   req.body = { ...rest, channel: 'ivr' };
   return createBooking(req, res);
 }
 
 async function ivrGetBookingsForFarmer(req, res) {
   try {
+    if (getIvrFarmerId(req) !== String(req.params.farmerId)) {
+      return res.status(403).json({ message: 'IVR session token is not authorised for this farmer' });
+    }
     const bookings = await Booking.find({ farmer: req.params.farmerId })
       .populate('centre', 'name district codePrefix')
       .sort({ createdAt: -1 });
@@ -183,6 +194,9 @@ async function ivrGetBookingByToken(req, res) {
       .populate('centre', 'name district codePrefix')
       .populate('farmer', 'name preferredLanguage');
     if (!booking) return res.status(404).json({ message: 'Token not found' });
+    if (String(booking.farmer?._id || booking.farmer) !== getIvrFarmerId(req)) {
+      return res.status(403).json({ message: 'IVR session token is not authorised for this booking' });
+    }
 
     const queueInfo = await computeQueueInfo(booking);
     return res.json({
