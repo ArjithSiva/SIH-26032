@@ -4,6 +4,8 @@ import api from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../components/motion.js';
+import BackToHomeButton from '../components/BackToHomeButton.jsx';
+import logo from '../assets/harvq-logo.svg';
 
 export default function StaffLogin() {
   const navigate = useNavigate();
@@ -31,9 +33,15 @@ export default function StaffLogin() {
   }
 
   return (
-    <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-gradient-to-br from-primary-light/40 to-[#EEF7FB] px-5 py-12">
-      <MotionDiv className="card w-full max-w-md" {...cardMotion}>
-        <h1 className="text-h1">{t('staffLogin.title')}</h1>
+    <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-paper px-5 py-12">
+      <div className="w-full max-w-md">
+        <BackToHomeButton />
+        <MotionDiv className="card w-full" {...cardMotion}>
+          <div className="mb-3 flex items-center gap-2.5">
+            <img src={logo} alt="HarvQ" className="h-9 w-9" />
+            <span className="text-small-strong uppercase tracking-wider text-accent">State Admin</span>
+          </div>
+          <h1 className="text-h1">{t('staffLogin.title')}</h1>
         <p className="mt-1 text-p2 text-muted">{t('staffLogin.subtitle')}</p>
 
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
@@ -64,6 +72,7 @@ export default function StaffLogin() {
           {t('staffLogin.lookingForOfficerLogin')} <Link to="/officer/login" className="text-primary underline">{t('staffLogin.goHere')}</Link>
         </p>
       </MotionDiv>
+      </div>
     </div>
   );
 }

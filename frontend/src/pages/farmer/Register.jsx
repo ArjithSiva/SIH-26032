@@ -8,6 +8,11 @@ import SearchableSelect from '../../components/SearchableSelect.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
 import { sortByProximity, recommendedCentreIds } from '../../utils/centreProximity.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
+import BackToHomeButton from '../../components/BackToHomeButton.jsx';
+import StepIndicator from '../../components/StepIndicator.jsx';
+import ThemedSelect from '../../components/ThemedSelect.jsx';
+import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
+import logo from '../../assets/harvq-logo.svg';
 
 const STEP_KEYS = [
   'register.step.mobile',
@@ -32,29 +37,7 @@ const STEP_INDEX = {
 
 function StepHeader({ step, t }) {
   const index = STEP_INDEX[step] ?? 0;
-  return (
-    <div className="mb-6">
-      <div className="flex items-center">
-        {STEP_KEYS.map((s, i) => (
-          <Fragment key={s}>
-            <div
-              className={`flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full text-small font-semibold transition-colors duration-300 ${
-                i < index ? 'bg-primary text-white' : i === index ? 'bg-primary text-white ring-4 ring-primary-light' : 'bg-border text-muted'
-              }`}
-            >
-              {i + 1}
-            </div>
-            {i < STEP_KEYS.length - 1 && (
-              <div className={`mx-1 h-0.5 flex-1 transition-colors duration-300 ${i < index ? 'bg-primary' : 'bg-border'}`} />
-            )}
-          </Fragment>
-        ))}
-      </div>
-      <p className="mt-2 text-small text-muted">
-        {t('register.stepOf', { current: index + 1, total: STEP_KEYS.length })}: {t(STEP_KEYS[index])}
-      </p>
-    </div>
-  );
+  return <StepIndicator steps={STEP_KEYS.map((k) => t(k))} currentStep={index} />;
 }
 
 export default function FarmerRegister() {
@@ -325,10 +308,16 @@ export default function FarmerRegister() {
   }
 
   return (
-    <div className="w-full min-h-[calc(100vh-142px)] bg-gradient-to-br from-[#06494B] to-primary">
+    <div className="min-h-[calc(100vh-142px)] w-full bg-paper">
       <div className="mx-auto max-w-2xl px-5 py-10 animate-fade-in">
-        <h1 className="text-h1 text-white">{t('register.title')}</h1>
-        <p className="mt-1 text-p2 text-white/85">{t('register.subtitle')}</p>
+        <BackToHomeButton />
+        <div className="mb-2 flex items-center gap-3">
+          <img src={logo} alt="HarvQ" className="h-10 w-10" />
+          <div>
+            <h1 className="text-h1 text-ink">{t('register.title')}</h1>
+            <p className="text-p2 text-muted">{t('register.subtitle')}</p>
+          </div>
+        </div>
 
         <MotionDiv className="card mt-6" {...sectionMotion}>
           <StepHeader step={step} t={t} />
@@ -354,16 +343,26 @@ export default function FarmerRegister() {
             <div className="grid grid-cols-2 gap-3">
               <div>
                 <label className="field-label">{t('register.basic.gender')}</label>
-                <select className="field-input" value={gender} onChange={(e) => setGender(e.target.value)}>
-                  <option value="">{t('profile.personal.preferNotToSay')}</option>
-                  <option value="male">{t('profile.personal.male')}</option>
-                  <option value="female">{t('profile.personal.female')}</option>
-                  <option value="other">{t('profile.personal.otherGender')}</option>
-                </select>
+                <ThemedSelect
+                  value={gender}
+                  onChange={setGender}
+                  placeholder={t('profile.personal.preferNotToSay')}
+                  options={[
+                    { value: '', label: t('profile.personal.preferNotToSay') },
+                    { value: 'male', label: t('profile.personal.male') },
+                    { value: 'female', label: t('profile.personal.female') },
+                    { value: 'other', label: t('profile.personal.otherGender') },
+                  ]}
+                />
               </div>
               <div>
                 <label className="field-label">{t('register.basic.dob')}</label>
-                <input type="date" className="field-input" value={dateOfBirth} onChange={(e) => setDateOfBirth(e.target.value)} />
+                <ThemedDatePicker
+                  value={dateOfBirth}
+                  onChange={setDateOfBirth}
+                  max={new Date().toISOString().slice(0, 10)}
+                  placeholder="Select DOB"
+                />
               </div>
             </div>
             <button type="submit" disabled={submitting} className="btn-primary w-full">

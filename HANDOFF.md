@@ -220,7 +220,15 @@ Key files worth knowing about:
 - `CHANGES.md` (root) — full session-by-session changelog, more detail
   than this handoff doc.
 
-## Phase 1 progress (branch `phase-1-vercel`)
+## Phase 2 progress (branch `phase-2-design-renders` — Option A Locked)
+- **Approved Design Direction:** **Option A · Earthy Modern Civic-Agri** (`#FAF8F3` rice-paper base, `#14532D` deep paddy green, `#B45309` / `#D97706` harvest turmeric/terracotta, `#1C1917` dark ink, `#57534E` muted stone, `#DDD5C7` warm border). Tokens locked in `frontend/src/styles/tokens.css` and `frontend/tailwind.config.js`.
+- **New HarvQ Logo & Favicon:** Replaced old CROPSYNC mark with an original geometric paddy-grain `Q` emblem (`#14532D` + `#D97706`) in `frontend/src/assets/harvq-logo.svg` and `frontend/public/favicon.svg`; added `theme-color="#14532D"` in `frontend/index.html`.
+- **React Bits-Style Motion (zero AI slop):** Added GPU-composited Framer Motion primitives (`AnimatedContent`, `FadeContent`, `CountUp`, `SplitText`) in `frontend/src/components/reactbits/`, `Skeleton.jsx`, and `AnimatePresence` route transitions in `App.jsx` — all respecting `prefers-reduced-motion`.
+- **Option A Themed Controls:** Added `ThemedSelect.jsx` (searchable combobox + free-text fallback), `ThemedDatePicker.jsx` (calendar-only, ≤30 days for booking, DOB support, no 7-day quick buttons), `StepIndicator.jsx` (centered 6-step registration stepper), and `BackToHomeButton.jsx`.
+- **Expanded Photo-Rich Hero & Navigation:** Saved 3 verified local Wikimedia Commons Indian agriculture images in `frontend/public/images/` (`hero-paddy-field.jpg`, `harvest-grains.jpg`, `mandi-sacks.jpg`). Rebuilt `Landing.jsx` for both `/` and `/welcome` (live MongoDB counts via `CountUp`, MSP ticker, 4-step flow, dual-channel Web + IVR spotlight, composite token anatomy, Need Help section). Added `← Back to Home` on Farmer Login, Registration, Officer Login, and State Admin Login. Kept main navbar strictly farmer-only; subtle Officer/Admin links live in `Footer.jsx` only.
+- **Tactile Receipt QR Gate Pass & Farmer Home:** Restyled `QRGatePass.jsx` with perforated tear line, `#14532D` header strip, monospace token, and print-safe styles; added warm hover elevation (`card-hover`) on `farmer/Home.jsx`.
+
+## Phase 1 progress (branch `phase-1-vercel`, merged into `main`)
 - **Serverless Express split:** `backend/app.js` exports the Express app (`app.set('trust proxy', 1)`, `exposedHeaders: ['ETag']`, cached DB middleware skipping `/api/health`); `backend/api/index.js` is the Vercel entrypoint; `backend/server.js` is now a thin local-dev wrapper (Socket.IO local only).
 - **Cached Mongo (`backend/lib/mongo.js`):** `globalThis` connection cache, `bufferCommands: false`, `maxPoolSize: 5`, `serverSelectionTimeoutMS: 15000`, explicit `dbName: MONGO_DB_NAME || 'harvq'`.
 - **Zero-infra realtime (`backend/lib/realtime.js`):** replaced Socket.IO dependency on serverless with ETag / `304 Not Modified` polling endpoints (`GET /api/queue/centre/:centreId/live`, `GET /api/notifications/live`, ETag on `/api/notifications/feed`). Added `useLiveQueue.js` and `useLiveNotifications.js` hooks (6s poll, `304` accepted in Axios `validateStatus`, paused when hidden or offline) and wired into `SocketContext.jsx`, `NotificationCentre.jsx`, and `officer/Dashboard.jsx`.

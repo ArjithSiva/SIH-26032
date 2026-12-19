@@ -55,12 +55,15 @@ export default function Navbar() {
   );
 
   return (
-    <header className="bg-surface">
+    <header className="sticky top-0 z-30 bg-surface/95 backdrop-blur-sm">
       <UtilityBar />
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 border-b border-border px-5 py-3">
-        <Link to="/" className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
-          <img src={logo} alt="" className="h-9 w-9" aria-hidden="true" />
-          <span className="text-h3 text-primary">HarvQ</span>
+        <Link to="/welcome" className="flex items-center gap-2.5" onClick={() => setMenuOpen(false)}>
+          <img src={logo} alt="HarvQ" className="h-9 w-9" />
+          <div className="leading-tight">
+            <span className="block text-h3 font-bold text-primary">HarvQ</span>
+            <span className="hidden text-[11px] font-medium text-muted sm:block">Smart Procurement Queue</span>
+          </div>
         </Link>
 
         <button
@@ -74,6 +77,7 @@ export default function Navbar() {
         </button>
 
         <nav className={`${menuOpen ? 'flex' : 'hidden'} w-full flex-col gap-3 pt-3 text-p2 font-bold md:flex md:w-auto md:flex-row md:items-center md:gap-6 md:pt-0`}>
+          <NavLink to="/welcome" className={navLinkClass} onClick={() => setMenuOpen(false)}>Overview</NavLink>
           <NavLink to="/about" className={navLinkClass} onClick={() => setMenuOpen(false)}>{t('nav.about')}</NavLink>
           {session?.role === 'farmer' ? farmerLinks : !session ? guestLinks : null}
           {session && (

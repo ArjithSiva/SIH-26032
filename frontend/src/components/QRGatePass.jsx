@@ -26,45 +26,61 @@ export default function QRGatePass({ booking }) {
     // visible for window.print() below, so its entrance can't depend on an
     // IntersectionObserver actually firing before the user hits print.
     <MotionDiv
-      className="card mt-4 print:shadow-none"
+      className="mt-4 overflow-hidden rounded-lg border-2 border-ink bg-surface shadow-card print:shadow-none"
       initial={{ opacity: 0, y: 14 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.35, ease: 'easeOut' }}
     >
-      <div className="flex items-center justify-between">
-        <h2 className="text-p2 font-semibold text-muted">{t('qrGatePass.title')}</h2>
-        <button type="button" onClick={() => window.print()} className="btn-outline text-small">
+      <div className="flex items-center justify-between bg-primary px-5 py-3 text-white">
+        <div>
+          <h2 className="text-p2-strong text-white">{t('qrGatePass.title')}</h2>
+          <p className="text-[11px] text-white/80">HarvQ · TNCSC Direct Procurement Centre</p>
+        </div>
+        <button
+          type="button"
+          onClick={() => window.print()}
+          className="btn border border-white/50 bg-white/10 px-3 py-1.5 text-small text-white hover:bg-white/20 print:hidden"
+        >
           {t('qrGatePass.print')}
         </button>
       </div>
 
-      <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div className="flex h-[220px] w-[220px] flex-shrink-0 items-center justify-center rounded border border-border bg-white">
-          {qrDataUrl ? (
-            <img src={qrDataUrl} alt={t('qrGatePass.qrAlt')} width={220} height={220} />
-          ) : (
-            <span className="text-small text-muted">{t('qrGatePass.generating')}</span>
-          )}
+      <div className="p-5">
+        <div className="rounded border-[1.5px] border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[16px] font-semibold text-primary sm:text-[18px]">
+          {booking.token}
         </div>
 
-        <div className="w-full space-y-1 text-p2">
-          <p className="text-h3 text-primary">{booking.token}</p>
-          <p><span className="text-muted">{t('qrGatePass.farmer')}:</span> {booking.farmer?.name}</p>
-          <p><span className="text-muted">{t('qrGatePass.centre')}:</span> {booking.centre?.name}</p>
-          <p><span className="text-muted">{t('qrGatePass.dateAndSlot')}:</span> {booking.date} · {booking.startTime}–{booking.endTime}</p>
-          <p><span className="text-muted">{t('qrGatePass.crop')}:</span> {booking.crop || '—'}</p>
-          <p>
-            <span className="text-muted">{t('qrGatePass.plannedQuantity')}:</span>{' '}
-            {booking.plannedQuantity ? `${booking.plannedQuantity} ${booking.unit || t('qrGatePass.unitFallback')}${booking.plannedQuantity === 1 ? '' : 's'}` : '—'}
-          </p>
-          <p>
-            <span className="text-muted">{t('qrGatePass.estimatedAmount')}:</span>{' '}
-            {booking.estimatedValue ? `₹${booking.estimatedValue}` : t('qrGatePass.toBeCalculated')}
-          </p>
+        <div className="my-4 -mx-5 border-t-2 border-dashed border-border-strong" />
+
+        <div className="flex flex-col items-center gap-4 sm:flex-row sm:items-start">
+          <div className="flex h-[200px] w-[200px] flex-shrink-0 items-center justify-center rounded border-2 border-ink bg-white p-1.5">
+            {qrDataUrl ? (
+              <img src={qrDataUrl} alt={t('qrGatePass.qrAlt')} width={188} height={188} />
+            ) : (
+              <span className="text-small text-muted">{t('qrGatePass.generating')}</span>
+            )}
+          </div>
+
+          <div className="w-full space-y-1.5 text-p2">
+            <p><span className="font-semibold text-muted">{t('qrGatePass.farmer')}:</span> <strong className="text-ink">{booking.farmer?.name}</strong></p>
+            <p><span className="font-semibold text-muted">{t('qrGatePass.centre')}:</span> <strong className="text-ink">{booking.centre?.name}</strong></p>
+            <p><span className="font-semibold text-muted">{t('qrGatePass.dateAndSlot')}:</span> <span className="font-mono font-semibold text-ink">{booking.date} · {booking.startTime}–{booking.endTime}</span></p>
+            <p><span className="font-semibold text-muted">{t('qrGatePass.crop')}:</span> {booking.crop || '—'}</p>
+            <p>
+              <span className="font-semibold text-muted">{t('qrGatePass.plannedQuantity')}:</span>{' '}
+              {booking.plannedQuantity ? `${booking.plannedQuantity} ${booking.unit || t('qrGatePass.unitFallback')}${booking.plannedQuantity === 1 ? '' : 's'}` : '—'}
+            </p>
+            <p className="pt-1">
+              <span className="inline-block rounded bg-accent-light px-2.5 py-1 text-small-strong text-accent">
+                {t('qrGatePass.estimatedAmount')}:{' '}
+                {booking.estimatedValue ? `₹${Number(booking.estimatedValue).toLocaleString('en-IN')}` : t('qrGatePass.toBeCalculated')}
+              </span>
+            </p>
+          </div>
         </div>
+
+        <p className="mt-4 border-t border-border pt-3 text-small text-muted">{t('qrGatePass.caption')}</p>
       </div>
-
-      <p className="mt-3 text-small text-muted">{t('qrGatePass.caption')}</p>
     </MotionDiv>
   );
 }

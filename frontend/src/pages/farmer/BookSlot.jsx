@@ -6,6 +6,8 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
 import { centreMapUrl } from '../../utils/centreMap.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
+import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
+import ThemedSelect from '../../components/ThemedSelect.jsx';
 
 function todayISO() { return new Date().toISOString().slice(0, 10); }
 function maxDateISO() {
@@ -145,13 +147,12 @@ export default function BookSlot() {
         {stage === 'date' && (
           <div className="animate-slide-up">
             <label className="field-label">{t('bookSlot.date.label')}</label>
-            <input
-              type="date"
-              className="field-input"
+            <ThemedDatePicker
               min={todayISO()}
               max={maxDateISO()}
               value={date}
-              onChange={(e) => setDate(e.target.value)}
+              onChange={setDate}
+              placeholder="Select procurement date"
             />
             <button type="button" disabled={!date} onClick={() => setStage('crop')} className="btn-primary mt-4 w-full">
               {t('common.continue')}
@@ -163,10 +164,13 @@ export default function BookSlot() {
           <div className="animate-slide-up space-y-4">
             <div>
               <label className="field-label">{t('bookSlot.crop.label')}</label>
-              <select className="field-input" value={crop} onChange={(e) => setCrop(e.target.value)}>
-                <option value="">{t('bookSlot.crop.selectPlaceholder')}</option>
-                {cropOptions.map((c) => <option key={c} value={c}>{c}</option>)}
-              </select>
+              <ThemedSelect
+                value={crop}
+                onChange={setCrop}
+                searchable
+                placeholder={t('bookSlot.crop.selectPlaceholder')}
+                options={cropOptions}
+              />
               {cropOptions.length === 0 && (
                 <p className="mt-1 text-small text-muted">{t('bookSlot.crop.noneConfigured')}</p>
               )}
