@@ -5,6 +5,7 @@ import { CheckCircle2, Landmark, Wheat } from 'lucide-react';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import { usePWA } from '../../context/PWAContext.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
@@ -26,6 +27,7 @@ function maxDateISO() {
 export default function BookSlot() {
   const { session } = useAuth();
   const { t } = useLanguage();
+  const { online } = usePWA();
   const navigate = useNavigate();
   const farmerId = session.profile._id;
   const preferredCentreIds = (session.profile.preferredCentres || []).map((c) => (typeof c === 'string' ? c : c._id));
@@ -494,8 +496,14 @@ export default function BookSlot() {
               </div>
               <div className="flex gap-2">
                 <button type="button" onClick={() => setStage('bank')} className="btn-outline flex-1">{t('common.back')}</button>
-                <button type="button" disabled={submitting} onClick={handleConfirm} className="btn-accent flex-1">
-                  {submitting ? t('bookSlot.confirm.booking') : t('bookSlot.confirm.confirmBooking')}
+                <button
+                  type="button"
+                  disabled={submitting || !online}
+                  title={!online ? 'Needs internet' : undefined}
+                  onClick={handleConfirm}
+                  className="btn-accent flex-1 disabled:opacity-60"
+                >
+                  {!online ? 'Needs internet' : submitting ? t('bookSlot.confirm.booking') : t('bookSlot.confirm.confirmBooking')}
                 </button>
               </div>
             </div>

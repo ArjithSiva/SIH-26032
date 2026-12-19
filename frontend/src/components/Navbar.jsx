@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
-import { LogOut, Menu, X } from 'lucide-react';
+import { CheckCircle2, Download, LogOut, Menu, X } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { usePWA } from '../context/PWAContext.jsx';
 import UtilityBar from './UtilityBar.jsx';
 import logo from '../assets/harvq-logo.svg';
 
@@ -77,6 +78,7 @@ function UnifiedProfilePill({ session, onLogout, onNavigate, compact = false }) 
 export default function Navbar() {
   const { session, logout } = useAuth();
   const { t } = useLanguage();
+  const { isStandalone, triggerInstall } = usePWA();
   const navigate = useNavigate();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
@@ -103,12 +105,12 @@ export default function Navbar() {
     navigate('/');
   }
 
-  const navItems = [
+  const desktopNavItems = [
     { to: '/welcome', label: 'Overview' },
     { to: '/about', label: t('nav.about') },
     ...(session?.role === 'farmer'
       ? [
-          { to: '/farmer/home', label: t('nav.home') },
+          { to: '/farmer/home', label: 'Dashboard' },
           { to: '/farmer/book', label: t('nav.bookSlot') },
           { to: '/farmer/bookings', label: t('nav.myBookings') },
           { to: '/farmer/payments', label: t('nav.payments') },
@@ -120,6 +122,25 @@ export default function Navbar() {
           { to: '/centres/schedules', label: t('nav.centres') },
         ]
       : []),
+  ];
+
+  const workspaceDrawerItems =
+    session?.role === 'farmer'
+      ? [
+          { to: '/farmer/home', label: 'Dashboard' },
+          { to: '/farmer/book', label: t('nav.bookSlot') },
+          { to: '/farmer/bookings', label: t('nav.myBookings') },
+          { to: '/farmer/payments', label: t('nav.payments') },
+          { to: '/farmer/complaint', label: t('nav.reportIssue') },
+        ]
+      : [];
+
+  const exploreDrawerItems = [
+    { to: '/welcome', label: 'Overview' },
+    { to: '/about', label: t('nav.about') },
+    ...(!session ? [{ to: '/farmer/register', label: t('nav.register') }] : []),
+    { to: '/centres/schedules', label: t('nav.centres') },
+    { to: '/ivr', label: 'IVR Demo' },
   ];
 
   return (
@@ -136,7 +157,7 @@ export default function Navbar() {
 
         {/* Desktop Nav */}
         <nav aria-label="Primary navigation" className="hidden items-center gap-1 lg:flex lg:gap-1.5">
-          {navItems.map((item) => (
+          {desktopNavItems.map((item) => (
             <NavLink key={item.to} to={item.to} className={desktopLinkClass}>
               {item.label}
             </NavLink>
@@ -216,8 +237,8 @@ export default function Navbar() {
               }}
               className="fixed inset-y-0 right-0 z-50 flex h-[100dvh] w-[82vw] max-w-xs flex-col border-l border-border bg-surface pl-4 shadow-card-hover lg:hidden"
             >
-              {/* Drawer Header */}
-              <div className="flex items-center justify-between border-b border-border pb-3">
+              {/* Drawer Header (pinned) */}
+              <div className="flex shrink-0 items-center justify-between border-b border-border pb-3">
                 <Link to="/welcome" onClick={closeDrawer} className="flex items-center gap-2.5">
                   <img src={logo} alt="HarvQ" className="h-8 w-8" />
                   <span className="text-h3 font-bold text-primary">HarvQ</span>
@@ -232,24 +253,68 @@ export default function Navbar() {
                 </button>
               </div>
 
-              {/* Staggered Links */}
-              <nav className="mt-4 flex flex-1 flex-col gap-1 overflow-y-auto" aria-label="Mobile menu links">
-                {navItems.map((item, idx) => (
-                  <motion.div
-                    key={item.to}
-                    initial={{ opacity: 0, x: 16 }}
-                    animate={{ opacity: 1, x: 0 }}
-                    transition={{ delay: 0.03 * idx, duration: 0.2 }}
-                  >
-                    <NavLink to={item.to} onClick={closeDrawer} className={drawerLinkClass}>
-                      {item.label}
-                    </NavLink>
-                  </motion.div>
-                ))}
+              {/* Scrollable Grouped Links */}
+              <nav className="mt-4 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto pr-1" aria-label="Mobile menu links">
+                {workspaceDrawerItems.length > 0 && (
+                  <div>
+                    <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                      Account / Workspace
+                    </p>
+                    <div className="flex flex-col gap-1">
+                      {workspaceDrawerItems.map((item, idx) => (
+                        <motion.div
+                          key={item.to}
+                          initial={{ opacity: 0, x: 16 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{ delay: 0.03 * idx, duration: 0.2 }}
+                        >
+                          <NavLink to={item.to} onClick={closeDrawer} className={drawerLinkClass}>
+                            {item.label}
+                          </NavLink>
+                        </motion.div>
+                      ))}
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <p className="mb-1.5 px-3.5 text-[11px] font-bold uppercase tracking-wider text-muted">
+                    Explore &amp; Tools
+                  </p>
+                  <div className="flex flex-col gap-1">
+                    {exploreDrawerItems.map((item, idx) => (
+                      <motion.div
+                        key={item.to}
+                        initial={{ opacity: 0, x: 16 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ delay: 0.03 * (workspaceDrawerItems.length + idx), duration: 0.2 }}
+                      >
+                        <NavLink to={item.to} onClick={closeDrawer} className={drawerLinkClass}>
+                          {item.label}
+                        </NavLink>
+                      </motion.div>
+                    ))}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        closeDrawer();
+                        triggerInstall();
+                      }}
+                      className="mt-1 flex w-full items-center gap-2 rounded-lg border border-primary/30 bg-primary-light/70 px-3.5 py-2.5 text-left text-p2 font-bold text-primary transition-colors hover:bg-primary-light"
+                    >
+                      {isStandalone ? (
+                        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      ) : (
+                        <Download className="h-4 w-4 shrink-0" aria-hidden="true" />
+                      )}
+                      <span>{isStandalone ? 'App Installed' : 'Install App'}</span>
+                    </button>
+                  </div>
+                </div>
               </nav>
 
-              {/* Drawer Footer: Unified Profile + Log out Pill OR Login CTA */}
-              <div className="mt-auto border-t border-border pt-4">
+              {/* Drawer Footer (pinned): Unified Profile + Log out Pill OR Login CTA */}
+              <div className="mt-3 shrink-0 border-t border-border pt-3">
                 {session ? (
                   <UnifiedProfilePill
                     session={session}
