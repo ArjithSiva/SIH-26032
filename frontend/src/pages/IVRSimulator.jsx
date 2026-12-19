@@ -90,7 +90,6 @@ export default function IVRSimulator() {
       if (mutedRef.current) break;
       const sentence = `${phrases.option(item.key)} ${item.spoken}`;
       setCaptionLog((log) => [...log, sentence]);
-      // eslint-disable-next-line no-await-in-loop
       await speakText(sentence, langRef.current);
     }
   }
