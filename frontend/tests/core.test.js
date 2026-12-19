@@ -1,0 +1,209 @@
+import { createRequire } from 'node:module';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { interpolateTemplate } from '../src/utils/i18nInterpolate.js';
+import {
+  loadOfflineGatePass,
+  purgeUserOfflineCaches,
+  saveOfflineGatePass,
+} from '../src/utils/offlineCache.js';
+
+const require = createRequire(import.meta.url);
+const schemas = require('../../backend/validators/schemas.js');
+const { cropCode, dateCompact } = require('../../backend/utils/tokenGenerator.js');
+const tnCrops = require('../../backend/data/tnCrops.json');
+
+describe('Backend zod validators (schemas.js)', () => {
+  it('validates a valid 10-digit farmer mobile for OTP', () => {
+    expect(schemas.requestOtpBody.safeParse({ mobileNumber: '9876543210' }).success).toBe(true);
+    expect(schemas.requestOtpBody.safeParse({ mobileNumber: '12345' }).success).toBe(false);
+    expect(schemas.requestOtpBody.safeParse({ mobileNumber: 'abcdefghij' }).success).toBe(false);
+  });
+
+  it('validates farmer registration payload', () => {
+    const ok = schemas.registerFarmerBody.safeParse({
+      name: 'Arjith Kumar',
+      mobileNumber: '9876543211',
+      preferredLanguage: 'ta',
+    });
+    expect(ok.success).toBe(true);
+
+    const bad = schemas.registerFarmerBody.safeParse({
+      name: '',
+      mobileNumber: '9876543211',
+    });
+    expect(bad.success).toBe(false);
+  });
+
+  it('validates booking creation IDs and quantity', () => {
+    const validId = '507f1f77bcf86cd799439011';
+    expect(
+      schemas.createBookingBody.safeParse({
+        farmerId: validId,
+        slotId: validId,
+        crop: 'Paddy',
+        plannedQuantity: 25,
+        channel: 'web',
+      }).success
+    ).toBe(true);
+
+    expect(
+      schemas.createBookingBody.safeParse({
+        farmerId: 'not-an-id',
+        slotId: validId,
+      }).success
+    ).toBe(false);
+
+    expect(
+      schemas.createBookingBody.safeParse({
+        farmerId: validId,
+        slotId: validId,
+        plannedQuantity: -5,
+      }).success
+    ).toBe(false);
+  });
+
+  it('validates centre policy clamping bounds', () => {
+    expect(
+      schemas.centreUpdateBody.safeParse({
+        openingTime: '08:30',
+        closingTime: '17:30',
+        slotDurationMinutes: 60,
+        capacityPerSlot: 20,
+      }).success
+    ).toBe(true);
+
+    expect(
+      schemas.centreUpdateBody.safeParse({
+        slotDurationMinutes: 5,
+      }).success
+    ).toBe(false);
+
+    expect(
+      schemas.centreUpdateBody.safeParse({
+        capacityPerSlot: 999,
+      }).success
+    ).toBe(false);
+  });
+
+  it('validates crop MSP rate upsert requires positive rate', () => {
+    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: 2300 }).success).toBe(true);
+    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: 0 }).success).toBe(false);
+    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: -100 }).success).toBe(false);
+  });
+});
+
+describe('Token formatting helpers (tokenGenerator.js)', () => {
+  it('formats crop codes in uppercase alphanumeric', () => {
+    expect(cropCode('Paddy')).toBe('PADDY');
+    expect(cropCode('Black Gram')).toBe('BLACKGRAM');
+    expect(cropCode('')).toBe('CROP');
+    expect(cropCode('---')).toBe('CROP');
+  });
+
+  it('compacts ISO dates for token segment', () => {
+    expect(dateCompact('2026-09-08')).toBe('20260908');
+    expect(dateCompact('')).toBe('');
+  });
+});
+
+describe('TNAU crop dataset & deterministic scoring', () => {
+  it('contains valid seasons and crops with required fields', () => {
+    expect(Array.isArray(tnCrops.seasons)).toBe(true);
+    expect(tnCrops.seasons.length).toBeGreaterThanOrEqual(4);
+    expect(Array.isArray(tnCrops.crops)).toBe(true);
+    expect(tnCrops.crops.length).toBeGreaterThanOrEqual(5);
+
+    for (const crop of tnCrops.crops) {
+      expect(typeof crop.crop).toBe('string');
+      expect(crop.seasons.length).toBeGreaterThan(0);
+      expect(crop.soils.length).toBeGreaterThan(0);
+      expect(crop.varieties.length).toBeGreaterThan(0);
+      expect(['low', 'medium', 'high']).toContain(crop.waterNeed);
+    }
+  });
+
+  it('ranks Paddy highest for Samba + alluvial + high water + active MSP', () => {
+    const scoreCrop = (c, { season, soilType, waterAvailability, mspSet }) => {
+      let score = 0;
+      if (c.seasons.includes(season)) score += 40;
+      if (soilType !== 'any' && c.soils.includes(soilType)) score += 25;
+      if (waterAvailability !== 'any' && c.waterNeed === waterAvailability) score += 20;
+      if (mspSet.has(c.crop.toLowerCase())) score += 15;
+      return score;
+    };
+
+    const mspSet = new Set(['paddy', 'maize']);
+    const ranked = tnCrops.crops
+      .map((c) => ({
+        crop: c.crop,
+        score: scoreCrop(c, {
+          season: 'samba',
+          soilType: 'alluvial',
+          waterAvailability: 'high',
+          mspSet,
+        }),
+      }))
+      .sort((a, b) => b.score - a.score);
+
+    expect(ranked[0].crop).toBe('Paddy');
+    expect(ranked[0].score).toBe(100);
+  });
+});
+
+describe('Frontend i18n interpolation helper', () => {
+  it('interpolates multiple params cleanly and preserves unknown placeholders', () => {
+    expect(
+      interpolateTemplate('Slot {start} to {end} has {count} bookings.', {
+        start: '09:00',
+        end: '10:00',
+        count: 3,
+      })
+    ).toBe('Slot 09:00 to 10:00 has 3 bookings.');
+  });
+
+  it('returns original template when params are omitted', () => {
+    expect(interpolateTemplate('Hello {name}', undefined)).toBe('Hello {name}');
+  });
+});
+
+describe('Offline Gate Pass cache isolation (offlineCache.js)', () => {
+  let store;
+
+  beforeEach(() => {
+    store = new Map();
+    vi.stubGlobal('localStorage', {
+      get length() {
+        return store.size;
+      },
+      key: (i) => Array.from(store.keys())[i] ?? null,
+      getItem: (k) => (store.has(k) ? store.get(k) : null),
+      setItem: (k, v) => store.set(k, String(v)),
+      removeItem: (k) => store.delete(k),
+    });
+    vi.stubGlobal('caches', {
+      delete: vi.fn().mockResolvedValue(true),
+    });
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('saves, loads, and purges offline gate pass snapshots without touching unrelated keys', async () => {
+    localStorage.setItem('siteLang', 'ta');
+    saveOfflineGatePass('TNJ-001-20260908-PADDY-S1-Q01', {
+      booking: { token: 'TNJ-001-20260908-PADDY-S1-Q01', crop: 'Paddy' },
+      qrDataUrl: 'data:image/png;base64,abc',
+    });
+
+    const loaded = loadOfflineGatePass('TNJ-001-20260908-PADDY-S1-Q01');
+    expect(loaded.booking.crop).toBe('Paddy');
+    expect(loaded.savedAt).toBeTruthy();
+
+    await purgeUserOfflineCaches();
+
+    expect(loadOfflineGatePass('TNJ-001-20260908-PADDY-S1-Q01')).toBeNull();
+    expect(localStorage.getItem('siteLang')).toBe('ta');
+    expect(globalThis.caches.delete).toHaveBeenCalledWith('harvq-api-read-only');
+  });
+});
