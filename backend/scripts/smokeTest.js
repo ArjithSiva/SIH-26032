@@ -124,7 +124,27 @@ async function main() {
     const farmerBId = b.farmer._id || b.farmer.id;
     createdFarmerIds.push(farmerAId, farmerBId);
 
-    console.log('\n[2] Land Records + Lease PDF Upload');
+    console.log('\n[2] Land Records + Magic-Bytes Check + Lease PDF Upload');
+    // Fake PDF (plain text disguised as application/pdf) must be rejected by magic bytes.
+    const fakeForm = new FormData();
+    fakeForm.append('landDistrict', 'Thanjavur');
+    fakeForm.append('landTaluk', 'Thanjavur');
+    fakeForm.append('landVillage', 'Thanjavur');
+    fakeForm.append('pattaNumber', 'SMOKE-PATTA-FAKE');
+    fakeForm.append('chittaNumber', 'SMOKE-CHITTA-FAKE');
+    fakeForm.append('landTenure', 'leased');
+    fakeForm.append(
+      'leaseDocument',
+      new Blob([Buffer.from('not a real pdf')], { type: 'application/pdf' }),
+      'fake.pdf'
+    );
+    const fakeRes = await fetch(`${BASE}/farmers/${farmerAId}/land-records`, {
+      method: 'PUT',
+      headers: authA,
+      body: fakeForm,
+    });
+    assert(fakeRes.status === 400, `fake PDF rejected by magic-bytes check (${fakeRes.status})`);
+
     const form = new FormData();
     form.append('landDistrict', 'Thanjavur');
     form.append('landTaluk', 'Thanjavur');
@@ -257,9 +277,31 @@ async function main() {
       `slot bookedCount released on absent (${beforeAbsent.bookedCount} -> ${afterAbsent.bookedCount})`
     );
 
-    console.log('\n[7] IVR Booking (non-spoofable channel) + Sanitized GETs');
+    console.log('\n[6b] ETag / 304 Not Modified Live Queue Polling');
+    const live1 = await fetch(`${BASE}/queue/centre/${centre1._id}/live?date=${testDate}`, {
+      headers: authOff1,
+    });
+    const etag = live1.headers.get('etag');
+    assert(live1.status === 200 && Boolean(etag), `live queue returned 200 with ETag (${etag})`);
+    const live2 = await fetch(`${BASE}/queue/centre/${centre1._id}/live?date=${testDate}`, {
+      headers: { ...authOff1, 'If-None-Match': etag },
+    });
+    assert(live2.status === 304, `live queue with matching If-None-Match returned 304`);
+
+    console.log('\n[7] IVR Session Token + Non-Spoofable Channel + Sanitized GETs');
+    const ivrNoToken = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`);
+    assert(ivrNoToken.status === 401, 'unauthenticated IVR bookings list blocked (401)');
+
+    const lookupA = await jsonReq(`${BASE}/auth/farmer/lookup?mobileNumber=9000000001`);
+    assert(lookupA.status === 200 && Boolean(lookupA.body?.ivrToken), 'IVR lookup issued 10-min ivrToken');
+    const authIvrA = { Authorization: `Bearer ${lookupA.body.ivrToken}` };
+
+    const ivrCrossFarmer = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerBId}`, { headers: authIvrA });
+    assert(ivrCrossFarmer.status === 403, 'IVR token for A reading B bookings blocked (403)');
+
     const ivrBook = await jsonReq(`${BASE}/ivr/bookings`, {
       method: 'POST',
+      headers: authIvrA,
       body: JSON.stringify({
         farmerId: farmerAId,
         slotId: slot._id,
@@ -273,10 +315,10 @@ async function main() {
     const freshFarmerA = await Farmer.findById(farmerAId);
     assert(!freshFarmerA.bankDetails?.accountNumber, 'IVR booking did NOT write bankDetails to farmer profile');
 
-    const ivrList = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`);
+    const ivrList = await jsonReq(`${BASE}/ivr/bookings/farmer/${farmerAId}`, { headers: authIvrA });
     assert(ivrList.status === 200 && !('bankSnapshot' in ivrList.body[0]), 'IVR list omits bankSnapshot');
 
-    const ivrToken = await jsonReq(`${BASE}/ivr/bookings/token/${ivrBook.body.token}`);
+    const ivrToken = await jsonReq(`${BASE}/ivr/bookings/token/${ivrBook.body.token}`, { headers: authIvrA });
     assert(
       ivrToken.status === 200 &&
         !('bankSnapshot' in ivrToken.body.booking) &&
