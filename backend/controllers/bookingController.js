@@ -6,7 +6,7 @@ const Farmer = require('../models/Farmer');
 const CropRate = require('../models/CropRate');
 const { buildToken } = require('../utils/tokenGenerator');
 const { broadcastEvent } = require('../utils/notificationSimulator');
-const { emitQueueUpdate } = require('../lib/realtime');
+const { emitQueueUpdate, sendWithETag } = require('../lib/realtime');
 
 const PAYMENT_ETA_DAYS = 3; // simulated - "instant" backend, but still labelled as an estimate to the farmer
 
@@ -309,7 +309,7 @@ async function getBookingByToken(req, res) {
     }
 
     const queueInfo = await computeQueueInfo(booking);
-    res.json({ booking, queue: queueInfo, estimatedPaymentDate: estimatedPaymentDateFor(booking) });
+    return sendWithETag(req, res, { booking, queue: queueInfo, estimatedPaymentDate: estimatedPaymentDateFor(booking) });
   } catch (err) {
     res.status(500).json({ message: 'Could not fetch booking', error: err.message });
   }

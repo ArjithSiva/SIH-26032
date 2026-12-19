@@ -44,4 +44,9 @@ const notificationSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
+// Compound indexes for high-traffic ETag notification polling (farmer, officer, admin).
+notificationSchema.index({ recipientRole: 1, farmer: 1, createdAt: -1 });
+notificationSchema.index({ recipientRole: 1, centre: 1, createdAt: -1 });
+notificationSchema.index({ recipientRole: 1, createdAt: -1 });
+
 module.exports = mongoose.model('Notification', notificationSchema);
