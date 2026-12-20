@@ -236,14 +236,21 @@ async function updateBankDetails(req, res) {
   }
 }
 
-// PUT /api/farmers/:id/personal  { name, gender, dateOfBirth }
+// PUT /api/farmers/:id/personal  { name, gender, dateOfBirth, email? }
 async function updatePersonalDetails(req, res) {
   try {
     if (!canAct(req, req.params.id)) return res.status(403).json({ message: 'Not authorised' });
-    const { name, gender, dateOfBirth } = req.body;
+    const { name, gender, dateOfBirth, email } = req.body;
 
     const update = { gender: gender || null, dateOfBirth: dateOfBirth || null };
     if (name) update.name = name;
+    if (email !== undefined) {
+      const cleanEmail = String(email || '').trim().toLowerCase();
+      if (cleanEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+        return res.status(400).json({ message: 'Please enter a valid email address' });
+      }
+      update.email = cleanEmail || null;
+    }
 
     const farmer = await Farmer.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
     if (!farmer) return res.status(404).json({ message: 'Farmer not found' });

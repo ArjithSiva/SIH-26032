@@ -9,6 +9,13 @@ const Booking = require('../models/Booking');
 const tnCrops = require('../data/tnCrops.json');
 const { discoverAllModels, runTask, transcribeAudio } = require('../services/ai/router');
 const { getForecast16Days } = require('../services/ai/weatherService');
+const {
+  askKisanAssistant,
+  analyzeCropQuality,
+  extractLandRecordFields,
+} = require('../services/aiService');
+const { uploadBuffer } = require('../services/cloudinaryService');
+const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
 
 const router = express.Router();
 
@@ -360,6 +367,143 @@ router.get('/insights', requireAuth(), async (req, res) => {
       })),
       disclaimer: AI_DISCLAIMER,
     });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 7) HarvQ Kisan Assistant (Groq primary llama-3.3-70b-versatile, Gemini fallback)
+// Grounded with official crop catalog, farmer's nearest eligible centres, and active booking.
+router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
+  try {
+    const { message, lang = 'en', pincode } = req.body || {};
+    if (!message || String(message).trim().length < 2) {
+      return res.status(400).json({ message: 'Please enter a question.' });
+    }
+    const quota = await consumeQuota(req, 'assistant');
+
+    const contextParts = [];
+    const pin = String(pincode || '').replace(/\D/g, '');
+    if (pin.length === 6) {
+      const origin = resolvePincodeCoords(pin);
+      if (origin) {
+        const centres = await Centre.find({ isActive: true }).limit(40).lean();
+        const nearest = centres
+          .filter((c) => c.location?.latitude && c.location?.longitude)
+          .map((c) => ({
+            name: c.name,
+            crops: (c.crops || []).map((cr) => cr.name).join(', '),
+            km: haversineKm(origin.lat, origin.lng, c.location.latitude, c.location.longitude),
+          }))
+          .sort((a, b) => a.km - b.km)
+          .slice(0, 3);
+        if (nearest.length) {
+          contextParts.push(
+            `Nearest centres to pincode ${pin}: ${nearest.map((n) => `${n.name} (${n.km} km, accepts: ${n.crops || 'Paddy'})`).join('; ')}`
+          );
+        }
+      }
+    }
+
+    if (req.user?.role === 'farmer') {
+      const latest = await Booking.findOne({
+        farmer: req.user.id,
+        queueStatus: { $in: ['waiting', 'processing'] },
+      })
+        .sort({ date: 1 })
+        .populate('centre', 'name')
+        .lean();
+      if (latest) {
+        contextParts.push(
+          `Active booking: token ${latest.token}, crop ${latest.crop}, date ${latest.date} ${latest.startTime}-${latest.endTime} at ${latest.centre?.name || 'DPC'}.`
+        );
+      }
+    }
+
+    const result = await askKisanAssistant({
+      message: String(message).trim(),
+      lang: String(lang),
+      contextSummary: contextParts.join(' | '),
+    });
+
+    return res.json({
+      ...result,
+      quota,
+      disclaimer: AI_DISCLAIMER,
+    });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 8) AI Crop Quality Pre-Check (Gemini multimodal + optional Cloudinary photo upload)
+router.post('/crop-check', requireAuth(['farmer', 'officer', 'admin']), memoryUpload.single('photo'), async (req, res) => {
+  try {
+    await consumeQuota(req, 'crop-check');
+    const cropName = String(req.body?.crop || 'Paddy').trim();
+
+    let imageBase64 = req.body?.imageBase64 || null;
+    let mimeType = req.body?.mimeType || 'image/jpeg';
+    let photoUrl = null;
+
+    if (req.file?.buffer) {
+      imageBase64 = req.file.buffer.toString('base64');
+      mimeType = req.file.mimetype || 'image/jpeg';
+      try {
+        const stored = await uploadBuffer({
+          buffer: req.file.buffer,
+          originalname: req.file.originalname,
+          folder: 'crop-photos',
+          prefix: 'check',
+        });
+        photoUrl = stored.url;
+      } catch (uploadErr) {
+        console.warn('[ai/crop-check] Photo storage skipped:', uploadErr.message);
+      }
+    }
+
+    if (!imageBase64) {
+      return res.status(400).json({ message: 'Please upload a crop or grain photo.' });
+    }
+
+    const result = await analyzeCropQuality({ imageBase64, mimeType, cropName });
+    return res.json({ ...result, photoUrl, disclaimer: AI_DISCLAIMER });
+  } catch (err) {
+    return handleAiError(res, err);
+  }
+});
+
+// 9) Land Record OCR Assist (Gemini multimodal, strictly excludes Aadhaar digits)
+router.post('/land-record-extract', requireAuth(['farmer', 'officer', 'admin']), memoryUpload.single('document'), async (req, res) => {
+  try {
+    await consumeQuota(req, 'land-record-extract');
+
+    let imageBase64 = req.body?.imageBase64 || null;
+    let mimeType = req.body?.mimeType || 'image/jpeg';
+    let documentUrl = null;
+
+    if (req.file?.buffer) {
+      imageBase64 = req.file.buffer.toString('base64');
+      mimeType = req.file.mimetype || 'image/jpeg';
+      try {
+        const stored = await uploadBuffer({
+          buffer: req.file.buffer,
+          originalname: req.file.originalname,
+          folder: 'land-records',
+          prefix: 'patta',
+        });
+        documentUrl = stored.url;
+      } catch (uploadErr) {
+        console.warn('[ai/land-record-extract] Document storage skipped:', uploadErr.message);
+      }
+    }
+
+    if (!imageBase64) {
+      return res.status(400).json({ message: 'Please upload a Patta/Chitta document image.' });
+    }
+
+    const extracted = await extractLandRecordFields({ imageBase64, mimeType });
+    return res.json({ ...extracted, documentUrl, disclaimer: AI_DISCLAIMER });
   } catch (err) {
     return handleAiError(res, err);
   }

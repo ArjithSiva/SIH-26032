@@ -89,7 +89,31 @@ export default function FarmerRegister() {
   const [chittaNumber, setChittaNumber] = useState('');
   const [landTenure, setLandTenure] = useState('owned'); // owned | leased | rented
   const [leaseDocument, setLeaseDocument] = useState(null); // File, only for leased/rented
+  const [ocrBusy, setOcrBusy] = useState(false);
+  const [ocrNote, setOcrNote] = useState('');
   const [policyChecked, setPolicyChecked] = useState(false);
+
+  async function handleOcrExtract(e) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setOcrBusy(true);
+    setOcrNote('');
+    try {
+      const form = new FormData();
+      form.append('document', file);
+      const { data } = await api.post('/ai/land-record-extract', form);
+      if (data?.district) setLandDistrict(data.district);
+      if (data?.taluk) setLandTaluk(data.taluk);
+      if (data?.village) setLandVillage(data.village);
+      if (data?.surveyNumber) setChittaNumber(data.surveyNumber);
+      setOcrNote('Fields auto-filled from Patta/Chitta. Please verify before continuing.');
+    } catch (err) {
+      setOcrNote(err.response?.data?.message || 'Could not auto-fill from document. You can type details manually.');
+    } finally {
+      setOcrBusy(false);
+      e.target.value = '';
+    }
+  }
 
   // --- Step 6: preferred centres ---
   const [allCentres, setAllCentres] = useState([]);
@@ -478,6 +502,25 @@ export default function FarmerRegister() {
         {step === 'land' && (
           <form onSubmit={handleLandRecordsSubmit} className="animate-slide-up space-y-4">
             <p className="text-small text-muted">{t('register.land.intro')}</p>
+            <div className="rounded-lg border border-border bg-paper p-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <p className="text-small-strong text-ink">Auto-fill from Patta/Chitta (Optional)</p>
+                  <p className="text-[11px] text-muted">Extracts survey number &amp; land location only — never reads Aadhaar digits.</p>
+                </div>
+                <label className={`btn-outline cursor-pointer px-3 py-1.5 text-[12px] ${ocrBusy ? 'pointer-events-none opacity-60' : ''}`}>
+                  <span>{ocrBusy ? 'Reading...' : 'Upload & Auto-fill'}</span>
+                  <input
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    disabled={ocrBusy}
+                    onChange={handleOcrExtract}
+                  />
+                </label>
+              </div>
+              {ocrNote && <p className="mt-2 text-[11px] font-semibold text-primary">{ocrNote}</p>}
+            </div>
             <SearchableSelect
               label={t('register.land.district')}
               options={districts}

@@ -7,6 +7,8 @@ const CropRate = require('../models/CropRate');
 const { buildToken } = require('../utils/tokenGenerator');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { emitQueueUpdate, sendWithETag } = require('../lib/realtime');
+const { acquireLock, releaseLock } = require('../services/redisService');
+const { sendBookingConfirmationEmail } = require('../services/mailService');
 
 const PAYMENT_ETA_DAYS = 3; // simulated - "instant" backend, but still labelled as an estimate to the farmer
 
@@ -29,6 +31,12 @@ function isDuplicateKeyError(err) {
 // Used identically by the web app and the IVR simulator - this is the one
 // booking code path both channels share, per the brief's architecture.
 async function createBooking(req, res) {
+  const lockKey = req.body?.slotId ? `harvq:lock:slot:${req.body.slotId}` : null;
+  const lockToken = lockKey ? await acquireLock(lockKey, 15) : 'bypass';
+  if (!lockToken) {
+    return res.status(409).json({ message: 'This slot is currently being booked by another farmer. Please try again.' });
+  }
+
   const session = await mongoose.startSession();
   try {
     let result;
@@ -140,6 +148,16 @@ async function createBooking(req, res) {
       },
     });
 
+    // Non-blocking transactional confirmation email via Resend (when farmer email exists).
+    if (result.farmer?.email) {
+      sendBookingConfirmationEmail({
+        to: result.farmer.email,
+        farmerName: result.farmer.name,
+        booking: result.booking,
+        centre: result.centre,
+      }).catch(() => {});
+    }
+
     res.status(201).json(result.booking);
   } catch (err) {
     if (isDuplicateKeyError(err)) {
@@ -148,6 +166,7 @@ async function createBooking(req, res) {
     res.status(err.status || 500).json({ message: err.message || 'Booking failed' });
   } finally {
     session.endSession();
+    if (lockKey) await releaseLock(lockKey, lockToken);
   }
 }
 

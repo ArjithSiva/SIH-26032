@@ -8,6 +8,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import { usePWA } from '../../context/PWAContext.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
 import MapButton from '../../components/MapButton.jsx';
+import CropQualityPreCheck from '../../components/CropQualityPreCheck.jsx';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import StepIndicator from '../../components/StepIndicator.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
@@ -547,6 +548,8 @@ export default function BookSlot() {
             </p>
             <p className="mt-1 text-[11px] text-muted">Final amount is confirmed after weighing &amp; quality check.</p>
           </div>
+
+          <CropQualityPreCheck crop={crop || 'Paddy'} online={online} />
         </aside>
       </div>
     </div>

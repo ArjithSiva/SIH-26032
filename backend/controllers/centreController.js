@@ -5,6 +5,7 @@ const { generateCentrePrefix } = require('../utils/centrePrefix');
 const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
 const { DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
 const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
+const { cacheGet, cacheSet, invalidateCentreCaches } = require('../services/redisService');
 
 function escapeRegex(str) {
   return String(str).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -41,12 +42,23 @@ async function listCentres(req, res) {
     if (crop) filter['crops.name'] = new RegExp(`^${escapeRegex(String(crop).trim())}$`, 'i');
     if (ids) filter._id = { $in: String(ids).split(',').filter(Boolean) };
 
+    const isUnfiltered = !state && !district && !taluk && !village && !crop && !ids && !pincode;
+    if (isUnfiltered) {
+      const cached = await cacheGet('harvq:cache:centres:all');
+      if (Array.isArray(cached) && cached.length > 0) {
+        return res.json(cached);
+      }
+    }
+
     const centres = await Centre.find(filter).sort({ village: 1, name: 1 });
     if (pincode) {
       const origin = resolvePincodeCoords(pincode);
       if (origin) {
         return res.json(attachDistanceAndSort(centres, origin));
       }
+    }
+    if (isUnfiltered && centres.length > 0) {
+      await cacheSet('harvq:cache:centres:all', centres.map((c) => c.toJSON()), 180);
     }
     res.json(centres);
   } catch (err) {
@@ -176,6 +188,7 @@ async function createCentre(req, res) {
     body.mustChangeOfficerPassword = !req.body.officerPassword;
 
     const centre = await Centre.create(body);
+    await invalidateCentreCaches();
     const result = centre.toObject();
     // Only moment the plaintext password is ever visible - shown once so
     // whoever created the centre can hand it to that centre's officer.
@@ -277,6 +290,7 @@ async function updateCentre(req, res) {
       new: true,
       runValidators: true,
     });
+    await invalidateCentreCaches();
     res.json(centre);
   } catch (err) {
     res.status(400).json({ message: 'Could not update centre', error: err.message });

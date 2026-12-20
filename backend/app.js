@@ -22,6 +22,8 @@ const geoRoutes = require('./routes/geoRoutes');
 const farmerRoutes = require('./routes/farmerRoutes');
 const complaintRoutes = require('./routes/complaintRoutes');
 const aiRoutes = require('./routes/aiRoutes');
+const uploadRoutes = require('./routes/uploadRoutes');
+const voiceRoutes = require('./routes/voiceRoutes');
 
 // Fail fast if JWT_SECRET is missing (or too short in production).
 if (!process.env.JWT_SECRET) {
@@ -113,6 +115,8 @@ app.use('/api/geo', geoRoutes);
 app.use('/api/farmers', farmerRoutes);
 app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
+app.use('/api/uploads', uploadRoutes);
+app.use('/api/voice', voiceRoutes);
 
 // Optional single-port local-demo mode: serve the frontend's built dist/ folder.
 if (process.env.SERVE_FRONTEND === 'true') {

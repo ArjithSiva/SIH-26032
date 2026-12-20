@@ -181,25 +181,38 @@ export default function Navbar() {
           </div>
         </nav>
 
-        {/* Mobile Hamburger Button */}
-        <button
-          type="button"
-          className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:bg-primary-light hover:text-primary lg:hidden"
-          onClick={() => setDrawerOpen((v) => !v)}
-          aria-expanded={drawerOpen}
-          aria-controls="harvq-mobile-drawer"
-          aria-label={drawerOpen ? 'Close menu' : t('nav.menu')}
-        >
-          <motion.span
-            key={drawerOpen ? 'x' : 'menu'}
-            initial={{ rotate: -45, opacity: 0 }}
-            animate={{ rotate: 0, opacity: 1 }}
-            transition={{ duration: 0.16 }}
-            className="grid place-items-center"
+        {/* Mobile Actions: compact Install button (only when not installed) + Hamburger */}
+        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+          {!isStandalone && (
+            <button
+              type="button"
+              onClick={triggerInstall}
+              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-border-strong bg-primary-light px-2.5 text-[12px] font-bold text-primary transition-colors hover:bg-primary hover:text-white"
+              aria-label="Install HarvQ app"
+            >
+              <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">Install</span>
+            </button>
+          )}
+          <button
+            type="button"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-border bg-paper text-ink transition-colors hover:bg-primary-light hover:text-primary"
+            onClick={() => setDrawerOpen((v) => !v)}
+            aria-expanded={drawerOpen}
+            aria-controls="harvq-mobile-drawer"
+            aria-label={drawerOpen ? 'Close menu' : t('nav.menu')}
           >
-            {drawerOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
-          </motion.span>
-        </button>
+            <motion.span
+              key={drawerOpen ? 'x' : 'menu'}
+              initial={{ rotate: -45, opacity: 0 }}
+              animate={{ rotate: 0, opacity: 1 }}
+              transition={{ duration: 0.16 }}
+              className="grid place-items-center"
+            >
+              {drawerOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Menu className="h-5 w-5" aria-hidden="true" />}
+            </motion.span>
+          </button>
+        </div>
       </div>
 
       {/* Right-Side Swipeable Animated Mobile Drawer */}

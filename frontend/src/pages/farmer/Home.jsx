@@ -63,8 +63,8 @@ function ActionIcon({ name }) {
 const QUICK_ACTIONS = [
   { to: '/farmer/book', title: 'Book Slot', subtitle: 'Reserve next 30-day window', icon: 'calendar' },
   { to: '/farmer/bookings', title: 'My Bookings', subtitle: 'Tokens & live queue', icon: 'ticket' },
-  { to: '/farmer/payments', title: 'Payments', subtitle: 'MSP payout status & ETA', icon: 'wallet' },
-  { to: '/centres/schedules', title: 'DPC Schedules', subtitle: 'Timings & crop rates', icon: 'map' },
+  { to: '/farmer/ai', title: 'Kisan AI & Voice', subtitle: 'MSP, moisture & voice help', icon: 'map' },
+  { to: '/centres/schedules', title: 'DPC Schedules', subtitle: 'Pincode nearest & crop filter', icon: 'wallet' },
 ];
 
 export default function FarmerHome() {

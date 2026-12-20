@@ -12,7 +12,10 @@ const schemas = require('../../backend/validators/schemas.js');
 const { cropCode, dateCompact } = require('../../backend/utils/tokenGenerator.js');
 const { resolvePincodeCoords, haversineKm } = require('../../backend/utils/pincodeGeo.js');
 const { CROP_CATALOG } = require('../../backend/data/cropCatalog.js');
+const redisService = require('../../backend/services/redisService.js');
+const { parseJsonResponse } = require('../../backend/services/aiService.js');
 const tnCrops = require('../../backend/data/tnCrops.json');
+import { shouldShowInstallButton } from '../src/utils/pwaHelpers.js';
 
 describe('Backend zod validators (schemas.js)', () => {
   it('validates a valid 10-digit farmer mobile for OTP', () => {
@@ -234,5 +237,44 @@ describe('Expanded crop catalog & pincode distance helpers', () => {
     expect(distSholinganallur).toBeLessThan(10);
     expect(distTambaram).toBeLessThan(15);
     expect(distSholinganallur).toBeLessThan(distThanjavur);
+  });
+});
+
+describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () => {
+  it('degrades gracefully when Redis is unconfigured', async () => {
+    redisService._resetForTest(null);
+    delete process.env.UPSTASH_REDIS_REST_URL;
+    delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    expect(await redisService.cacheGet('missing-key')).toBeNull();
+    expect(await redisService.cacheSet('k', 'v', 60)).toBe(false);
+    expect(await redisService.acquireLock('slot:1')).toBe('bypass');
+    expect((await redisService.checkOtpRateLimit('9876543210')).allowed).toBe(true);
+  });
+
+  it('caches and retrieves values via mocked Redis client', async () => {
+    const store = new Map();
+    const mock = {
+      get: async (k) => store.get(k) ?? null,
+      set: async (k, v) => { store.set(k, v); return 'OK'; },
+      del: async (...keys) => keys.reduce((n, k) => n + (store.delete(k) ? 1 : 0), 0),
+    };
+    redisService._resetForTest(mock);
+    expect(await redisService.cacheSet('harvq:test', { ok: true }, 60)).toBe(true);
+    expect(await redisService.cacheGet('harvq:test')).toEqual({ ok: true });
+    expect(await redisService.cacheDel('harvq:test')).toBe(1);
+    redisService._resetForTest(null);
+  });
+
+  it('parses structured JSON from raw, fenced, and prose-wrapped AI outputs', () => {
+    expect(parseJsonResponse('{"readinessStatus":"ready"}')).toEqual({ readinessStatus: 'ready' });
+    expect(parseJsonResponse('```json\n{"moistureRisk":"low"}\n```')).toEqual({ moistureRisk: 'low' });
+    expect(parseJsonResponse('Here is the result:\n{"surveyNumber":"123/4"}\nDone.')).toEqual({ surveyNumber: '123/4' });
+    expect(parseJsonResponse('not json at all')).toBeNull();
+    expect(parseJsonResponse('')).toBeNull();
+  });
+
+  it('hides PWA install buttons when running in standalone mode', () => {
+    expect(shouldShowInstallButton(true)).toBe(false);
+    expect(shouldShowInstallButton(false)).toBe(true);
   });
 });

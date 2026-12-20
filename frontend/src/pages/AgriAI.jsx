@@ -19,6 +19,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
 import BackToHomeButton from '../components/BackToHomeButton.jsx';
+import KisanAssistantPanel from '../components/KisanAssistantPanel.jsx';
 import { MotionDiv, sectionMotion } from '../components/motion.js';
 
 const TABS = [
@@ -390,6 +391,11 @@ export default function AgriAI() {
       {/* Disclaimer */}
       <div className="mt-4">
         <AiDisclaimerBanner text={t('agriAi.disclaimer')} />
+      </div>
+
+      {/* Grounded Kisan Assistant (Groq + Bhashini Voice ASR/TTS/Translate) */}
+      <div className="mt-5">
+        <KisanAssistantPanel pincode={session?.profile?.pincode || ''} />
       </div>
 
       {/* Tab Strip */}

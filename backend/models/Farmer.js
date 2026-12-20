@@ -12,6 +12,12 @@ const farmerSchema = new mongoose.Schema(
       trim: true,
       match: [/^[0-9]{10}$/, 'Mobile number must be exactly 10 digits'],
     },
+    email: {
+      type: String,
+      trim: true,
+      lowercase: true,
+      default: null,
+    },
     pin: { type: String, select: false }, // hashed, optional extra auth
     preferredLanguage: {
       type: String,

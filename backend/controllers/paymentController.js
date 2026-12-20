@@ -1,6 +1,8 @@
 const Booking = require('../models/Booking');
+const Farmer = require('../models/Farmer');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
+const { sendPaymentReceiptEmail } = require('../services/mailService');
 
 // GET /api/payments/requests
 // Admin's "Payment Requests" queue - every booking currently sitting with
@@ -136,6 +138,22 @@ async function completePayment(req, res) {
         push: `Payment of Rs. ${booking.paidAmount} for token ${booking.token} has been processed and received in the farmer's bank account.`,
       },
     });
+
+    // Non-blocking Resend payment settlement receipt email when farmer email is stored.
+    Farmer.findById(booking.farmer)
+      .select('name email')
+      .lean()
+      .then((farmer) => {
+        if (farmer?.email) {
+          return sendPaymentReceiptEmail({
+            to: farmer.email,
+            farmerName: farmer.name,
+            booking,
+          });
+        }
+        return null;
+      })
+      .catch(() => {});
 
     res.json(booking);
   } catch (err) {

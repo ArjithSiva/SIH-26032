@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Calendar, CheckCircle2, Download } from 'lucide-react';
+import { ArrowRight, Calendar, Download } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
@@ -107,18 +107,16 @@ export default function Landing() {
                   {t('landing.hero.tryIvr')}
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-                <button
-                  type="button"
-                  onClick={triggerInstall}
-                  className="btn border-[1.5px] border-accent-light/60 bg-transparent text-accent-light hover:bg-white/10"
-                >
-                  {isStandalone ? (
-                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-                  ) : (
+                {!isStandalone && (
+                  <button
+                    type="button"
+                    onClick={triggerInstall}
+                    className="btn border-[1.5px] border-accent-light/60 bg-transparent text-accent-light hover:bg-white/10"
+                  >
                     <Download className="h-4 w-4" aria-hidden="true" />
-                  )}
-                  <span>{isStandalone ? t('home.cta.installApp.installed') : t('home.cta.installApp.label')}</span>
-                </button>
+                    <span>{t('home.cta.installApp.label')}</span>
+                  </button>
+                )}
               </div>
               <Link
                 to="/centres/schedules"

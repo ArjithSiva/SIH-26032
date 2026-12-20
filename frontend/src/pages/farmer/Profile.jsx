@@ -142,13 +142,14 @@ export default function FarmerProfile() {
 function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(farmer.name || '');
+  const [email, setEmail] = useState(farmer.email || '');
   const [gender, setGender] = useState(farmer.gender || '');
   const [dateOfBirth, setDateOfBirth] = useState(farmer.dateOfBirth ? farmer.dateOfBirth.slice(0, 10) : '');
 
   async function save(e) {
     e.preventDefault();
     try {
-      await api.put(`/farmers/${farmerId}/personal`, { name, gender, dateOfBirth });
+      await api.put(`/farmers/${farmerId}/personal`, { name, email, gender, dateOfBirth });
       setEditing(false);
       onSaved();
       onFlash(t('profile.personal.saved'));
@@ -164,6 +165,7 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
           <dl className="space-y-2">
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.name')}</dt><dd className="font-semibold text-ink">{farmer.name}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.mobile')}</dt><dd className="font-mono font-semibold text-ink">{farmer.mobileNumber}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted">Email (Receipts)</dt><dd className="truncate font-medium text-ink">{farmer.email || '—'}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.gender')}</dt><dd className="capitalize text-ink">{farmer.gender || '—'}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.dob')}</dt><dd className="font-mono text-ink">{farmer.dateOfBirth ? farmer.dateOfBirth.slice(0, 10) : '—'}</dd></div>
           </dl>
@@ -172,6 +174,16 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
       ) : (
         <form onSubmit={save} className="space-y-3">
           <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('profile.personal.name')} required />
+          <div>
+            <label className="field-label text-small">Email for Receipts &amp; Gate Pass (optional)</label>
+            <input
+              type="email"
+              className="field-input"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="farmer@example.com"
+            />
+          </div>
           <ThemedSelect
             value={gender}
             onChange={setGender}
