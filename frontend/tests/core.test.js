@@ -16,6 +16,7 @@ const redisService = require('../../backend/services/redisService.js');
 const { parseJsonResponse } = require('../../backend/services/aiService.js');
 const tnCrops = require('../../backend/data/tnCrops.json');
 import { shouldShowInstallButton } from '../src/utils/pwaHelpers.js';
+import { getBottomNavTabs, shouldShowBottomNav } from '../src/utils/mobileNav.js';
 
 describe('Backend zod validators (schemas.js)', () => {
   it('validates a valid 10-digit farmer mobile for OTP', () => {
@@ -276,5 +277,17 @@ describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () 
   it('hides PWA install buttons when running in standalone mode', () => {
     expect(shouldShowInstallButton(true)).toBe(false);
     expect(shouldShowInstallButton(false)).toBe(true);
+  });
+
+  it('returns role-aware mobile bottom navigation tabs and hides on kiosk screens', () => {
+    const farmerTabs = getBottomNavTabs('farmer').map((t) => t.label);
+    expect(farmerTabs).toEqual(['Home', 'Book Slot', 'DPC Map', 'Kisan AI', 'Profile']);
+
+    const guestTabs = getBottomNavTabs(null).map((t) => t.label);
+    expect(guestTabs).toEqual(['Home', 'Centres', 'DPC Map', 'Voice IVR', 'Login']);
+
+    expect(shouldShowBottomNav('/farmer/home')).toBe(true);
+    expect(shouldShowBottomNav('/centres/map')).toBe(true);
+    expect(shouldShowBottomNav('/kiosk/ARY-001')).toBe(false);
   });
 });

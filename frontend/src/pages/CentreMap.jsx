@@ -175,7 +175,7 @@ export default function CentreMap() {
         </div>
       </div>
 
-      <div className="mt-5 overflow-hidden rounded-lg border-2 border-border-strong bg-surface shadow-card">
+      <div className="relative z-0 isolate mt-5 overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card">
         <div ref={mapElRef} className="h-[520px] w-full" aria-label="Statewide TNCSC DPC centres map" />
       </div>
 

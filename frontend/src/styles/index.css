@@ -8,6 +8,12 @@
   html {
     @apply bg-paper text-ink font-sans antialiased;
     scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, a {
+    touch-action: manipulation;
   }
 
   body {

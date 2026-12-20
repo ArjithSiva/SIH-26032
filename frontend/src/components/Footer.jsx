@@ -23,7 +23,7 @@ function formatDateSafely(date, lang) {
 export default function Footer() {
   const { t, lang } = useLanguage();
   return (
-    <footer data-voiceover-skip className="mt-16 border-t border-border bg-surface-alt">
+    <footer data-voiceover-skip className="mt-16 hidden border-t border-border bg-surface-alt md:block">
       <div className="mx-auto max-w-6xl px-5 py-9 text-small text-muted">
         <div className="grid gap-6 sm:grid-cols-4">
           <div className="sm:col-span-2">

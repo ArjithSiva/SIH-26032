@@ -1,8 +1,9 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Routes, Route, useLocation } from 'react-router-dom';
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
+import MobileBottomNav from './components/MobileBottomNav.jsx';
 import PwaManager from './components/PwaManager.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
@@ -12,7 +13,6 @@ import usePageTitle from './hooks/usePageTitle.js';
 import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import StaffLogin from './pages/StaffLogin.jsx';
-import CentreSchedules from './pages/CentreSchedules.jsx';
 
 import FarmerLogin from './pages/farmer/Login.jsx';
 import FarmerHome from './pages/farmer/Home.jsx';
@@ -22,6 +22,7 @@ import PaymentStatus from './pages/farmer/PaymentStatus.jsx';
 import OfficerLogin from './pages/officer/Login.jsx';
 
 // Heavy secondary routes are code-split so initial landing load stays fast.
+const CentreSchedules = lazy(() => import('./pages/CentreSchedules.jsx'));
 const IVRSimulator = lazy(() => import('./pages/IVRSimulator.jsx'));
 const CentreMap = lazy(() => import('./pages/CentreMap.jsx'));
 const KioskDisplay = lazy(() => import('./pages/KioskDisplay.jsx'));
@@ -45,13 +46,18 @@ function AppShell() {
   const location = useLocation();
   const { prefs } = useA11y();
 
+  // Reset scroll cleanly to top on route transitions (native app behavior).
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [location.pathname]);
+
   return (
     <MotionConfig reducedMotion={prefs.reduceMotion ? 'always' : 'user'}>
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <Navbar />
         <PwaManager />
-        <main id="main-content" className="flex-1">
+        <main id="main-content" className="flex-1 pb-20 md:pb-0">
           <AnimatePresence mode="wait">
             <motion.div
               key={location.pathname}
@@ -92,6 +98,7 @@ function AppShell() {
           </AnimatePresence>
         </main>
         <Footer />
+        <MobileBottomNav />
       </div>
     </MotionConfig>
   );
