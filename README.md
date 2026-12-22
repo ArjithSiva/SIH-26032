@@ -1,0 +1,72 @@
+# HarvQ — Smart Procurement Queue Management System (SIH PS 26032)
+
+Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873 unique active TNCSC Direct Procurement Centres (DPCs)** — built with **Option A · Earthy Modern Civic-Agri** design, offline-ready PWA support, **22 Eighth Schedule languages via Bhashini**, and a **Hybrid Gemini + Groq AI suite**.
+
+> **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
+
+## Latest update (2026-12-22)
+
+- AI: models are discovered from your keys and stored in MongoDB; retired ones are removed. Extra keys: comma-separated or `GROQ_API_KEY_2`, `GEMINI_API_KEY_2`, ...
+- Daily crons: model refresh, and deletion of Cloudinary files older than 30 days (set `CRON_SECRET`).
+- No default passwords. `npm run officers:credentials -- --confirm` issues per-centre ones; staff change them at first login.
+- DPC map: all centres, five closest by GPS, pincode or district.
+- Installed phone app skips Overview, About and IVR. No hamburger menu.
+- Tests: `npm test` in `backend/` and `frontend/`; CI in `.github/workflows/ci.yml`.
+
+## Key Features
+- **Farmer Web App:** 6-step resumable registration (with separate residence vs. land location + Cloudinary lease PDF upload), crop-first 30-day calendar booking, live MSP calculator, bank details at booking, offline-capable QR Gate Pass (`window.print()` + WhatsApp share), live queue tracking, shorter-queue switch alerts, cancellation capacity release, and camera-enabled complaints.
+- **Keypad IVR Simulator (`/ivr`):** Browser-based feature-phone simulator in Tamil, English, Hindi, and Telugu hitting the exact same booking APIs with Bhashini TTS + `speechSynthesis` fallback.
+- **Officer Portal (`/officer/login`):** Per-centre passwords, policy-clamped Centre Settings, **Camera QR Scanner** (`Html5Qrcode` + manual fallback + cross-page token resolution), live ETag-polled queue management, and 1-tap **Yard Kiosk** link.
+- **State Admin Portal (`/staff/login`):** Overview, Centres (add/edit/policy clamping/password reset), Crop MSP rates, Complaints filters, Staff management, Payment requests, and **Recharts Analytics** tab.
+- **Installable Cross-Platform PWA:** `vite-plugin-pwa` (Workbox `generateSW`, `registerType: 'prompt'`), offline QR Gate Pass snapshots (`Saved offline copy`), read-only cache isolation cleared on logout/user switch, slim offline banner, and auto-opening **Install HarvQ** modal (7-day snooze).
+- **22-Language Bhashini i18n:** **709 keys** translated across English + all 22 Eighth Schedule languages (`as`, `bn`, `brx`, `doi`, `gu`, `hi`, `kn`, `kok`→`gom`, `ks`, `mai`, `ml`, `mni`, `mr`, `ne`, `or`, `pa`, `sa`, `sat`, `sd`, `ta`, `te`, `ur`).
+- **Hybrid AI Suite (`/farmer/ai`):** Dynamic model discovery (`GET /api/ai/models`, zero hardcoded model IDs) with Gemini ↔ Groq automatic failover, TNAU crop/season dataset + live Open-Meteo 16-day rain risk, **Photo Check** (Groq `qwen/qwen3.8-27b` vision JSON failover / Gemini primary), voice assistant (`MediaRecorder` → Groq Whisper), and Wait/MSP insights.
+- **Interactive Statewide DPC Map (`/centres/map`):** Leaflet + OpenStreetMap Canvas layer plotting all 873 centres with District/Crop filters.
+- **Public Yard Live Token TV / Kiosk (`/kiosk/:centreCode`):** Non-PII ETag-polled display showing **Now Serving** and **Next Up** with fullscreen toggle.
+
+## Project Structure
+```text
+SIH-26032-main/
+├── backend/       Node.js + Express + Mongoose (Vercel Functions ready + local dev)
+├── frontend/      React + Vite + Tailwind CSS + Framer Motion + PWA
+├── scripts/       Bhashini translation generator (`generateTranslations.js`) & test
+├── HARVQ_PLAN.md  Audit, locked decisions & phase plan
+└── HANDOFF.md     Current status, env var checklist, deploy runbook & demo script
+```
+
+## Running Locally
+**Backend:**
+```bash
+cd backend
+cp .env.example .env           # set MONGODB_URI, MONGO_DB_NAME=harvq, JWT_SECRET, etc.
+npm install
+npm run db:init -- --confirm   # idempotent: 873 unique DPCs, MSP rates, admin, demo farmers
+npm run dev                    # http://localhost:5000
+```
+
+**Frontend (second terminal):**
+```bash
+cd frontend
+cp .env.example .env           # optional: VITE_API_URL, VITE_DEMO_MODE=true for judge switcher
+npm install
+npm run dev                    # http://localhost:5173
+```
+
+## Demo Accounts (after `db:init`)
+- **State Admin:** username `admin`. The password is set with `ADMIN_INITIAL_PASSWORD`, or generated and printed once by `db:init`.
+- **Procurement Centre (Officer):** pick a centre at `/officer/login`. Issue per-centre passwords with `npm run officers:credentials -- --confirm` (in `backend/`). Staff must change them at first login.
+- **Demo Farmer (incomplete wizard):** mobile `9876543210` (simulated OTP shown on screen in dev mode).
+- **Demo Farmer (complete + sample booking):** mobile `9876543211`.
+
+## Environment Variable Names
+- **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
+- **Frontend (`frontend/.env` / Vercel frontend project):** `VITE_API_URL`, `VITE_DEMO_MODE`.
+
+## Translation & Verification Commands
+```bash
+cd backend && npm run test:bhashini
+cd backend && npm run generate:translations -- --failed-only
+cd frontend && npm run build
+```
+
+See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for Vercel deployment instructions and [`HANDOFF.md`](./HANDOFF.md) for the full phase log and 2-minute SIH judge demo flow.

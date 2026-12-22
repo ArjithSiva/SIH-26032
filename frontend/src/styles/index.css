@@ -1,0 +1,226 @@
+@import './tokens.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply bg-paper text-ink font-sans antialiased;
+    scroll-behavior: smooth;
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, a {
+    touch-action: manipulation;
+  }
+
+  body {
+    text-align: left;
+    background-color: var(--harvq-bg);
+    color: var(--harvq-ink);
+  }
+
+  h1, h2, h3, h4 {
+    @apply text-ink;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--harvq-primary);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *, *::before, *::after {
+      animation-duration: 0.001ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.001ms !important;
+    }
+  }
+
+  .skip-link {
+    @apply sr-only;
+  }
+  .skip-link:focus {
+    @apply not-sr-only fixed left-3 top-3 z-50 rounded bg-primary px-4 py-2 text-white shadow-card-hover;
+  }
+
+  dialog {
+    @apply rounded-lg border border-border-strong bg-surface p-0 text-ink shadow-card-hover;
+  }
+  dialog::backdrop {
+    background: rgba(28, 25, 23, 0.45);
+  }
+}
+
+@layer components {
+  /* DBIM type scale */
+  .text-h1 {
+    @apply text-[26px] font-bold leading-tight tracking-[-0.02em] md:text-[38px];
+  }
+  .text-h2 {
+    @apply text-[20px] font-bold leading-tight tracking-[-0.015em] md:text-[26px];
+  }
+  .text-h3 {
+    @apply text-[16px] font-semibold leading-snug md:text-[20px];
+  }
+  .text-p1 {
+    @apply text-[14px] font-normal leading-relaxed md:text-[16px];
+  }
+  .text-p1-strong {
+    @apply text-p1 font-bold;
+  }
+  .text-p2 {
+    @apply text-[13px] font-normal leading-relaxed md:text-[14px];
+  }
+  .text-p2-medium {
+    @apply text-p2 font-semibold;
+  }
+  .text-p2-strong {
+    @apply text-p2 font-bold;
+  }
+  .text-small {
+    @apply text-[11px] font-normal leading-normal md:text-[12px];
+  }
+  .text-small-strong {
+    @apply text-small font-semibold;
+  }
+
+  /* DBIM Table Alignment */
+  .table-header {
+    @apply bg-surface-alt text-center text-p2-medium text-ink;
+  }
+  .table-cell-text {
+    @apply text-left text-p1;
+  }
+  .table-cell-number {
+    @apply text-right text-p1 tabular-nums;
+  }
+
+  /* Buttons */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded px-5 py-2.5 text-p2 font-bold transition-all duration-150 active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed disabled:active:scale-100;
+  }
+  .btn-primary {
+    @apply btn bg-primary text-white hover:bg-primary-dark shadow-sm;
+  }
+  .btn-accent {
+    @apply btn bg-accent text-white hover:bg-accent-dark shadow-sm;
+  }
+  .btn-outline {
+    @apply btn border-[1.5px] border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary-light hover:text-primary;
+  }
+  .btn-ghost {
+    @apply btn bg-transparent text-primary hover:bg-primary-light;
+  }
+
+  /* Cards — crisp outdoor contrast + warm lift on hover */
+  .card {
+    @apply bg-surface border border-border rounded-lg p-5 shadow-card transition-all duration-200;
+  }
+  .card-hover:hover,
+  a.card:hover,
+  button.card:hover {
+    @apply -translate-y-0.5 border-border-strong shadow-card-hover;
+  }
+
+  /* Inputs */
+  .field-label {
+    @apply block text-sm font-bold text-ink mb-1.5;
+  }
+  .field-input {
+    @apply w-full rounded border-[1.5px] border-border-strong bg-white px-3.5 py-2.5 text-ink placeholder:text-muted transition-colors duration-150 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 disabled:bg-surface-alt disabled:text-muted;
+  }
+
+  /* Badges */
+  .badge {
+    @apply inline-flex items-center rounded-sm px-2.5 py-1 text-xs font-bold tracking-wide;
+  }
+
+  /* Warm skeleton loader */
+  .skeleton {
+    background: linear-gradient(90deg, #F2EDE2 25%, #FAF8F3 50%, #F2EDE2 75%);
+    background-size: 200% 100%;
+    @apply animate-shimmer rounded;
+  }
+
+  /* Google Website Translator compact override */
+  .gt-widget .goog-te-gadget {
+    font-family: inherit !important;
+    font-size: 0 !important;
+  }
+  .gt-widget .goog-te-gadget > span > a {
+    @apply text-p2 text-primary;
+  }
+  .gt-widget select.goog-te-combo {
+    @apply rounded border border-border px-2 py-1 text-p2 text-ink;
+  }
+  body > .skiptranslate.goog-te-banner-frame {
+    display: none !important;
+  }
+  body {
+    top: 0 !important;
+  }
+
+  /* Accessibility Menu modes (persisted in localStorage, applied on <html>) */
+  html.a11y-text-large {
+    font-size: 112.5%;
+  }
+  html.a11y-text-xlarge {
+    font-size: 125%;
+  }
+  html.a11y-high-contrast {
+    --harvq-bg: #FFFFFF;
+    --harvq-surface: #FFFFFF;
+    --harvq-surface-alt: #F3F4F6;
+    --harvq-border: #1C1917;
+    --harvq-border-strong: #1C1917;
+    --harvq-muted: #292524;
+  }
+  html.a11y-high-contrast .card,
+  html.a11y-high-contrast .field-input,
+  html.a11y-high-contrast .btn-outline {
+    border-color: #1C1917 !important;
+  }
+  html.a11y-readable-spacing body {
+    letter-spacing: 0.03em;
+    word-spacing: 0.08em;
+    line-height: 1.7;
+  }
+  html.a11y-reduce-motion *,
+  html.a11y-reduce-motion *::before,
+  html.a11y-reduce-motion *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Entrance used for route changes and pop-ups. Opacity/transform only. */
+@keyframes harvq-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+.animate-enter { animation: harvq-enter 0.22s ease-out backwards; }
+
+/* Single-line MSP ticker: the list is rendered twice and slides by half. */
+@keyframes harvq-marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track { display: flex; width: max-content; animation: harvq-marquee 28s linear infinite; }
+.marquee:hover .marquee-track, .marquee:active .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter, .marquee-track { animation: none; }
+  .marquee { overflow-x: auto; }
+}
+.a11y-reduce-motion .animate-enter, .a11y-reduce-motion .marquee-track { animation: none; }
+.a11y-reduce-motion .marquee { overflow-x: auto; }

@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "regions": ["bom1"],
+  "functions": {
+    "api/index.js": {
+      "maxDuration": 60
+    }
+  },
+  "crons": [
+    { "path": "/api/cron/ai-models", "schedule": "0 1 * * *" },
+    { "path": "/api/cron/storage-purge", "schedule": "30 1 * * *" }
+  ],
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/api/index.js"
+    }
+  ]
+}
