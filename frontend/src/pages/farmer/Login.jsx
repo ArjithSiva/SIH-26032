@@ -1,3 +1,4 @@
+import useAppMode from '../../hooks/useAppMode.js';
 import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../../api/api.js';
@@ -14,6 +15,7 @@ export default function FarmerLogin() {
   const { login } = useAuth();
   const { joinFarmerRoom } = useSocket();
   const { t } = useLanguage();
+  const appMode = useAppMode();
 
   const [mobileNumber, setMobileNumber] = useState(location.state?.mobileNumber || '');
   const [otp, setOtp] = useState('');
@@ -120,9 +122,16 @@ export default function FarmerLogin() {
         <div className="mt-6 border-t border-border pt-4 text-center text-p2">
           <p className="font-bold text-ink">{t('home.help.heading')}</p>
           <div className="mt-2 flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link to="/about" className="text-primary font-semibold no-underline hover:opacity-80">{t('nav.about')}</Link>
+            {!appMode && (
+              <Link to="/about" className="text-primary font-semibold no-underline hover:opacity-80">{t('nav.about')}</Link>
+            )}
             <Link to="/centres/schedules" className="text-primary font-semibold no-underline hover:opacity-80">{t('home.help.centres')}</Link>
             <a href="tel:1800XXXXXXX" className="text-primary font-semibold no-underline hover:opacity-80">{t('home.help.contact')}</a>
+          </div>
+          {/* Phones have no footer, so staff sign-in lives here. */}
+          <div className="mt-3 flex justify-center gap-4 text-small md:hidden">
+            <Link to="/officer/login" className="font-semibold text-muted no-underline">Officer Login</Link>
+            <Link to="/staff/login" className="font-semibold text-muted no-underline">State Admin</Link>
           </div>
         </div>
       </MotionDiv>

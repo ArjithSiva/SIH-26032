@@ -21,7 +21,7 @@ HarvQ deploys as **two Vercel Hobby projects** in Mumbai (`bom1`, matching Mongo
    - `JWT_SECRET` (32+ random chars), `JWT_EXPIRES_IN=7d`
    - `CORS_ORIGIN` (exact frontend origin, e.g. `https://harvq-frontend.vercel.app`)
    - `CORS_PREVIEW_ORIGIN_REGEX` (optional, e.g. `^https://harvq(-[a-z0-9-]+)?\.vercel\.app$`)
-   - `SIMULATE_OTP=true`, `SIMULATE_NOTIFICATIONS=true`, `DEFAULT_OFFICER_PASSWORD`
+   - `SIMULATE_OTP=true`, `SIMULATE_NOTIFICATIONS=true`, `CRON_SECRET`
    - `BHASHINI_USER_ID`, `BHASHINI_API_KEY`
    - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`
 2. **Verify backend health:** open `https://<your-backend>.vercel.app/api/health`.
@@ -112,7 +112,7 @@ The `backend/` and `frontend/` `.gitignore` files already exclude
    | `CORS_ORIGIN` | leave as `*` for now — you'll tighten this in step 5 |
    | `SIMULATE_OTP` | `true` |
    | `SIMULATE_NOTIFICATIONS` | `true` |
-   | `DEFAULT_OFFICER_PASSWORD` | the starting password given to any centre that doesn't have one yet - reset individual centres' passwords from the admin panel afterwards |
+   | `CRON_SECRET` | random string; lets Vercel Cron run the daily model refresh and 30-day storage purge |
    | `GOOGLE_TRANSLATE_API_KEY` | optional - enables live translation of IVR prompts into languages beyond EN/TA/HI/TE |
 
    Do **not** set `PORT` — Render sets this automatically and your `server.js`
@@ -246,7 +246,7 @@ Run through each of these on the **live** Vercel URL, not localhost:
       shown, change the centre's own password → save
 - [ ] Farmer's token page (open in another tab/device) reflects each stage
       change within ~10 seconds (it polls) without a manual refresh
-- [ ] Admin login with `admin` / `admin123` → change the password immediately
+- [ ] Sign in as the admin and set a new password when asked
       from the Staff tab → Overview tab shows all centres with live stats,
       filter by district → Centres tab: add a centre (note the one-time
       starting password shown), edit an existing one's policy limits → Crop
@@ -277,3 +277,12 @@ built so each of these swaps is additive, not a rewrite —
 - Render free tier → a paid instance (removes idling, no ping bot needed)
 - Atlas M0 → a paid tier once real farmer data and load are involved, plus
   tightening network access from `0.0.0.0/0` to specific IPs
+
+## Upgrading to the 2026-12-22 build
+
+1. Backend project env: add `CRON_SECRET` (any long random string). `DEFAULT_OFFICER_PASSWORD` is no longer needed; delete it.
+2. The first 01:30 UTC run after deploying deletes every Cloudinary file under `harvq/` older than 30 days, including lease and complaint uploads. Back up anything you need first, or remove the `storage-purge` cron from `backend/vercel.json`.
+3. Deploy backend, then frontend.
+4. From `backend/` with the production `MONGODB_URI`: `npm run officers:credentials -- --confirm`. Hand out the CSV from `backend/credentials-export/`, then delete it.
+5. Refresh the AI model list once: `curl -H "Authorization: Bearer $CRON_SECRET" https://backend-pink-delta-50.vercel.app/api/cron/ai-models`
+6. To see the new app icon on a phone, remove the installed app and install it again.

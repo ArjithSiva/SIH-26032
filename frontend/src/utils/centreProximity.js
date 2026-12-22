@@ -11,7 +11,11 @@ export function proximityRank(centre, location) {
   return 3;
 }
 
+const hasDistance = (c) => Number.isFinite(c?.distanceKm);
+
 export function sortByProximity(centres, location) {
+  // Rows ranked by the server (pincode distance) are already closest first.
+  if (centres.some(hasDistance)) return [...centres];
   return [...centres].sort((a, b) => proximityRank(a, location) - proximityRank(b, location));
 }
 
@@ -20,6 +24,7 @@ export function sortByProximity(centres, location) {
 // centre still gets a sensible taluk- or district-level default instead of
 // an empty list).
 export function recommendedCentreIds(centres, location) {
+  if (centres.some(hasDistance)) return centres.filter(hasDistance).slice(0, 3).map((c) => c._id);
   for (let rank = 0; rank <= 2; rank += 1) {
     const matches = centres.filter((c) => proximityRank(c, location) === rank);
     if (matches.length > 0) return matches.map((c) => c._id);

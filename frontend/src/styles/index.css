@@ -204,3 +204,23 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Entrance used for route changes and pop-ups. Opacity/transform only. */
+@keyframes harvq-enter {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+.animate-enter { animation: harvq-enter 0.22s ease-out backwards; }
+
+/* Single-line MSP ticker: the list is rendered twice and slides by half. */
+@keyframes harvq-marquee {
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.marquee-track { display: flex; width: max-content; animation: harvq-marquee 28s linear infinite; }
+.marquee:hover .marquee-track, .marquee:active .marquee-track { animation-play-state: paused; }
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-enter, .marquee-track { animation: none; }
+  .marquee { overflow-x: auto; }
+}
+.a11y-reduce-motion .animate-enter, .a11y-reduce-motion .marquee-track { animation: none; }
+.a11y-reduce-motion .marquee { overflow-x: auto; }

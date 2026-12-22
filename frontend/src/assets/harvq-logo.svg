@@ -1,12 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="HarvQ logo">
-  <!-- Rounded square badge in deep paddy green (#14532D) -->
-  <rect x="2" y="2" width="60" height="60" rx="14" fill="#14532D" />
-  <!-- Subtle harvest gold bottom bar (earthy civic-agri accent) -->
-  <path d="M16 52h32" stroke="#D97706" stroke-width="3" stroke-linecap="round" opacity="0.95" />
-  <!-- Geometric paddy-grain Q ring: crisp & legible from 16px to 512px -->
-  <circle cx="31" cy="30" r="16" fill="none" stroke="#FAF8F3" stroke-width="5.5" />
-  <!-- Stylized golden paddy stalk/grain inside the Q -->
-  <path d="M27 35c0-6 4.5-10.5 9.5-11.5-1 5.5-4.5 10-9.5 11.5Z" fill="#D97706" />
-  <!-- Queue path / Q tail leading forward -->
-  <path d="M39 38l9.5 8.5" stroke="#D97706" stroke-width="5.5" stroke-linecap="round" />
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="#14532D" />
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#FAF8F3" stroke-width="5.5" />
+  <path d="M27 27L52 52" stroke="#14532D" stroke-width="8.5" stroke-linecap="round" />
+  <path d="M24.5 24.5L52 52" stroke="#F2C078" stroke-width="4.5" stroke-linecap="round" />
+  <path d="M21.5 36C20 25.5 25.5 20 36 21.5C29.5 23.5 23.5 29.5 21.5 36Z" fill="#F59E0B" stroke="#F59E0B" stroke-width="2" stroke-linejoin="round" />
 </svg>

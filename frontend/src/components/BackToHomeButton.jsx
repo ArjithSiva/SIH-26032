@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import useAppMode from '../hooks/useAppMode.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 /**
@@ -7,6 +8,8 @@ import { useLanguage } from '../context/LanguageContext.jsx';
  */
 export default function BackToHomeButton({ to = '/welcome', label, className = '' }) {
   const { t } = useLanguage();
+  const appMode = useAppMode();
+  if (appMode) return null; // the installed app has no marketing home
   return (
     <Link
       to={to}

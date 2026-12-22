@@ -1,4 +1,5 @@
-import { createContext, useContext, useState, useCallback } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import api from '../api/api.js';
 import { purgeUserOfflineCaches } from '../utils/offlineCache.js';
 
 const AuthContext = createContext(null);
@@ -32,6 +33,28 @@ export function AuthProvider({ children }) {
     purgeUserOfflineCaches();
     setSession(null);
   }, []);
+
+  // Registration saves district/pincode after login, so re-read the farmer once.
+  const farmerId = session?.role === 'farmer' ? session.profile?._id || session.profile?.id : null;
+  useEffect(() => {
+    if (!farmerId) return undefined;
+    let active = true;
+    api
+      .get(`/farmers/${farmerId}`)
+      .then(({ data }) => {
+        if (!active || !data?._id) return;
+        setSession((prev) => {
+          if (!prev || prev.role !== 'farmer') return prev;
+          const next = { ...prev, profile: { ...prev.profile, ...data } };
+          localStorage.setItem('session', JSON.stringify(next));
+          return next;
+        });
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [farmerId]);
 
   return (
     <AuthContext.Provider value={{ session, login, logout }}>{children}</AuthContext.Provider>

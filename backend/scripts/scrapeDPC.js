@@ -6,7 +6,7 @@ const bcrypt = require('bcryptjs');
 const Centre = require('../models/Centre');
 const { generateCentrePrefix } = require('../utils/centrePrefix');
 
-const DEFAULT_OFFICER_PASSWORD = process.env.DEFAULT_OFFICER_PASSWORD || 'centre123';
+const { DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
 
 const DPC_URL = 'https://tncsc.tn.gov.in/en/DPC.html';
 

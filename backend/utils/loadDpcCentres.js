@@ -106,7 +106,7 @@ async function loadDpcCentres({ force = false } = {}) {
   console.log(
     `[migrate] DPC centre load done - created ${result.upsertedCount}, updated ${result.modifiedCount}` +
       (writeErrorCount ? `, ${writeErrorCount} row(s) failed (see below)` : '') +
-      `. Default officer password for any freshly-created centre is "${DEFAULT_OFFICER_PASSWORD}".`
+      '. Issue officer passwords with `npm run officers:credentials`.'
   );
   if (writeErrorCount) {
     console.warn('[migrate] DPC load write errors:', result.getWriteErrors().map((e) => e.errmsg));

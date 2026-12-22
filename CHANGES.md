@@ -827,3 +827,13 @@ your live setup**.
   properly needs new entries in the IVR's own hand-verified en/ta/hi/te
   prompt set (`ivrController.js`), not the 22-language site dictionary -
   flagging it rather than guessing at the phrasing.
+
+## 2026-12-22
+
+- AI: models are discovered from your keys and stored in MongoDB; retired ones are removed. Extra keys: comma-separated or `GROQ_API_KEY_2`, `GEMINI_API_KEY_2`, ...
+- Daily crons: model refresh, and deletion of Cloudinary files older than 30 days (set `CRON_SECRET`).
+- No default passwords. `npm run officers:credentials -- --confirm` issues per-centre ones; staff change them at first login.
+- DPC map: all centres, five closest by GPS, pincode or district.
+- Installed phone app skips Overview, About and IVR. No hamburger menu.
+- Tests: `npm test` in `backend/` and `frontend/`; CI in `.github/workflows/ci.yml`.
+

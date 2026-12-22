@@ -1,4 +1,4 @@
-import { motion } from 'framer-motion';
+import { motion } from './motionShim.jsx';
 import { Check } from 'lucide-react';
 
 /**
@@ -20,7 +20,7 @@ export default function StepIndicator({ steps = [], currentStep = 0, className =
                   animate={{ scale: isActive ? 1.08 : 1 }}
                   transition={{ duration: 0.2 }}
                   aria-current={isActive ? 'step' : undefined}
-                  className={`grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold tabular-nums transition-colors ${
+                  className={`${isActive ? 'scale-110' : ''} grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 text-xs font-bold tabular-nums transition-colors ${
                     isCompleted
                       ? 'border-primary bg-primary text-white'
                       : isActive

@@ -62,12 +62,6 @@ export default defineConfig({
             url: '/centres/schedules',
             icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
           },
-          {
-            name: 'IVR Demo',
-            short_name: 'IVR',
-            url: '/ivr',
-            icons: [{ src: '/icon-192.png', sizes: '192x192', type: 'image/png' }],
-          },
         ],
       },
       workbox: {

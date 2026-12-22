@@ -1,6 +1,7 @@
+import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from '../../components/motionShim.jsx';
 import { CheckCircle2, Landmark, Wheat } from 'lucide-react';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -62,7 +63,7 @@ export default function BookSlot() {
 
   useEffect(() => {
     api.get('/admin/crop-rates').then(({ data }) => setCropRates(data));
-    api.get('/centres').then(({ data }) => setAllCentres(data));
+    api.get('/centres', { params: { pincode: session.profile.pincode || undefined } }).then(({ data }) => setAllCentres(data));
   }, []);
 
   const cropOptions = useMemo(() => cropRates.map((r) => r.crop), [cropRates]);
@@ -192,13 +193,12 @@ export default function BookSlot() {
               </div>
               <div>
                 <label className="field-label">{t('bookSlot.crop.quantityLabel')} ({unit}s)</label>
-                <input
-                  type="number"
-                  min="1"
-                  className="field-input font-mono"
+                <ThemedNumberInput
+                  min={1}
                   placeholder="e.g. 20"
+                  unit={unit}
                   value={plannedQuantity}
-                  onChange={(e) => setPlannedQuantity(e.target.value)}
+                  onChange={setPlannedQuantity}
                 />
               </div>
               <button type="button" disabled={!crop} onClick={() => setStage('date')} className="btn-primary w-full">

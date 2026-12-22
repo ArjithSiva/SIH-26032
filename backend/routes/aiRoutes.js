@@ -15,7 +15,7 @@ const {
   extractLandRecordFields,
 } = require('../services/aiService');
 const { uploadBuffer } = require('../services/cloudinaryService');
-const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
+const { findNearestCentres } = require('../utils/nearestCentres');
 
 const router = express.Router();
 
@@ -51,7 +51,7 @@ function handleAiError(res, err) {
   const status = err.status || 500;
   return res.status(status).json({
     message: err.message || 'AI service unavailable. Please retry.',
-    ...(err.providerErrors ? { providerErrors: err.providerErrors } : {}),
+    ...(err.code === 'AI_UNAVAILABLE' ? { code: err.code, detail: (err.providerErrors || []).join(' | ') } : {}),
     disclaimer: AI_DISCLAIMER,
   });
 }
@@ -372,7 +372,7 @@ router.get('/insights', requireAuth(), async (req, res) => {
   }
 });
 
-// 7) HarvQ Kisan Assistant (Groq primary llama-3.3-70b-versatile, Gemini fallback)
+// 7) HarvQ Kisan Assistant (model picked from the registry)
 // Grounded with official crop catalog, farmer's nearest eligible centres, and active booking.
 router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
   try {
@@ -385,23 +385,13 @@ router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (re
     const contextParts = [];
     const pin = String(pincode || '').replace(/\D/g, '');
     if (pin.length === 6) {
-      const origin = resolvePincodeCoords(pin);
-      if (origin) {
-        const centres = await Centre.find({ isActive: true }).limit(40).lean();
-        const nearest = centres
-          .filter((c) => c.location?.latitude && c.location?.longitude)
-          .map((c) => ({
-            name: c.name,
-            crops: (c.crops || []).map((cr) => cr.name).join(', '),
-            km: haversineKm(origin.lat, origin.lng, c.location.latitude, c.location.longitude),
-          }))
-          .sort((a, b) => a.km - b.km)
-          .slice(0, 3);
-        if (nearest.length) {
-          contextParts.push(
-            `Nearest centres to pincode ${pin}: ${nearest.map((n) => `${n.name} (${n.km} km, accepts: ${n.crops || 'Paddy'})`).join('; ')}`
-          );
-        }
+      const { centres } = await findNearestCentres({ pincode: pin, limit: 3 });
+      if (centres.length) {
+        contextParts.push(
+          `Nearest centres to pincode ${pin}: ${centres
+            .map((n) => `${n.name} (${n.distanceKm} km, accepts: ${(n.crops || []).map((c) => c.name).join(', ') || 'Paddy'})`)
+            .join('; ')}`
+        );
       }
     }
 

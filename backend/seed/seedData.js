@@ -1,6 +1,7 @@
 require('dotenv').config();
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
+const { randomPassword } = require('../utils/passwords');
 
 const connectDB = require('../config/db');
 const CropRate = require('../models/CropRate');
@@ -22,7 +23,9 @@ async function seed() {
     ].map((r) => CropRate.findOneAndUpdate({ crop: r.crop }, { $setOnInsert: r }, { upsert: true }))
   );
 
-  const adminPasswordHash = await bcrypt.hash('admin123', 10);
+  const adminPassword = process.env.ADMIN_INITIAL_PASSWORD || randomPassword();
+  const adminExisted = await Staff.exists({ username: 'admin' });
+  const adminPasswordHash = await bcrypt.hash(adminPassword, 10);
   await Staff.findOneAndUpdate(
     { username: 'admin' },
     {
@@ -52,7 +55,7 @@ async function seed() {
   );
 
   console.log('Seed complete.');
-  console.log('  Admin login    -> username: admin  password: admin123');
+  console.log(adminExisted ? '  Admin login    -> existing password unchanged' : `  Admin login    -> username: admin  one-time password: ${adminPassword}`);
   console.log('  Officer login  -> pick your centre from the search list at /officer/login (each centre has its own password now - see the admin panel\'s Centres tab)');
   console.log('  Demo farmer    -> mobile: 9876543210 (use OTP flow to log in; dev OTP is returned in the API response)');
   console.log('  Centres        -> run `npm run seed:dpc` to load the real 874 open DPC centres if not already loaded');

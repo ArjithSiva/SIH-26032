@@ -1,6 +1,7 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { CalendarPlus, Home, MapPin, MessageSquareText, User } from 'lucide-react';
+import { CalendarPlus, Home, Info, MapPin, MessageSquareText, Phone, User, UserPlus } from 'lucide-react';
 import { useAuth } from '../context/AuthContext.jsx';
+import useAppMode from '../hooks/useAppMode.js';
 import { getBottomNavTabs, shouldShowBottomNav } from '../utils/mobileNav.js';
 
 const ICONS = {
@@ -9,14 +10,18 @@ const ICONS = {
   map: MapPin,
   sparkles: MessageSquareText,
   user: User,
+  info: Info,
+  phone: Phone,
+  register: UserPlus,
 };
 
 export default function MobileBottomNav() {
   const { session } = useAuth();
   const { pathname } = useLocation();
+  const appMode = useAppMode();
 
   if (!shouldShowBottomNav(pathname)) return null;
-  const tabs = getBottomNavTabs(session?.role);
+  const tabs = getBottomNavTabs(session?.role, { appMode });
 
   return (
     <nav
@@ -30,7 +35,8 @@ export default function MobileBottomNav() {
           return (
             <NavLink
               key={tab.to}
-              to={tab.to}
+              to={tab.to === '/welcome' && pathname === '/' ? '/' : tab.to}
+              end
               className={({ isActive }) =>
                 `relative flex min-h-[44px] min-w-0 flex-1 flex-col items-center justify-center gap-0.5 px-1 text-[10.5px] font-bold no-underline transition-colors ${
                   isActive ? 'text-primary' : 'text-muted hover:text-ink'

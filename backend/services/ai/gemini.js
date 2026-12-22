@@ -1,72 +1,53 @@
 const axios = require('axios');
+const { getKeys } = require('./keys');
+const registry = require('./registry');
+const { withFailover } = require('./failover');
 
 const BASE_URL = 'https://generativelanguage.googleapis.com/v1beta';
-const MODEL_CACHE_MS = 60 * 60 * 1000; // 1 hour
 
-let cachedCatalog = null; // { fetchedAt, models: [] }
+const isConfigured = () => getKeys('gemini').length > 0;
 
-function isConfigured() {
-  return Boolean(process.env.GEMINI_API_KEY && process.env.GEMINI_API_KEY.trim());
-}
+const isExcludedModel = (name) =>
+  /embed|imagen|image|veo|tts|audio|live|aqa|robotics|computer-use|learnlm|deep-research|customtools/i.test(name);
 
-function getApiKey() {
-  return (process.env.GEMINI_API_KEY || '').trim();
-}
-
-function isExcludedModel(name) {
-  return /embed|imagen|veo|tts|audio|live|aqa|robotics|computer-use|learnlm|deep-research/i.test(name);
-}
-
+// Prefer the newest stable Flash model: newest version wins, previews lose.
 function scoreModel(name) {
-  let score = 0;
+  const version = Number(/gemini-(\d+(?:\.\d+)?)/i.exec(name)?.[1] || 0);
+  let score = version * 20;
   if (/flash/i.test(name)) score += 30;
-  if (/flash-lite/i.test(name)) score -= 5;
-  if (/latest$/i.test(name)) score += 10;
-  if (/pro/i.test(name)) score += 15;
-  if (/2\.5/.test(name)) score += 12;
-  if (/2\.0/.test(name)) score += 8;
-  if (/exp|preview/i.test(name)) score -= 4;
+  if (/lite/i.test(name)) score -= 10;
+  if (/pro/i.test(name)) score += 10; // good, but tight free-tier limits
+  if (/latest$/i.test(name)) score += 45;
+  if (/exp|preview/i.test(name)) score -= 25;
   return score;
 }
 
+async function listModels(key) {
+  const found = [];
+  let pageToken;
+  do {
+    const { data } = await axios.get(`${BASE_URL}/models`, {
+      headers: { 'x-goog-api-key': key },
+      params: { pageSize: 200, ...(pageToken ? { pageToken } : {}) },
+      timeout: 12000,
+    });
+    for (const m of data?.models || []) {
+      const id = String(m.name || '').replace(/^models\//, '');
+      if (!(m.supportedGenerationMethods || []).includes('generateContent')) continue;
+      if (!/^gemini-/i.test(id) || isExcludedModel(id)) continue;
+      found.push({ modelId: id, capabilities: ['chat', 'json', 'vision'], score: scoreModel(id) });
+    }
+    pageToken = data?.nextPageToken;
+  } while (pageToken);
+  return found;
+}
+
+const adapter = { listModels };
+
 async function discoverModels({ forceRefresh = false } = {}) {
   if (!isConfigured()) return [];
-  if (!forceRefresh && cachedCatalog && Date.now() - cachedCatalog.fetchedAt < MODEL_CACHE_MS) {
-    return cachedCatalog.models;
-  }
-
-  const { data } = await axios.get(`${BASE_URL}/models`, {
-    params: { key: getApiKey(), pageSize: 100 },
-    timeout: 12000,
-  });
-
-  const raw = Array.isArray(data?.models) ? data.models : [];
-  const models = raw
-    .filter((m) => {
-      const methods = Array.isArray(m.supportedGenerationMethods) ? m.supportedGenerationMethods : [];
-      if (!methods.includes('generateContent')) return false;
-      const shortName = String(m.name || '').replace(/^models\//, '');
-      if (!/^gemini-/i.test(shortName)) return false;
-      if (isExcludedModel(shortName)) return false;
-      return true;
-    })
-    .map((m) => {
-      const id = String(m.name || '').replace(/^models\//, '');
-      const capabilities = ['chat', 'json', 'vision'];
-      return {
-        provider: 'gemini',
-        id,
-        displayName: m.displayName || id,
-        capabilities,
-        inputTokenLimit: m.inputTokenLimit || null,
-        outputTokenLimit: m.outputTokenLimit || null,
-        score: scoreModel(id),
-      };
-    })
-    .sort((a, b) => b.score - a.score);
-
-  cachedCatalog = { fetchedAt: Date.now(), models };
-  return models;
+  const models = await registry.getModels('gemini', adapter, { forceRefresh });
+  return models.map((m) => ({ provider: 'gemini', id: m.modelId, capabilities: m.capabilities, score: m.score }));
 }
 
 function buildContents({ messages = [], imageBase64, imageMimeType }) {
@@ -99,70 +80,36 @@ async function generate({
   temperature = 0.4,
   maxOutputTokens = 1024,
 }) {
-  if (!isConfigured()) {
-    throw new Error('Gemini API key is not configured');
-  }
+  const body = {
+    contents: buildContents({ messages, imageBase64, imageMimeType }),
+    generationConfig: {
+      temperature,
+      // Thinking tokens count against this limit, so keep headroom.
+      maxOutputTokens: Math.max(maxOutputTokens, 4096),
+      ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
+    },
+    ...(systemPrompt ? { systemInstruction: { parts: [{ text: systemPrompt }] } } : {}),
+  };
 
-  const models = await discoverModels();
-  const candidates = models.filter((m) => m.capabilities.includes(capability)).slice(0, 3);
-  if (candidates.length === 0) {
-    throw new Error(`No Gemini models discovered for capability "${capability}"`);
-  }
-
-  const contents = buildContents({ messages, imageBase64, imageMimeType });
-  let lastErr;
-
-  for (const model of candidates) {
-    try {
-      const body = {
-        contents,
-        generationConfig: {
-          temperature,
-          maxOutputTokens,
-          ...(jsonMode ? { responseMimeType: 'application/json' } : {}),
-        },
-      };
-      if (systemPrompt) {
-        body.systemInstruction = { parts: [{ text: systemPrompt }] };
-      }
-
-      const { data } = await axios.post(`${BASE_URL}/models/${model.id}:generateContent`, body, {
-        params: { key: getApiKey() },
-        headers: { 'Content-Type': 'application/json' },
+  return withFailover({
+    provider: 'gemini',
+    adapter,
+    capability,
+    preferred: process.env.GEMINI_MODEL,
+    attempt: async (model, key) => {
+      const { data } = await axios.post(`${BASE_URL}/models/${model}:generateContent`, body, {
+        headers: { 'x-goog-api-key': key },
         timeout: 25000,
       });
-
       const text = (data?.candidates?.[0]?.content?.parts || [])
+        .filter((p) => !p.thought)
         .map((p) => p.text || '')
         .join('')
         .trim();
-
-      if (!text) {
-        throw new Error(`Gemini model ${model.id} returned an empty response`);
-      }
-
-      return {
-        provider: 'gemini',
-        model: model.id,
-        text,
-      };
-    } catch (err) {
-      const status = err.response?.status;
-      const detail = err.response?.data?.error?.message || err.message;
-      lastErr = new Error(`Gemini (${model.id})${status ? ` HTTP ${status}` : ''}: ${detail}`);
-      // Try next discovered model on transient / quota / missing errors.
-      if (status === 404 || status === 429 || (status && status >= 500) || !status) {
-        continue;
-      }
-      throw lastErr;
-    }
-  }
-
-  throw lastErr || new Error('All discovered Gemini models failed');
+      if (!text) throw new Error('empty response');
+      return { provider: 'gemini', model, text };
+    },
+  });
 }
 
-module.exports = {
-  isConfigured,
-  discoverModels,
-  generate,
-};
+module.exports = { isConfigured, listModels, discoverModels, generate, scoreModel, adapter };

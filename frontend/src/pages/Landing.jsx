@@ -82,8 +82,8 @@ export default function Landing() {
           }}
         />
 
-        <div className="relative mx-auto grid max-w-6xl items-center gap-10 px-5 py-14 md:grid-cols-[1.2fr_0.8fr] md:py-20">
-          <div>
+        <div className="relative mx-auto max-w-6xl px-5 py-14 md:py-24">
+          <div className="max-w-2xl">
             <h1 className="text-[32px] font-bold leading-[1.15] tracking-[-0.02em] text-white md:text-[46px]">
               <SplitText text={t('landing.hero.headline')} />
             </h1>
@@ -129,36 +129,6 @@ export default function Landing() {
             </FadeContent>
           </div>
 
-          {/* Tactile Gate Pass Preview Card */}
-          <AnimatedContent distance={22} delay={0.2}>
-            <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-ink shadow-card-hover">
-              <div className="flex items-center justify-between bg-surface-alt px-4 py-3 border-b border-border">
-                <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Live Token Format</p>
-                  <p className="text-p2-strong text-primary">TNCSC DPC Gate Pass</p>
-                </div>
-                <span className="badge bg-primary-light text-primary">SAMPLE</span>
-              </div>
-              <div className="p-4">
-                <div className="rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[15px] font-semibold text-ink">
-                  TNJ-001-20261220-PADDY-S1-Q01
-                </div>
-                <div className="my-3.5 border-t-2 border-dashed border-border-strong" />
-                <dl className="grid grid-cols-2 gap-y-2 text-small">
-                  <dt className="text-muted">Centre</dt>
-                  <dd className="text-right font-semibold text-ink">Agarappettai DPC</dd>
-                  <dt className="text-muted">Crop &amp; Qty</dt>
-                  <dd className="text-right font-semibold text-ink">Paddy · 20 Bags</dd>
-                  <dt className="text-muted">Est. MSP</dt>
-                  <dd className="text-right font-mono font-bold text-primary">
-                    ₹{(20 * paddyRate).toLocaleString('en-IN')}
-                  </dd>
-                  <dt className="text-muted">Channels</dt>
-                  <dd className="text-right font-semibold text-accent">Web + IVR</dd>
-                </dl>
-              </div>
-            </div>
-          </AnimatedContent>
         </div>
       </section>
 
@@ -195,16 +165,24 @@ export default function Landing() {
       {/* Live MSP Ticker Strip */}
       {stats.crops.length > 0 && (
         <div className="border-b border-border bg-surface">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-2.5 text-small">
-            <span className="font-bold uppercase tracking-wider text-accent">{t('landing.stats.officialMsp')}</span>
-            {stats.crops.map((c) => (
-              <span key={c._id || c.crop} className="font-medium text-ink">
-                {c.crop}:{' '}
-                <strong className="font-mono text-primary">
-                  ₹{Number(c.ratePerUnit).toLocaleString('en-IN')}/{c.unit || 'bag'}
-                </strong>
-              </span>
-            ))}
+          <div className="mx-auto flex max-w-6xl items-center gap-4 px-5 py-2.5 text-small">
+            <span className="shrink-0 font-bold uppercase tracking-wider text-accent">{t('landing.stats.officialMsp')}</span>
+            <div className="marquee min-w-0 flex-1 overflow-hidden whitespace-nowrap">
+              <div className="marquee-track">
+                {[0, 1].map((copy) => (
+                  <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 gap-6 pr-6">
+                    {stats.crops.map((c) => (
+                      <li key={c._id || c.crop} className="font-medium text-ink">
+                        {c.crop}:{' '}
+                        <strong className="font-mono text-primary">
+                          ₹{Number(c.ratePerUnit).toLocaleString('en-IN')}/{c.unit || 'bag'}
+                        </strong>
+                      </li>
+                    ))}
+                  </ul>
+                ))}
+              </div>
+            </div>
           </div>
         </div>
       )}
@@ -327,12 +305,33 @@ export default function Landing() {
                 ))}
               </div>
             </div>
-            <img
-              src="/images/mandi-sacks.jpg"
-              alt="Rice grain sacks prepared for procurement at an Indian market"
-              loading="lazy"
-              className="h-56 w-full rounded-lg object-cover md:h-full"
-            />
+            <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-ink shadow-card-hover">
+              <div className="flex items-center justify-between bg-surface-alt px-4 py-3 border-b border-border">
+                <div>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Live Token Format</p>
+                  <p className="text-p2-strong text-primary">TNCSC DPC Gate Pass</p>
+                </div>
+                <span className="badge bg-primary-light text-primary">SAMPLE</span>
+              </div>
+              <div className="p-4">
+                <div className="rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[15px] font-semibold text-ink">
+                  TNJ-001-20261220-PADDY-S1-Q01
+                </div>
+                <div className="my-3.5 border-t-2 border-dashed border-border-strong" />
+                <dl className="grid grid-cols-2 gap-y-2 text-small">
+                  <dt className="text-muted">Centre</dt>
+                  <dd className="text-right font-semibold text-ink">Agarappettai DPC</dd>
+                  <dt className="text-muted">Crop &amp; Qty</dt>
+                  <dd className="text-right font-semibold text-ink">Paddy · 20 Bags</dd>
+                  <dt className="text-muted">Est. MSP</dt>
+                  <dd className="text-right font-mono font-bold text-primary">
+                    ₹{(20 * paddyRate).toLocaleString('en-IN')}
+                  </dd>
+                  <dt className="text-muted">Channels</dt>
+                  <dd className="text-right font-semibold text-accent">Web + IVR</dd>
+                </dl>
+              </div>
+            </div>
           </div>
         </AnimatedContent>
       </section>

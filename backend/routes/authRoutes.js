@@ -4,7 +4,7 @@ const {
   requestOTP,
   verifyFarmerOTP,
   staffLogin,
-  changeStaffPassword,
+  changePassword,
   officerLogin,
   lookupFarmerByMobile,
 } = require('../controllers/authController');
@@ -26,7 +26,13 @@ router.post('/farmer/request-otp', validate({ body: requestOtpBody }), requestOT
 router.post('/farmer/verify-otp', validate({ body: verifyOtpBody }), verifyFarmerOTP);
 router.get('/farmer/lookup', lookupFarmerByMobile);
 router.post('/staff/login', validate({ body: staffLoginBody }), staffLogin);
-router.post('/staff/change-password', requireAuth(['admin']), validate({ body: changePasswordBody }), changeStaffPassword);
+const changeOwn = [
+  requireAuth(['admin', 'officer'], { allowPasswordChange: true }),
+  validate({ body: changePasswordBody }),
+  changePassword,
+];
+router.post('/change-password', ...changeOwn);
+router.post('/staff/change-password', ...changeOwn);
 router.post('/officer/login', validate({ body: officerLoginBody }), officerLogin);
 
 module.exports = router;

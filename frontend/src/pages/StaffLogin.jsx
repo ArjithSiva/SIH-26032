@@ -64,10 +64,6 @@ export default function StaffLogin() {
             {submitting ? t('staffLogin.loggingIn') : t('staffLogin.login')}
           </button>
         </form>
-
-        <p className="mt-4 rounded bg-accent-light px-3 py-2 text-small text-accent-dark">
-          {t('staffLogin.demoAccountNotice')}
-        </p>
         <p className="mt-3 text-p2 text-muted">
           {t('staffLogin.lookingForOfficerLogin')} <Link to="/officer/login" className="text-primary font-semibold no-underline hover:opacity-80">{t('staffLogin.goHere')}</Link>
         </p>

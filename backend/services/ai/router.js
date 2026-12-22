@@ -1,5 +1,6 @@
 const gemini = require('./gemini');
 const groq = require('./groq');
+const registry = require('./registry');
 
 const PROVIDERS = { gemini, groq };
 
@@ -14,6 +15,10 @@ const TASK_ORDER = {
   tamil: ['gemini', 'groq'],
   stt: ['groq'],
 };
+
+async function refreshRegistry() {
+  return Promise.all(Object.entries(PROVIDERS).map(([name, p]) => registry.syncProvider(name, p.adapter)));
+}
 
 async function discoverAllModels({ forceRefresh = false } = {}) {
   const [geminiRes, groqRes] = await Promise.allSettled([
@@ -103,12 +108,14 @@ async function runTask({
         attemptedErrors: errors,
       };
     } catch (err) {
-      errors.push(`${name}: ${err.message}`);
+      errors.push(err.message.startsWith(`${name}:`) ? err.message : `${name}: ${err.message}`);
     }
   }
 
-  const error = new Error('All AI providers failed. Please retry in a moment.');
+  console.warn('[ai] all providers failed:', errors.join(' | '));
+  const error = new Error('AI assistant is temporarily unavailable. Please retry shortly.');
   error.status = 503;
+  error.code = 'AI_UNAVAILABLE';
   error.providerErrors = errors;
   throw error;
 }
@@ -124,6 +131,7 @@ async function transcribeAudio(params) {
 
 module.exports = {
   discoverAllModels,
+  refreshRegistry,
   runTask,
   transcribeAudio,
 };

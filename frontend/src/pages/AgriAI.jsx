@@ -18,7 +18,9 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
-import BackToHomeButton from '../components/BackToHomeButton.jsx';
+import BackButton from '../components/BackButton.jsx';
+import ThemedNumberInput from '../components/ThemedNumberInput.jsx';
+import { TN_DISTRICTS, districtFromProfile } from '../utils/districts.js';
 import KisanAssistantPanel from '../components/KisanAssistantPanel.jsx';
 import { MotionDiv, sectionMotion } from '../components/motion.js';
 
@@ -53,16 +55,6 @@ const WATER = [
   { value: 'high', label: 'High (Canal / Abundant)' },
   { value: 'medium', label: 'Medium (Borewell / Tank)' },
   { value: 'low', label: 'Low (Rainfed)' },
-];
-
-const TN_DISTRICTS = [
-  'Thanjavur', 'Thiruvarur', 'Nagapattinam', 'Mayiladuthurai', 'Cuddalore',
-  'Villupuram', 'Kallakurichi', 'Tiruchirappalli', 'Pudukkottai', 'Ariyalur',
-  'Perambalur', 'Karur', 'Madurai', 'Dindigul', 'Theni', 'Sivaganga',
-  'Ramanathapuram', 'Virudhunagar', 'Thoothukudi', 'Tirunelveli', 'Tenkasi',
-  'Kanyakumari', 'Coimbatore', 'Erode', 'Tiruppur', 'Salem', 'Namakkal',
-  'Dharmapuri', 'Krishnagiri', 'Vellore', 'Ranipet', 'Tirupattur',
-  'Tiruvannamalai', 'Kanchipuram', 'Chengalpattu', 'Tiruvallur',
 ];
 
 const BAG_DEFAULTS = {
@@ -119,13 +111,13 @@ export default function AgriAI() {
   const { t, lang } = useLanguage();
   const { online } = usePWA();
 
-  const defaultDistrict = session?.profile?.landDistrict || session?.profile?.district || 'Thanjavur';
+  const profileDistrict = districtFromProfile(session?.profile);
   const [activeTab, setActiveTab] = useState('crops');
 
-  // Shared district state
-  const [district, setDistrict] = useState(
-    TN_DISTRICTS.includes(defaultDistrict) ? defaultDistrict : 'Thanjavur'
-  );
+  // Shared district: the farmer's own, unless they pick another one here.
+  const [pickedDistrict, setDistrict] = useState('');
+  const district = pickedDistrict || profileDistrict || 'Thanjavur';
+  const needsDistrict = !pickedDistrict && !profileDistrict;
 
   // Tab 1: Crop Recommender
   const [season, setSeason] = useState('samba');
@@ -357,7 +349,7 @@ export default function AgriAI() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
-      <BackToHomeButton to="/farmer/home" label={t('nav.dashboard')} />
+      <BackButton fallbackTo="/farmer/home" label={t('nav.dashboard')} className="mb-4" />
 
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
         <div>
@@ -370,7 +362,8 @@ export default function AgriAI() {
         <div className="w-full md:w-64">
           <label className="mb-1 block text-small-strong text-muted">District</label>
           <ThemedSelect
-            value={district}
+            value={needsDistrict ? '' : district}
+            searchable
             onChange={(val) => {
               setDistrict(val);
               setForecast(null);
@@ -378,6 +371,11 @@ export default function AgriAI() {
             options={TN_DISTRICTS.map((d) => ({ value: d, label: d }))}
             placeholder="Select district"
           />
+          {needsDistrict && (
+            <p className="mt-1 text-small text-accent">
+              Choose your district, or <Link to="/farmer/profile" className="font-bold">add it to your profile</Link>.
+            </p>
+          )}
         </div>
       </div>
 
@@ -518,13 +516,13 @@ export default function AgriAI() {
                 </div>
                 <div>
                   <label className="mb-1 block text-small-strong text-muted">Cultivated Area (Acres)</label>
-                  <input
-                    type="number"
-                    min="0.5"
-                    step="0.5"
+                  <ThemedNumberInput
+                    min={0.5}
+                    step={0.5}
+                    allowDecimal
+                    unit="acres"
                     value={estAcres}
-                    onChange={(e) => setEstAcres(e.target.value)}
-                    className="input"
+                    onChange={setEstAcres}
                   />
                 </div>
                 <div className="rounded-lg border border-border bg-primary-light p-3">

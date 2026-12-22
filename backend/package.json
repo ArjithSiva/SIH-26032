@@ -6,8 +6,10 @@
   "type": "commonjs",
   "scripts": {
     "start": "node server.js",
+    "test": "node --test tests/*.test.js",
     "dev": "nodemon server.js",
     "db:init": "node seed/dbInit.js",
+    "officers:credentials": "node scripts/officerCredentials.js",
     "seed": "node seed/seedData.js",
     "seed:dpc": "node seed/loadFullDPC.js",
     "scrape:dpc": "node scripts/scrapeDPC.js",
@@ -15,7 +17,6 @@
     "test:bhashini": "node ../scripts/testBhashini.js"
   },
   "dependencies": {
-    "@google/genai": "^3.12.0",
     "@upstash/redis": "^1.41.1",
     "axios": "^1.7.4",
     "bcryptjs": "^2.4.3",
@@ -25,7 +26,6 @@
     "dotenv": "^16.4.5",
     "express": "^4.19.2",
     "express-rate-limit": "^8.7.6",
-    "groq-sdk": "^1.6.0",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
     "mongoose": "^8.5.0",

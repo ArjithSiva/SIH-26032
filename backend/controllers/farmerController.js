@@ -29,6 +29,9 @@ async function updateLocation(req, res) {
   try {
     if (!canAct(req, req.params.id)) return res.status(403).json({ message: 'Not authorised' });
     const { state, district, taluk, village, pincode } = req.body;
+    if (state && state !== 'Tamil Nadu') {
+      return res.status(400).json({ message: 'Only Tamil Nadu is supported for now' });
+    }
     if (!district || !taluk || !village) {
       return res.status(400).json({ message: 'district, taluk and village are required' });
     }

@@ -69,7 +69,8 @@ export default function KisanAssistantPanel({ pincode = '' }) {
         { role: 'assistant', text: data.reply, provider: data.provider },
       ]);
     } catch (err) {
-      setError(err.response?.data?.message || 'Kisan Assistant is temporarily unavailable.');
+      const { message: reason, detail } = err.response?.data || {};
+      setError([reason || 'Kisan Assistant is temporarily unavailable.', detail].filter(Boolean).join(' — '));
     } finally {
       setBusy(false);
     }

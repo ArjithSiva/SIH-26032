@@ -1,3 +1,4 @@
+import useAppMode from '../../hooks/useAppMode.js';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import api from '../../api/api.js';
@@ -61,6 +62,8 @@ function ActionIcon({ name }) {
 }
 
 const QUICK_ACTIONS = [
+  { to: '/farmer/payments', title: 'Payments', subtitle: 'MSP payment status', icon: 'wallet' },
+  { to: '/centres/map', title: 'DPC Map', subtitle: 'All centres, nearest first', icon: 'map' },
   { to: '/farmer/book', title: 'Book Slot', subtitle: 'Reserve next 30-day window', icon: 'calendar' },
   { to: '/farmer/bookings', title: 'My Bookings', subtitle: 'Tokens & live queue', icon: 'ticket' },
   { to: '/farmer/ai', title: 'Kisan AI & Voice', subtitle: 'MSP, moisture & voice help', icon: 'map' },
@@ -70,6 +73,7 @@ const QUICK_ACTIONS = [
 export default function FarmerHome() {
   const { session } = useAuth();
   const { t } = useLanguage();
+  const appMode = useAppMode();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
   const farmerId = session?.profile?._id;
@@ -133,9 +137,11 @@ export default function FarmerHome() {
           <Link to="/farmer/book" className="btn-primary">
             + {t('farmerHome.bookSlot')}
           </Link>
-          <Link to="/ivr" className="btn-outline">
-            {t('nav.ivrDemo')}
-          </Link>
+          {!appMode && (
+            <Link to="/ivr" className="btn-outline">
+              {t('nav.ivrDemo')}
+            </Link>
+          )}
         </div>
       </div>
 

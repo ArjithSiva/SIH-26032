@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { useInView, useReducedMotion } from 'framer-motion';
+import { useEffect, useState } from 'react';
+import useInViewOnce from '../../hooks/useInViewOnce.js';
 
 /**
  * React Bits-style CountUp number ticker for live HarvQ stats.
@@ -13,9 +13,10 @@ export default function CountUp({
   suffix = '',
   className = '',
 }) {
-  const ref = useRef(null);
-  const inView = useInView(ref, { once: true, amount: 'some' });
-  const prefersReduced = useReducedMotion();
+  const [ref, inView] = useInViewOnce();
+  const prefersReduced =
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ||
+    document.documentElement.classList.contains('a11y-reduce-motion');
   const [value, setValue] = useState(prefersReduced ? to : from);
 
   useEffect(() => {

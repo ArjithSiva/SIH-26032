@@ -1,24 +1,5 @@
-const Groq = require('groq-sdk');
-const { GoogleGenAI } = require('@google/genai');
 const { CROP_CATALOG } = require('../data/cropCatalog');
-
-const GROQ_MODEL = process.env.GROQ_MODEL || 'llama-3.3-70b-versatile';
-const GEMINI_MODEL = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
-
-let groqClient = null;
-let geminiClient = null;
-
-function getGroq() {
-  if (!process.env.GROQ_API_KEY) return null;
-  if (!groqClient) groqClient = new Groq({ apiKey: process.env.GROQ_API_KEY });
-  return groqClient;
-}
-
-function getGemini() {
-  if (!process.env.GEMINI_API_KEY) return null;
-  if (!geminiClient) geminiClient = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  return geminiClient;
-}
+const { runTask } = require('./ai/router');
 
 /**
  * Safely extracts and parses JSON from an LLM text response (handles markdown
@@ -46,7 +27,7 @@ function parseJsonResponse(rawText) {
 }
 
 /**
- * HarvQ Kisan Assistant: Groq primary (`llama-3.3-70b-versatile`), Gemini fallback.
+ * HarvQ Kisan Assistant, grounded in the crop catalog. Model choice is automatic.
  */
 async function askKisanAssistant({ message, lang = 'en', contextSummary = '' }) {
   const catalogLine = CROP_CATALOG.map(
@@ -64,42 +45,14 @@ async function askKisanAssistant({ message, lang = 'en', contextSummary = '' }) 
     .filter(Boolean)
     .join('\n');
 
-  const groq = getGroq();
-  if (groq) {
-    try {
-      const completion = await groq.chat.completions.create({
-        model: GROQ_MODEL,
-        temperature: 0.3,
-        max_tokens: 450,
-        messages: [
-          { role: 'system', content: systemPrompt },
-          { role: 'user', content: String(message || '') },
-        ],
-      });
-      const reply = completion?.choices?.[0]?.message?.content?.trim();
-      if (reply) return { reply, provider: 'groq', model: GROQ_MODEL };
-    } catch (err) {
-      console.warn('[aiService] Groq assistant failed, trying Gemini fallback:', err.message);
-    }
-  }
-
-  const gemini = getGemini();
-  if (gemini) {
-    try {
-      const res = await gemini.models.generateContent({
-        model: GEMINI_MODEL,
-        contents: `${systemPrompt}\n\nFarmer question: ${message}`,
-      });
-      const reply = res?.text?.trim();
-      if (reply) return { reply, provider: 'gemini', model: GEMINI_MODEL };
-    } catch (err) {
-      console.warn('[aiService] Gemini fallback failed:', err.message);
-    }
-  }
-
-  throw Object.assign(new Error('AI assistant is temporarily unavailable. Please retry shortly.'), {
-    status: 503,
+  const result = await runTask({
+    task: lang === 'ta' ? 'tamil' : 'chat',
+    systemPrompt,
+    messages: [{ role: 'user', content: String(message || '') }],
+    temperature: 0.3,
+    maxTokens: 700,
   });
+  return { reply: result.text, provider: result.provider, model: result.model };
 }
 
 /**
@@ -108,11 +61,6 @@ async function askKisanAssistant({ message, lang = 'en', contextSummary = '' }) 
  * returns structured readiness JSON.
  */
 async function analyzeCropQuality({ imageBase64, mimeType = 'image/jpeg', cropName = 'Paddy' }) {
-  const gemini = getGemini();
-  if (!gemini) {
-    throw Object.assign(new Error('Gemini vision API is not configured.'), { status: 503 });
-  }
-
   const spec =
     CROP_CATALOG.find((c) => c.crop.toLowerCase() === String(cropName).toLowerCase()) ||
     CROP_CATALOG[0];
@@ -128,21 +76,15 @@ Return ONLY valid JSON with keys:
   "estimatedGradeNote": "brief visual note for officer inspection"
 }`;
 
-  const res = await gemini.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: [
-      {
-        role: 'user',
-        parts: [
-          { text: prompt },
-          { inlineData: { mimeType, data: imageBase64 } },
-        ],
-      },
-    ],
-    config: { responseMimeType: 'application/json' },
+  const res = await runTask({
+    task: 'vision',
+    messages: [{ role: 'user', content: prompt }],
+    imageBase64,
+    imageMimeType: mimeType,
+    temperature: 0.2,
   });
 
-  const parsed = parseJsonResponse(res?.text);
+  const parsed = parseJsonResponse(res.text);
   if (!parsed) {
     throw Object.assign(new Error('Could not parse structured quality check response.'), {
       status: 502,
@@ -160,8 +102,8 @@ Return ONLY valid JSON with keys:
     moistureRisk: parsed.moistureRisk || 'unknown',
     prepChecklist: Array.isArray(parsed.prepChecklist) ? parsed.prepChecklist : [],
     estimatedGradeNote: parsed.estimatedGradeNote || '',
-    provider: 'gemini',
-    model: GEMINI_MODEL,
+    provider: res.provider,
+    model: res.model,
   };
 }
 
@@ -170,11 +112,6 @@ Return ONLY valid JSON with keys:
  * Strictly extracts ONLY non-sensitive fields — never returns Aadhaar digits.
  */
 async function extractLandRecordFields({ imageBase64, mimeType = 'image/jpeg' }) {
-  const gemini = getGemini();
-  if (!gemini) {
-    throw Object.assign(new Error('Gemini OCR API is not configured.'), { status: 503 });
-  }
-
   const prompt = `Extract ONLY non-sensitive Tamil Nadu land record fields (Patta/Chitta) from this image.
 NEVER extract, repeat, or return any Aadhaar number or government ID digits.
 Return ONLY valid JSON with keys (use empty string "" if unreadable):
@@ -187,21 +124,15 @@ Return ONLY valid JSON with keys (use empty string "" if unreadable):
   "ownerName": ""
 }`;
 
-  const res = await gemini.models.generateContent({
-    model: GEMINI_MODEL,
-    contents: [
-      {
-        role: 'user',
-        parts: [
-          { text: prompt },
-          { inlineData: { mimeType, data: imageBase64 } },
-        ],
-      },
-    ],
-    config: { responseMimeType: 'application/json' },
+  const res = await runTask({
+    task: 'vision',
+    messages: [{ role: 'user', content: prompt }],
+    imageBase64,
+    imageMimeType: mimeType,
+    temperature: 0.2,
   });
 
-  const parsed = parseJsonResponse(res?.text);
+  const parsed = parseJsonResponse(res.text);
   if (!parsed) {
     throw Object.assign(new Error('Could not extract structured fields from document.'), {
       status: 502,
@@ -218,8 +149,8 @@ Return ONLY valid JSON with keys (use empty string "" if unreadable):
     district: scrub(parsed.district),
     acreage: scrub(parsed.acreage),
     ownerName: scrub(parsed.ownerName),
-    provider: 'gemini',
-    model: GEMINI_MODEL,
+    provider: res.provider,
+    model: res.model,
   };
 }
 

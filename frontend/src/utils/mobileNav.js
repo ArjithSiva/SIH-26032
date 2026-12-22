@@ -1,7 +1,8 @@
 /**
- * Role-aware tab definitions for the native mobile bottom navigation bar.
+ * Role-aware tab definitions for the mobile bottom navigation bar.
+ * `appMode` = installed app on a phone, which has no Overview / About / IVR.
  */
-export function getBottomNavTabs(role) {
+export function getBottomNavTabs(role, { appMode = false } = {}) {
   if (role === 'farmer') {
     return [
       { to: '/farmer/home', label: 'Home', icon: 'home' },
@@ -11,27 +12,30 @@ export function getBottomNavTabs(role) {
       { to: '/farmer/profile', label: 'Profile', icon: 'user' },
     ];
   }
-  if (role === 'officer') {
+  if (role === 'officer' || role === 'admin') {
     return [
-      { to: '/officer/dashboard', label: 'Queue', icon: 'home' },
+      role === 'admin'
+        ? { to: '/admin', label: 'Admin', icon: 'home' }
+        : { to: '/officer/dashboard', label: 'Queue', icon: 'home' },
       { to: '/centres/schedules', label: 'Centres', icon: 'calendar' },
       { to: '/centres/map', label: 'DPC Map', icon: 'map' },
-      { to: '/about', label: 'About', icon: 'user' },
+      ...(appMode ? [] : [{ to: '/about', label: 'About', icon: 'info' }]),
     ];
   }
-  if (role === 'admin') {
+  if (appMode) {
     return [
-      { to: '/admin', label: 'Admin', icon: 'home' },
+      { to: '/farmer/login', label: 'Login', icon: 'user' },
+      { to: '/farmer/register', label: 'Register', icon: 'register' },
       { to: '/centres/schedules', label: 'Centres', icon: 'calendar' },
       { to: '/centres/map', label: 'DPC Map', icon: 'map' },
-      { to: '/about', label: 'About', icon: 'user' },
     ];
   }
   return [
-    { to: '/welcome', label: 'Home', icon: 'home' },
+    { to: '/welcome', label: 'Overview', icon: 'home' },
+    { to: '/about', label: 'About', icon: 'info' },
     { to: '/centres/schedules', label: 'Centres', icon: 'calendar' },
-    { to: '/centres/map', label: 'DPC Map', icon: 'map' },
-    { to: '/ivr', label: 'Voice IVR', icon: 'sparkles' },
+    { to: '/centres/map', label: 'Map', icon: 'map' },
+    { to: '/ivr', label: 'IVR', icon: 'phone' },
     { to: '/farmer/login', label: 'Login', icon: 'user' },
   ];
 }

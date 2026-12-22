@@ -1,6 +1,6 @@
 const jwt = require('jsonwebtoken');
 
-function requireAuth(allowedRoles = []) {
+function requireAuth(allowedRoles = [], { allowPasswordChange = false } = {}) {
   return (req, res, next) => {
     const header = req.headers.authorization || '';
     const token = header.startsWith('Bearer ') ? header.slice(7) : null;
@@ -13,6 +13,10 @@ function requireAuth(allowedRoles = []) {
       const payload = jwt.verify(token, process.env.JWT_SECRET);
       if (allowedRoles.length && !allowedRoles.includes(payload.role)) {
         return res.status(403).json({ message: 'Not authorised for this action' });
+      }
+      // A token issued before the first password change can do nothing else.
+      if (payload.mcp && !allowPasswordChange) {
+        return res.status(403).json({ code: 'PASSWORD_CHANGE_REQUIRED', message: 'Change your password to continue' });
       }
       req.user = payload;
       next();

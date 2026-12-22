@@ -1,6 +1,5 @@
 import { lazy, Suspense, useEffect } from 'react';
-import { Routes, Route, useLocation } from 'react-router-dom';
-import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
+import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import MobileBottomNav from './components/MobileBottomNav.jsx';
@@ -8,11 +7,14 @@ import PwaManager from './components/PwaManager.jsx';
 import Footer from './components/Footer.jsx';
 import ProtectedRoute from './components/ProtectedRoute.jsx';
 import { SkeletonCard } from './components/Skeleton.jsx';
+import useAppMode from './hooks/useAppMode.js';
+import { useAuth } from './context/AuthContext.jsx';
 import usePageTitle from './hooks/usePageTitle.js';
 
 import Landing from './pages/Landing.jsx';
 import About from './pages/About.jsx';
 import StaffLogin from './pages/StaffLogin.jsx';
+import ChangePassword from './pages/ChangePassword.jsx';
 
 import FarmerLogin from './pages/farmer/Login.jsx';
 import FarmerHome from './pages/farmer/Home.jsx';
@@ -44,7 +46,11 @@ const routeFallback = (
 function AppShell() {
   usePageTitle();
   const location = useLocation();
-  const { prefs } = useA11y();
+  const appMode = useAppMode();
+  const { session } = useAuth();
+  const appHome = { farmer: '/farmer/home', officer: '/officer/dashboard', admin: '/admin' }[session?.role] || '/farmer/login';
+  // In the installed phone app these web-only pages go straight to the app itself.
+  const webOnly = (page) => (appMode ? <Navigate to={appHome} replace /> : page);
 
   // Reset scroll cleanly to top on route transitions (native app behavior).
   useEffect(() => {
@@ -52,25 +58,18 @@ function AppShell() {
   }, [location.pathname]);
 
   return (
-    <MotionConfig reducedMotion={prefs.reduceMotion ? 'always' : 'user'}>
+    <>
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
         <a href="#main-content" className="skip-link">Skip to main content</a>
         <Navbar />
         <PwaManager />
         <main id="main-content" className="flex-1 pb-20 md:pb-0">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={location.pathname}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-            >
+            <div key={location.pathname} className="animate-enter">
               <Suspense fallback={routeFallback}>
                 <Routes location={location}>
-                  <Route path="/" element={<Landing />} />
-                  <Route path="/welcome" element={<Landing />} />
-                  <Route path="/about" element={<About />} />
+                  <Route path="/" element={webOnly(<Landing />)} />
+                  <Route path="/welcome" element={webOnly(<Landing />)} />
+                  <Route path="/about" element={webOnly(<About />)} />
                   <Route path="/centres/schedules" element={<CentreSchedules />} />
                   <Route path="/centres/map" element={<CentreMap />} />
                   <Route path="/kiosk/:centreCode" element={<KioskDisplay />} />
@@ -88,19 +87,19 @@ function AppShell() {
 
                   <Route path="/staff/login" element={<StaffLogin />} />
                   <Route path="/officer/login" element={<OfficerLogin />} />
+                  <Route path="/change-password" element={<ChangePassword />} />
                   <Route path="/officer/dashboard" element={<ProtectedRoute roles={['officer']}><OfficerDashboard /></ProtectedRoute>} />
                   <Route path="/admin" element={<ProtectedRoute roles={['admin']}><AdminDashboard /></ProtectedRoute>} />
 
-                  <Route path="/ivr" element={<IVRSimulator />} />
+                  <Route path="/ivr" element={webOnly(<IVRSimulator />)} />
                 </Routes>
               </Suspense>
-            </motion.div>
-          </AnimatePresence>
+            </div>
         </main>
         <Footer />
         <MobileBottomNav />
       </div>
-    </MotionConfig>
+    </>
   );
 }
 

@@ -1,3 +1,5 @@
+import BackButton from '../../components/BackButton.jsx';
+import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -92,7 +94,7 @@ function OverviewTab({ t }) {
         </div>
         <div>
           <label className="field-label">{t('adminDashboard.overview.date')}</label>
-          <input type="date" className="field-input" value={date} onChange={(e) => setDate(e.target.value)} />
+          <ThemedDatePicker value={date} onChange={setDate} />
         </div>
       </div>
 
@@ -379,7 +381,7 @@ function CentresTab({ t }) {
   if (creating) {
     return (
       <div>
-        <button onClick={() => setCreating(false)} className="mb-3 text-p2 text-primary font-semibold no-underline hover:opacity-80">← {t('adminDashboard.centres.backToList')}</button>
+        <BackButton onClick={() => setCreating(false)} label={t('adminDashboard.centres.backToList')} className="mb-3" />
         <CentreForm initial={emptyCentreForm()} onSubmit={handleCreate} submitLabel={t('adminDashboard.centres.createCentre')} t={t} />
       </div>
     );
@@ -387,7 +389,7 @@ function CentresTab({ t }) {
   if (editing) {
     return (
       <div>
-        <button onClick={() => setEditing(null)} className="mb-3 text-p2 text-primary font-semibold no-underline hover:opacity-80">← {t('adminDashboard.centres.backToList')}</button>
+        <BackButton onClick={() => setEditing(null)} label={t('adminDashboard.centres.backToList')} className="mb-3" />
         <CentreForm
           initial={{
             ...editing,
@@ -650,7 +652,6 @@ function ChangeAdminPasswordPanel({ t }) {
   return (
     <MotionForm onSubmit={handleSubmit} className="card mt-4 space-y-3" {...sectionMotion}>
       <h2 className="text-p2 font-semibold text-muted">{t('adminDashboard.staff.changeYourPassword')}</h2>
-      <p className="text-small text-muted">{t('adminDashboard.staff.breachedPasswordNote')}</p>
       {error && <p className="text-p2 text-danger">{error}</p>}
       {success && <p className="text-p2 text-primary">{t('officerDashboard.password.updated')}</p>}
       <input type="password" required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />

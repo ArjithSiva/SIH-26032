@@ -5,7 +5,7 @@
 
 ## Environment Variables (Names Only — Never Commit Values)
 - **Backend (`backend/.env` / Vercel `harvq-backend`):**
-  `MONGODB_URI`, `MONGO_DB_NAME` (`harvq`), `JWT_SECRET` (≥ 32 chars in prod), `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `DEFAULT_OFFICER_PASSWORD`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
+  `MONGODB_URI`, `MONGO_DB_NAME` (`harvq`), `JWT_SECRET` (≥ 32 chars in prod), `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
 - **Frontend (`frontend/.env` / Vercel `harvq-frontend`):**
   `VITE_API_URL` (defaults to `/api` via Vercel same-origin rewrite), `VITE_DEMO_MODE` (`true` enables the bottom-left SIH Judge Quick-Switch bar; keep `false` for standard prod).
 

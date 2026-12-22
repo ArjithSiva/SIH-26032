@@ -284,7 +284,15 @@ describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () 
     expect(farmerTabs).toEqual(['Home', 'Book Slot', 'DPC Map', 'Kisan AI', 'Profile']);
 
     const guestTabs = getBottomNavTabs(null).map((t) => t.label);
-    expect(guestTabs).toEqual(['Home', 'Centres', 'DPC Map', 'Voice IVR', 'Login']);
+    expect(guestTabs).toEqual(['Overview', 'About', 'Centres', 'Map', 'IVR', 'Login']);
+
+    // Installed phone app: no Overview, About or IVR anywhere.
+    for (const role of [null, 'farmer', 'officer', 'admin']) {
+      const paths = getBottomNavTabs(role, { appMode: true }).map((t) => t.to);
+      expect(paths).not.toContain('/ivr');
+      expect(paths).not.toContain('/about');
+      expect(paths).not.toContain('/welcome');
+    }
 
     expect(shouldShowBottomNav('/farmer/home')).toBe(true);
     expect(shouldShowBottomNav('/centres/map')).toBe(true);

@@ -1,3 +1,4 @@
+import StateSelect from '../../components/StateSelect.jsx';
 import { useEffect, useState } from 'react';
 import { CheckCircle2, FileText, Landmark, MapPin, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
@@ -216,6 +217,7 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
   const [districts, setDistricts] = useState([]);
   const [taluks, setTaluks] = useState([]);
   const [villages, setVillages] = useState([]);
+  const [stateName, setStateName] = useState('Tamil Nadu');
   const [district, setDistrict] = useState(farmer.district || '');
   const [taluk, setTaluk] = useState(farmer.taluk || '');
   const [village, setVillage] = useState(farmer.village || '');
@@ -228,7 +230,7 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
   async function save(e) {
     e.preventDefault();
     try {
-      await api.put(`/farmers/${farmerId}/location`, { state: 'Tamil Nadu', district, taluk, village, pincode });
+      await api.put(`/farmers/${farmerId}/location`, { state: stateName, district, taluk, village, pincode });
       setEditing(false);
       onSaved();
       onFlash(t('profile.location.saved'));
@@ -247,6 +249,7 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
         </>
       ) : (
         <form onSubmit={save} className="space-y-2.5">
+          <StateSelect value={stateName} onChange={setStateName} />
           <SearchableSelect label={t('profile.location.district')} options={districts} value={district} onChange={(v) => { setDistrict(v); setTaluk(''); setVillage(''); }} />
           <SearchableSelect label={t('profile.location.taluk')} options={taluks} value={taluk} onChange={(v) => { setTaluk(v); setVillage(''); }} disabled={!district} allowCustom />
           <SearchableSelect label={t('profile.location.village')} options={villages} value={village} onChange={setVillage} disabled={!taluk} allowCustom />

@@ -117,6 +117,11 @@ app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/voice', voiceRoutes);
+app.use('/api/cron', require('./routes/cronRoutes'));
+app.use('/api/system', require('./routes/systemRoutes'));
+app.use('/api/audit', require('./routes/auditRoutes'));
+app.use('/api/announcements', require('./routes/announcementRoutes'));
+app.use('/api/officer', require('./routes/officerRoutes'));
 
 // Optional single-port local-demo mode: serve the frontend's built dist/ folder.
 if (process.env.SERVE_FRONTEND === 'true') {

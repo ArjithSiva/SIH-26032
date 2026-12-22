@@ -4,6 +4,15 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
+## Latest update (2026-12-22)
+
+- AI: models are discovered from your keys and stored in MongoDB; retired ones are removed. Extra keys: comma-separated or `GROQ_API_KEY_2`, `GEMINI_API_KEY_2`, ...
+- Daily crons: model refresh, and deletion of Cloudinary files older than 30 days (set `CRON_SECRET`).
+- No default passwords. `npm run officers:credentials -- --confirm` issues per-centre ones; staff change them at first login.
+- DPC map: all centres, five closest by GPS, pincode or district.
+- Installed phone app skips Overview, About and IVR. No hamburger menu.
+- Tests: `npm test` in `backend/` and `frontend/`; CI in `.github/workflows/ci.yml`.
+
 ## Key Features
 - **Farmer Web App:** 6-step resumable registration (with separate residence vs. land location + Cloudinary lease PDF upload), crop-first 30-day calendar booking, live MSP calculator, bank details at booking, offline-capable QR Gate Pass (`window.print()` + WhatsApp share), live queue tracking, shorter-queue switch alerts, cancellation capacity release, and camera-enabled complaints.
 - **Keypad IVR Simulator (`/ivr`):** Browser-based feature-phone simulator in Tamil, English, Hindi, and Telugu hitting the exact same booking APIs with Bhashini TTS + `speechSynthesis` fallback.
@@ -44,13 +53,13 @@ npm run dev                    # http://localhost:5173
 ```
 
 ## Demo Accounts (after `db:init`)
-- **State Admin:** username `admin`, password `admin123` (change in Staff tab before public hosting).
-- **Procurement Centre (Officer):** pick any centre at `/officer/login`; initial password comes from `DEFAULT_OFFICER_PASSWORD` (`centre123`).
+- **State Admin:** username `admin`. The password is set with `ADMIN_INITIAL_PASSWORD`, or generated and printed once by `db:init`.
+- **Procurement Centre (Officer):** pick a centre at `/officer/login`. Issue per-centre passwords with `npm run officers:credentials -- --confirm` (in `backend/`). Staff must change them at first login.
 - **Demo Farmer (incomplete wizard):** mobile `9876543210` (simulated OTP shown on screen in dev mode).
 - **Demo Farmer (complete + sample booking):** mobile `9876543211`.
 
 ## Environment Variable Names
-- **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `DEFAULT_OFFICER_PASSWORD`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
+- **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
 - **Frontend (`frontend/.env` / Vercel frontend project):** `VITE_API_URL`, `VITE_DEMO_MODE`.
 
 ## Translation & Verification Commands

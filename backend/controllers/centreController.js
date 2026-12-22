@@ -3,8 +3,9 @@ const Centre = require('../models/Centre');
 const Booking = require('../models/Booking');
 const { generateCentrePrefix } = require('../utils/centrePrefix');
 const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
-const { DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
+const { randomPassword } = require('../utils/passwords');
 const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
+const { findNearestCentres } = require('../utils/nearestCentres');
 const { cacheGet, cacheSet, invalidateCentreCaches } = require('../services/redisService');
 
 function escapeRegex(str) {
@@ -66,36 +67,24 @@ async function listCentres(req, res) {
   }
 }
 
-// GET /api/centres/nearest?pincode=600100&crop=Paddy&limit=20
-// Resolves the pincode to (lat, lng), strictly filters centres that accept
-// `crop` when supplied, computes real Haversine distance in km, and sorts
-// nearest-to-farthest.
+// GET /api/centres/nearest?lat&lng&pincode&district&crop&limit
+// GPS wins, then pincode, then district name. Closest centre is always first.
 async function getNearestCentres(req, res) {
   try {
-    const { pincode, crop, limit } = req.query;
-    const origin = resolvePincodeCoords(pincode);
+    const { lat, lng, pincode, district, crop, limit } = req.query;
+    const { origin, centres, total } = await findNearestCentres({ lat, lng, pincode, district, crop, limit });
     if (!origin) {
       return res.status(400).json({
         message: 'Please enter a valid 6-digit Tamil Nadu pincode (for example 600100).',
       });
     }
-
-    const filter = { isActive: true };
-    const cleanCrop = String(crop || '').trim();
-    if (cleanCrop) {
-      filter['crops.name'] = new RegExp(`^${escapeRegex(cleanCrop)}$`, 'i');
-    }
-
-    const centres = await Centre.find(filter);
-    const ranked = attachDistanceAndSort(centres, origin);
-    const maxItems = Math.min(Math.max(Number(limit) || 24, 1), 100);
-
     return res.json({
-      pincode: origin.pincode,
+      pincode: origin.pincode || null,
       origin,
-      crop: cleanCrop || null,
-      totalMatches: ranked.length,
-      centres: ranked.slice(0, maxItems),
+      crop: String(crop || '').trim() || null,
+      total,
+      totalMatches: total,
+      centres,
     });
   } catch (err) {
     return res.status(500).json({ message: 'Could not find nearest centres', error: err.message });
@@ -182,10 +171,10 @@ async function createCentre(req, res) {
     }
     body.codePrefix = await generateCentrePrefix(body.district);
 
-    const chosenPassword = body.officerPassword || DEFAULT_OFFICER_PASSWORD;
+    const chosenPassword = body.officerPassword || randomPassword();
     delete body.officerPassword;
     body.officerPasswordHash = await bcrypt.hash(chosenPassword, 10);
-    body.mustChangeOfficerPassword = !req.body.officerPassword;
+    body.mustChangeOfficerPassword = true;
 
     const centre = await Centre.create(body);
     await invalidateCentreCaches();
@@ -321,7 +310,8 @@ async function setOfficerPassword(req, res) {
     }
 
     centre.officerPasswordHash = await bcrypt.hash(newPassword, 10);
-    centre.mustChangeOfficerPassword = false;
+    // A password set by the admin is temporary.
+    centre.mustChangeOfficerPassword = req.user.role === 'admin';
     await centre.save();
 
     res.json({ message: 'Password updated' });

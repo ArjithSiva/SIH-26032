@@ -11,6 +11,7 @@ import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import StepIndicator from '../../components/StepIndicator.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
+import StateSelect from '../../components/StateSelect.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import logo from '../../assets/harvq-logo.svg';
 
@@ -64,6 +65,7 @@ export default function FarmerRegister() {
   const [farmerId, setFarmerId] = useState(null);
 
   // --- Step 3: location ---
+  const [stateName, setStateName] = useState('Tamil Nadu');
   const [districts, setDistricts] = useState([]);
   const [district, setDistrict] = useState('');
   const [taluks, setTaluks] = useState([]);
@@ -157,7 +159,7 @@ export default function FarmerRegister() {
       return;
     }
     if (!profile.preferredCentres || profile.preferredCentres.length === 0) {
-      api.get('/centres').then(({ data }) => {
+      api.get('/centres', { params: { pincode: profile.pincode } }).then(({ data }) => {
         const sorted = sortByProximity(data, profile);
         setAllCentres(sorted);
         setSelectedCentreIds(recommendedCentreIds(sorted, profile));
@@ -229,7 +231,7 @@ export default function FarmerRegister() {
     setError('');
     setSubmitting(true);
     try {
-      await api.put(`/farmers/${farmerId}/location`, { state: 'Tamil Nadu', district, taluk, village, pincode });
+      await api.put(`/farmers/${farmerId}/location`, { state: stateName, district, taluk, village, pincode });
       setStep('aadhar_form');
     } catch (err) {
       setError(err.response?.data?.message || t('register.error.locationFailed'));
@@ -304,7 +306,7 @@ export default function FarmerRegister() {
     setSubmitting(true);
     try {
       await api.put(`/farmers/${farmerId}/policy`, { accepted: true });
-      const { data } = await api.get('/centres');
+      const { data } = await api.get('/centres', { params: { pincode } });
       const location = { district, taluk, village };
       const sorted = sortByProximity(data, location);
       setAllCentres(sorted);
@@ -414,10 +416,7 @@ export default function FarmerRegister() {
 
         {step === 'location' && (
           <form onSubmit={handleLocationSubmit} className="animate-slide-up space-y-4">
-            <div>
-              <label className="field-label">{t('register.location.state')}</label>
-              <input disabled className="field-input" value="Tamil Nadu" />
-            </div>
+            <StateSelect value={stateName} onChange={setStateName} />
             <SearchableSelect
               label={t('register.location.district')}
               options={districts}

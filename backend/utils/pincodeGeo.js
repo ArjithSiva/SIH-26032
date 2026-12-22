@@ -115,11 +115,63 @@ function normalizePincode(pincode) {
   return clean.length === 6 ? clean : null;
 }
 
+const TN_PINCODE_TABLE = require('../data/tnPincodes.json');
+
+function averageCoords(prefix) {
+  let n = 0;
+  let lat = 0;
+  let lng = 0;
+  for (const pin of Object.keys(TN_PINCODE_TABLE)) {
+    if (pin.startsWith(prefix)) {
+      lat += TN_PINCODE_TABLE[pin][0];
+      lng += TN_PINCODE_TABLE[pin][1];
+      n += 1;
+    }
+  }
+  return n ? { lat: Number((lat / n).toFixed(4)), lng: Number((lng / n).toFixed(4)), n } : null;
+}
+
+/**
+ * Resolution order (most to least precise):
+ *  1. curated exact table (key urban pincodes)
+ *  2. bundled Tamil Nadu pincode table (~730 post offices, GeoNames-derived)
+ *  3. centroid of known pincodes sharing the first 5 digits, then 4, then 3
+ *  4. 3-digit prefix district centre
+ */
 function resolvePincodeCoords(pincode) {
   const pin = normalizePincode(pincode);
   if (!pin) return null;
   if (EXACT_PINCODES[pin]) {
     return { pincode: pin, ...EXACT_PINCODES[pin], precision: 'exact' };
+  }
+  const row = TN_PINCODE_TABLE[pin];
+  const prefixCentre = PREFIX_3_FALLBACK[pin.slice(0, 3)];
+  // GeoNames rows are approximate; ignore any that sit implausibly far from
+  // their postal prefix's district centre (data-entry outliers).
+  const rowPlausible =
+    row && (!prefixCentre || haversineKm(prefixCentre.lat, prefixCentre.lng, row[0], row[1]) <= 70);
+  if (rowPlausible) {
+    return {
+      pincode: pin,
+      lat: row[0],
+      lng: row[1],
+      district: PREFIX_3_FALLBACK[pin.slice(0, 3)]?.district || null,
+      area: row[2],
+      precision: 'exact',
+    };
+  }
+  for (const len of [5, 4, 3]) {
+    const avg = averageCoords(pin.slice(0, len));
+    if (avg) {
+      return {
+        pincode: pin,
+        lat: avg.lat,
+        lng: avg.lng,
+        district: PREFIX_3_FALLBACK[pin.slice(0, 3)]?.district || null,
+        area: PREFIX_3_FALLBACK[pin.slice(0, 3)]?.area || null,
+        precision: len >= 4 ? 'area' : 'prefix',
+      };
+    }
   }
   const p3 = pin.slice(0, 3);
   if (PREFIX_3_FALLBACK[p3]) {

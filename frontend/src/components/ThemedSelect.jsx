@@ -3,7 +3,7 @@ import { Check, ChevronDown } from 'lucide-react';
 
 function normalizeOption(opt) {
   if (typeof opt === 'string') return { value: opt, label: opt };
-  return { value: opt.value, label: opt.label ?? String(opt.value) };
+  return { value: opt.value, label: opt.label ?? String(opt.value), disabled: Boolean(opt.disabled) };
 }
 
 /**
@@ -59,6 +59,7 @@ export default function ThemedSelect({
   }, [query, open]);
 
   function selectValue(val) {
+    if (normalized.some((o) => o.disabled && String(o.value) === String(val))) return;
     onChange?.(val);
     setOpen(false);
     setQuery('');
@@ -147,12 +148,15 @@ export default function ThemedSelect({
                   key={`${opt.value}-${idx}`}
                   role="option"
                   aria-selected={isSelected}
+                  aria-disabled={opt.disabled || undefined}
                   onMouseEnter={() => setHighlightIndex(idx)}
                   onMouseDown={(e) => {
                     e.preventDefault();
                     selectValue(opt.value);
                   }}
-                  className={`flex cursor-pointer items-center justify-between px-3.5 py-2 text-p2 transition-colors ${
+                  className={`flex items-center justify-between px-3.5 py-2 text-p2 transition-colors ${
+                    opt.disabled ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
+                  } ${
                     isSelected
                       ? 'bg-primary-light font-bold text-primary'
                       : isHighlighted

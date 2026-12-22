@@ -235,14 +235,14 @@ async function main() {
       method: 'POST',
       body: JSON.stringify({
         centreId: String(centre1._id),
-        password: process.env.DEFAULT_OFFICER_PASSWORD || 'centre123',
+        password: process.env.SMOKE_OFFICER_PASSWORD,
       }),
     });
     const off2 = await jsonReq(`${BASE}/auth/officer/login`, {
       method: 'POST',
       body: JSON.stringify({
         centreId: String(centre2._id),
-        password: process.env.DEFAULT_OFFICER_PASSWORD || 'centre123',
+        password: process.env.SMOKE_OFFICER_PASSWORD,
       }),
     });
     assert(off1.status === 200 && off2.status === 200, 'Officer 1 and Officer 2 logged in');

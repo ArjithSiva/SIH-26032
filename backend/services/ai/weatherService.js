@@ -45,8 +45,19 @@ const DISTRICT_COORDS = {
   Nilgiris: { lat: 11.4102, lng: 76.695 },
 };
 
-function resolveCoords(district) {
-  if (!district) return { district: 'Thanjavur', ...DISTRICT_COORDS.Thanjavur };
+// The centre dataset spells a few districts differently from the table above.
+const DISTRICT_ALIASES = {
+  thiruchirappalli: 'Tiruchirappalli',
+  thirunelveli: 'Tirunelveli',
+  kancheepuram: 'Kanchipuram',
+  sivagangai: 'Sivaganga',
+  thiruvallore: 'Tiruvallur',
+  thiruvanamalai: 'Tiruvannamalai',
+};
+
+function resolveCoords(input) {
+  if (!input) return { district: 'Thanjavur', ...DISTRICT_COORDS.Thanjavur };
+  const district = DISTRICT_ALIASES[String(input).trim().toLowerCase()] || input;
   const exact = Object.keys(DISTRICT_COORDS).find(
     (k) => k.toLowerCase() === String(district).trim().toLowerCase()
   );

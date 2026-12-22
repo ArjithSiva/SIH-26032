@@ -11,12 +11,13 @@ const Booking = require('../models/Booking');
 const { ensureSlotsForDate } = require('../utils/slotGenerator');
 const { buildToken } = require('../utils/tokenGenerator');
 const { loadDpcCentres } = require('../utils/loadDpcCentres');
+const { randomPassword } = require('../utils/passwords');
 const { ensureCentreDefaults, DEFAULT_OFFICER_PASSWORD } = require('../utils/ensureCentreDefaults');
 const { ensureCropRateDefaults } = require('../utils/ensureCropRateDefaults');
 const { CROP_CATALOG } = require('../data/cropCatalog');
 const { PROCUREMENT_HUBS } = require('./data/procurementHubs');
 
-const DEFAULT_ADMIN_PASSWORD = process.env.DEFAULT_ADMIN_PASSWORD || 'admin123';
+const ADMIN_PASSWORD = process.env.ADMIN_INITIAL_PASSWORD || randomPassword();
 
 function parseArgs(argv) {
   return {
@@ -177,7 +178,8 @@ async function main() {
   await ensureCentreDefaults();
 
   // 3. State admin account (never overwrites an existing password)
-  const adminPasswordHash = await bcrypt.hash(DEFAULT_ADMIN_PASSWORD, 10);
+  const adminExisted = await Staff.exists({ username: 'admin' });
+  const adminPasswordHash = await bcrypt.hash(ADMIN_PASSWORD, 10);
   await Staff.findOneAndUpdate(
     { username: 'admin' },
     {
@@ -249,7 +251,11 @@ async function main() {
   const centreCount = await Centre.countDocuments({ isActive: true });
   const cropCount = await CropRate.countDocuments();
   console.log(`[db:init] Complete on database "${dbName}". Active centres: ${centreCount}, crop rates: ${cropCount}.`);
-  console.log(`  Admin login         -> username: admin  password: ${DEFAULT_ADMIN_PASSWORD} (change after first login)`);
+  console.log(
+    adminExisted
+      ? '  Admin login         -> existing account kept, password unchanged'
+      : `  Admin login         -> username: admin  one-time password: ${ADMIN_PASSWORD}`
+  );
   console.log('  Demo farmer (wizard)-> mobile: 9876543210 (OTP login, incomplete profile)');
   console.log('  Demo farmer (booked)-> mobile: 9876543211 (OTP login, complete profile + sample booking)');
 }

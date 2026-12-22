@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const Farmer = require('../models/Farmer');
 const Staff = require('../models/Staff');
 const Centre = require('../models/Centre');
+const { passwordProblem } = require('../utils/passwords');
 const { issueOTP, verifyOTP } = require('../utils/otpSimulator');
 
 function signToken(payload) {
@@ -103,6 +104,7 @@ async function staffLogin(req, res) {
       role: staff.role,
       centre: staff.centre,
       name: staff.name,
+      ...(staff.mustChangePassword ? { mcp: true } : {}),
     });
 
     res.json({
@@ -114,30 +116,32 @@ async function staffLogin(req, res) {
   }
 }
 
-// --- Staff (admin): change their own password. The seeded default
-// (admin123) is a well-known string that password managers will flag as
-// breached - this is how an admin moves off it. ---
-async function changeStaffPassword(req, res) {
+// --- Officer or admin changes their own password; returns a fresh token. ---
+async function changePassword(req, res) {
   try {
     const { currentPassword, newPassword } = req.body;
     if (!currentPassword || !newPassword) {
       return res.status(400).json({ message: 'currentPassword and newPassword are required' });
     }
-    if (newPassword.length < 8) {
-      return res.status(400).json({ message: 'New password must be at least 8 characters' });
-    }
+    const problem = passwordProblem(newPassword, currentPassword);
+    if (problem) return res.status(400).json({ message: problem });
 
-    const staff = await Staff.findById(req.user.id).select('+passwordHash');
-    if (!staff) return res.status(404).json({ message: 'Account not found' });
+    const isOfficer = req.user.role === 'officer';
+    const account = isOfficer
+      ? await Centre.findById(req.user.centre).select('+officerPasswordHash')
+      : await Staff.findById(req.user.id).select('+passwordHash');
+    if (!account) return res.status(404).json({ message: 'Account not found' });
 
-    const match = await bcrypt.compare(currentPassword, staff.passwordHash);
+    const hashField = isOfficer ? 'officerPasswordHash' : 'passwordHash';
+    const match = await bcrypt.compare(currentPassword, account[hashField] || '');
     if (!match) return res.status(401).json({ message: 'Current password is incorrect' });
 
-    staff.passwordHash = await bcrypt.hash(newPassword, 10);
-    staff.mustChangePassword = false;
-    await staff.save();
+    account[hashField] = await bcrypt.hash(newPassword, 10);
+    account[isOfficer ? 'mustChangeOfficerPassword' : 'mustChangePassword'] = false;
+    await account.save();
 
-    res.json({ message: 'Password updated' });
+    const { id, role, centre, name } = req.user;
+    res.json({ message: 'Password updated', token: signToken({ id, role, centre, name }), mustChangePassword: false });
   } catch (err) {
     res.status(500).json({ message: 'Could not change password', error: err.message });
   }
@@ -164,7 +168,13 @@ async function officerLogin(req, res) {
     const match = await bcrypt.compare(password, centre.officerPasswordHash);
     if (!match) return res.status(401).json({ message: 'Invalid credentials' });
 
-    const token = signToken({ id: centre._id, role: 'officer', centre: centre._id, name: centre.name });
+    const token = signToken({
+      id: centre._id,
+      role: 'officer',
+      centre: centre._id,
+      name: centre.name,
+      ...(centre.mustChangeOfficerPassword ? { mcp: true } : {}),
+    });
     res.json({
       token,
       staff: {
@@ -207,7 +217,7 @@ module.exports = {
   requestOTP,
   verifyFarmerOTP,
   staffLogin,
-  changeStaffPassword,
+  changePassword,
   officerLogin,
   lookupFarmerByMobile,
 };

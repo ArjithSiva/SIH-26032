@@ -1,3 +1,4 @@
+import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import { Camera, Monitor } from 'lucide-react';
@@ -396,7 +397,7 @@ export default function OfficerDashboard() {
                 <Camera className="h-4 w-4" aria-hidden="true" />
                 <span>{t('officerScanner.openButton')}</span>
               </button>
-              <input type="date" className="field-input w-auto" value={date} onChange={(e) => setDate(e.target.value)} />
+              <ThemedDatePicker value={date} onChange={setDate} className="w-52" />
             </>
           )}
           {kioskCode && (

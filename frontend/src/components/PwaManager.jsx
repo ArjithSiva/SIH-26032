@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { CheckCircle2, Download, Monitor, RefreshCw, Share, Smartphone, WifiOff, X } from 'lucide-react';
-import { AnimatePresence, motion } from 'framer-motion';
+import { AnimatePresence, motion } from './motionShim.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
@@ -40,7 +40,7 @@ export default function PwaManager() {
             exit={{ opacity: 0, y: -12 }}
             role="status"
             aria-live="polite"
-            className="flex items-center justify-center gap-2 border-b border-accent bg-accent-light px-4 py-2 text-small-strong text-accent"
+            className="animate-enter flex items-center justify-center gap-2 border-b border-accent bg-accent-light px-4 py-2 text-small-strong text-accent"
           >
             <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{t('pwa.offlineBanner')}</span>
@@ -57,7 +57,7 @@ export default function PwaManager() {
             exit={{ opacity: 0, y: 16 }}
             role="status"
             aria-live="polite"
-            className="fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between gap-2.5 rounded-lg border border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md"
+            className="animate-enter fixed bottom-4 left-4 right-4 z-40 flex items-center justify-between gap-2.5 rounded-lg border border-primary bg-surface px-3.5 py-2.5 shadow-card-hover sm:right-auto sm:max-w-md"
           >
             <div className="flex min-w-0 items-center gap-2">
               <RefreshCw className="h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
@@ -94,7 +94,7 @@ export default function PwaManager() {
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
               onClick={closeInstallModal}
-              className="fixed inset-0 z-50 bg-ink/50"
+              className="animate-enter fixed inset-0 z-50 bg-ink/50"
               aria-hidden="true"
             />
             <motion.div
@@ -106,7 +106,7 @@ export default function PwaManager() {
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
               transition={{ duration: 0.18, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-x-4 top-1/2 z-[60] mx-auto max-h-[90dvh] max-w-md -translate-y-1/2 overflow-y-auto rounded-lg border border-border-strong bg-surface p-5 shadow-card-hover"
+              className="animate-enter fixed inset-x-4 top-1/2 z-[60] mx-auto max-h-[90dvh] max-w-md -translate-y-1/2 overflow-y-auto rounded-lg border border-border-strong bg-surface p-5 shadow-card-hover"
             >
               <div className="flex items-start justify-between gap-3 border-b border-border pb-3">
                 <div className="flex items-center gap-2.5">

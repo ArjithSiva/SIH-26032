@@ -11,6 +11,7 @@ frontend/.env
 
 # Uploaded files (complaint photos) created at runtime
 backend/uploads/
+backend/credentials-export/
 
 # OS/editor noise
 .DS_Store

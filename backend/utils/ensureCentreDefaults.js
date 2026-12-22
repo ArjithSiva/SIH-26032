@@ -1,7 +1,11 @@
 const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 
-const DEFAULT_OFFICER_PASSWORD = process.env.DEFAULT_OFFICER_PASSWORD || 'centre123';
+const { randomPassword } = require('./passwords');
+
+// Never written down or printed. The admin issues per-centre passwords with
+// `npm run officers:credentials`.
+const DEFAULT_OFFICER_PASSWORD = process.env.DEFAULT_OFFICER_PASSWORD || randomPassword(20);
 
 const DEFAULT_POLICY_LIMITS = {
   earliestOpeningTime: '06:00',
@@ -100,7 +104,7 @@ async function ensureCentreDefaults() {
   const result = await raw.bulkWrite(ops);
   console.log(
     `[migrate] Done - ${result.modifiedCount} centre(s) updated. ` +
-      `Default officer password for any freshly-backfilled centre is "${DEFAULT_OFFICER_PASSWORD}" - change it from the admin panel.`
+      'Run `npm run officers:credentials` to issue their passwords.'
   );
 }
 

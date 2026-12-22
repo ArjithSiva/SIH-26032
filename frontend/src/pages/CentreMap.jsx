@@ -2,14 +2,22 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { MapPin } from 'lucide-react';
+import { LocateFixed, MapPin, Navigation } from 'lucide-react';
 import api from '../api/api.js';
+import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { centreMapUrl } from '../utils/centreMap.js';
 import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
 
 export default function CentreMap() {
   const { t } = useLanguage();
+  const { session } = useAuth();
+  const [pincode, setPincode] = useState(session?.profile?.pincode || '');
+  const [coords, setCoords] = useState(null); // GPS, when allowed
+  const [near, setNear] = useState(null); // { origin, centres }
+  const [locating, setLocating] = useState(false);
+  const [locateError, setLocateError] = useState('');
   const mapElRef = useRef(null);
   const mapRef = useRef(null);
   const layerGroupRef = useRef(null);
@@ -34,6 +42,60 @@ export default function CentreMap() {
       active = false;
     };
   }, []);
+
+  // Closest centres: GPS, else pincode, else the farmer's district.
+  const profileDistrict = session?.profile?.district || '';
+  useEffect(() => {
+    const pin = pincode.length === 6 ? pincode : '';
+    if (!coords && !pin && !profileDistrict) {
+      setNear(null);
+      return undefined;
+    }
+    let active = true;
+    api
+      .get('/centres/nearest', {
+        params: {
+          lat: coords?.lat,
+          lng: coords?.lng,
+          pincode: pin || undefined,
+          district: !coords && !pin ? profileDistrict : undefined,
+          crop: crop === 'ALL' ? undefined : crop,
+          limit: 5,
+        },
+      })
+      .then(({ data }) => {
+        if (!active) return;
+        setNear(data);
+        setLocateError('');
+      })
+      .catch((err) => {
+        if (!active) return;
+        setNear(null);
+        setLocateError(err.response?.data?.message || 'Could not find nearby centres');
+      });
+    return () => {
+      active = false;
+    };
+  }, [coords, pincode, crop, profileDistrict]);
+
+  function useMyLocation() {
+    if (!navigator.geolocation) {
+      setLocateError('This device cannot share its location. Enter your pincode instead.');
+      return;
+    }
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords: c }) => {
+        setCoords({ lat: c.latitude, lng: c.longitude });
+        setLocating(false);
+      },
+      () => {
+        setLocateError('Location not shared. Enter your pincode instead.');
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
+    );
+  }
 
   const districts = useMemo(() => {
     const set = new Set(centres.map((c) => c.district).filter(Boolean));
@@ -60,7 +122,7 @@ export default function CentreMap() {
         );
         if (!hasCrop) return false;
       }
-      return Number.isFinite(Number(c.lat)) && Number.isFinite(Number(c.lng));
+      return Number.isFinite(c.location?.latitude) && Number.isFinite(c.location?.longitude);
     });
   }, [centres, district, crop]);
 
@@ -100,8 +162,8 @@ export default function CentreMap() {
     const bounds = [];
 
     filtered.forEach((c) => {
-      const lat = Number(c.lat);
-      const lng = Number(c.lng);
+      const lat = c.location?.latitude;
+      const lng = c.location?.longitude;
       if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
       bounds.push([lat, lng]);
 
@@ -138,6 +200,22 @@ export default function CentreMap() {
     }
   }, [filtered, district]);
 
+  // Highlight the closest centre and frame it with the user's position.
+  useEffect(() => {
+    const map = mapRef.current;
+    const best = near?.centres?.[0];
+    if (!map || !Number.isFinite(best?.location?.latitude)) return undefined;
+    const at = [best.location.latitude, best.location.longitude];
+    const ring = L.circleMarker(at, { radius: 13, color: '#D97706', weight: 4, fillOpacity: 0 }).addTo(map);
+    const layers = [ring];
+    if (near.origin?.lat) {
+      const me = [near.origin.lat, near.origin.lng];
+      layers.push(L.circleMarker(me, { radius: 7, color: '#fff', weight: 2, fillColor: '#2563EB', fillOpacity: 1 }).addTo(map));
+      map.fitBounds([me, at], { padding: [60, 60], maxZoom: 13 });
+    }
+    return () => layers.forEach((layer) => layer.remove());
+  }, [near]);
+
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
       <BackToHomeButton to="/centres/schedules" label={t('nav.centres')} />
@@ -173,6 +251,54 @@ export default function CentreMap() {
             options={crops.map((cr) => ({ value: cr, label: cr === 'ALL' ? 'All Crops' : cr }))}
           />
         </div>
+      </div>
+
+      <div className="card mt-4">
+        <div className="flex flex-wrap items-end gap-3">
+          <div className="min-w-[9rem] flex-1">
+            <label className="field-label" htmlFor="map-pincode">Your pincode</label>
+            <input
+              id="map-pincode"
+              inputMode="numeric"
+              maxLength={6}
+              className="field-input font-mono"
+              value={pincode}
+              onChange={(e) => {
+                setCoords(null);
+                setPincode(e.target.value.replace(/\D/g, ''));
+              }}
+            />
+          </div>
+          <button type="button" onClick={useMyLocation} disabled={locating} className="btn-primary">
+            <LocateFixed className="h-4 w-4" aria-hidden="true" />
+            <span>{locating ? 'Locating...' : 'Use my location'}</span>
+          </button>
+        </div>
+        {locateError && <p className="mt-2 text-p2 text-danger">{locateError}</p>}
+        {near?.centres?.length > 0 && (
+          <ol className="mt-3 divide-y divide-border">
+            {near.centres.map((c, i) => (
+              <li key={c._id} className="flex items-center justify-between gap-3 py-2.5">
+                <div className="min-w-0">
+                  <p className="truncate text-p2-strong text-ink">
+                    {i === 0 && <span className="badge mr-2 bg-accent-light text-accent">Closest</span>}
+                    {c.name}
+                  </p>
+                  <p className="truncate text-small text-muted">
+                    {c.village}, {c.district}
+                    {Number.isFinite(c.distanceKm) ? ` · ${c.distanceKm.toFixed(1)} km` : ''}
+                  </p>
+                </div>
+                <a href={centreMapUrl(c)} target="_blank" rel="noreferrer" className="btn-outline shrink-0 px-3 py-1.5 text-small" aria-label={`Directions to ${c.name}`}>
+                  <Navigation className="h-4 w-4" aria-hidden="true" />
+                </a>
+              </li>
+            ))}
+          </ol>
+        )}
+        {near?.origin && near.origin.precision !== 'exact' && (
+          <p className="mt-2 text-small text-muted">Distances are approximate. Use your location for accurate ones.</p>
+        )}
       </div>
 
       <div className="relative z-0 isolate mt-5 overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card">
