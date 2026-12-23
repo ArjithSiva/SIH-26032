@@ -6,7 +6,7 @@ import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
-import logo from '../../assets/harvq-logo.svg';
+import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
 
 export default function OfficerLogin() {

@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
 import useAppMode from '../hooks/useAppMode.js';
-import harvqLogo from '../assets/harvq-logo.svg';
+import harvqLogo from '../assets/harvq-logo.png';
 
 const SPLASH_KEY = 'harvq-splash-seen';
 
 /**
  * Cold-launch splash screen shown in standalone installed PWA mode only.
- * Uses the existing harvq-logo.svg file directly so the logo can be swapped later
- * without touching this component.
+ * Uses the harvq-logo.png asset directly so the exact Shade 2 plough-Q mark renders crisply.
  */
 export default function BrandSplash() {
   const appMode = useAppMode();

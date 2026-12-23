@@ -8,7 +8,7 @@ import useAppMode from '../hooks/useAppMode.js';
 import UtilityBar from './UtilityBar.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
 import AccessibilityMenu from './AccessibilityMenu.jsx';
-import logo from '../assets/harvq-logo.svg';
+import logo from '../assets/harvq-logo.png';
 import { tx } from '../i18n/runtime.js';
 
 // Tightest last. When even the tightest does not fit, items move into "More".

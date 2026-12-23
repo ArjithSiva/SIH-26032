@@ -6,7 +6,7 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
-import logo from '../../assets/harvq-logo.svg';
+import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
 
 export default function FarmerLogin() {

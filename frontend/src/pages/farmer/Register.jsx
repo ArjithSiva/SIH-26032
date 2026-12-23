@@ -12,7 +12,7 @@ import StepIndicator from '../../components/StepIndicator.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import StateSelect from '../../components/StateSelect.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
-import logo from '../../assets/harvq-logo.svg';
+import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
 
 const STEP_KEYS = [

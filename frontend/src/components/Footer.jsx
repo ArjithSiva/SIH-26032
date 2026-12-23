@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import useAppMode from '../hooks/useAppMode.js';
-import logo from '../assets/harvq-logo.svg';
+import logo from '../assets/harvq-logo.png';
 import { tx } from '../i18n/runtime.js';
 
 // Content here is placeholder text in the shape GIGW expects (content
