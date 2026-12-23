@@ -608,7 +608,14 @@ export default function FarmerRegister() {
         {step === 'centres' && (
           <div className="animate-slide-up space-y-4">
             <p className="text-p2 text-muted">{t('register.centres.intro')}</p>
-            <CentreMultiSelect centres={allCentres} selectedIds={selectedCentreIds} onChange={setSelectedCentreIds} />
+            <CentreMultiSelect
+              showNearby
+              pincode={pincode}
+              district={district}
+              centres={allCentres}
+              selectedIds={selectedCentreIds}
+              onChange={setSelectedCentreIds}
+            />
             <button
               type="button"
               disabled={submitting || selectedCentreIds.length === 0}

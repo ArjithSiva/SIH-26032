@@ -103,7 +103,9 @@ export default function AiReply({ text }) {
 
   return (
     <div>
-      <RichText text={shown} />
+      <div className="selectable-text" data-selectable="true">
+        <RichText text={shown} />
+      </div>
       <div className="mt-2 flex flex-wrap items-center gap-2 border-t border-border pt-2">
         <button type="button" className={button} onClick={listen} disabled={state === 'loading'}>
           <Icon className="h-3.5 w-3.5" aria-hidden="true" />
@@ -125,7 +127,13 @@ export default function AiReply({ text }) {
             onClick={() => setMenuOpen((v) => !v)}
           >
             <Languages className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{busy ? t('common.loading') : activeLabel ? activeLabel : tx('Translate')}</span>
+            {busy ? (
+              <span>{t('common.loading')}</span>
+            ) : activeLabel ? (
+              <span translate="no" data-no-translate="true">{activeLabel}</span>
+            ) : (
+              <span>{tx('Translate')}</span>
+            )}
             <ChevronDown className={`h-3.5 w-3.5 transition-transform ${menuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
 
@@ -152,7 +160,7 @@ export default function AiReply({ text }) {
                         : 'border-border-strong bg-paper text-ink hover:bg-primary-light'
                     }`}
                   >
-                    {item.label}
+                    <span translate="no" data-no-translate="true">{item.label}</span>
                   </button>
                 ))}
               </div>
@@ -176,7 +184,7 @@ export default function AiReply({ text }) {
                       activeTarget === item.code ? 'bg-primary text-white' : 'text-ink hover:bg-primary-light'
                     }`}
                   >
-                    <span className="truncate">{item.label}</span>
+                    <span translate="no" data-no-translate="true" className="truncate">{item.label}</span>
                     {activeTarget === item.code && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                   </button>
                 ))}

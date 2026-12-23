@@ -121,7 +121,7 @@ export default function FirstRunSetup({ onDone }) {
                           : 'border-border-strong bg-paper text-ink hover:bg-primary-light'
                       }`}
                     >
-                      <span className="truncate text-p2-strong">{item.label}</span>
+                      <span translate="no" data-no-translate="true" className="truncate text-p2-strong">{item.label}</span>
                       {active && <Check className="h-4 w-4 shrink-0" aria-hidden="true" />}
                     </button>
                   );
@@ -179,7 +179,7 @@ export default function FirstRunSetup({ onDone }) {
                               active ? 'border-primary bg-primary text-white' : 'border-border-strong bg-surface text-ink hover:bg-primary-light'
                             }`}
                           >
-                            <span className="truncate">{item.label}</span>
+                            <span translate="no" data-no-translate="true" className="truncate">{item.label}</span>
                             {active && <Check className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
                           </button>
                         );

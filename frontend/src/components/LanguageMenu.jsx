@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Check, Languages } from 'lucide-react';
 import { useLanguage, SUPPORTED_LANGS } from '../context/LanguageContext.jsx';
-import { tx } from '../i18n/runtime.js';
 
 /** Icon-only language picker (the Japanese/English "translate" glyph). */
 export default function LanguageMenu({ triggerClassName }) {
@@ -22,6 +21,8 @@ export default function LanguageMenu({ triggerClassName }) {
     };
   }, []);
 
+  const currentLabel = SUPPORTED_LANGS.find((l) => l.code === lang)?.label || 'English';
+
   return (
     <div ref={rootRef} className="relative">
       <button
@@ -34,7 +35,9 @@ export default function LanguageMenu({ triggerClassName }) {
         className={`${triggerClassName} !flex !w-auto items-center gap-1.5 px-2`}
       >
         <Languages className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
-        <span className="max-w-[5.5rem] truncate text-[12px] font-bold">{tx(SUPPORTED_LANGS.find((l) => l.code === lang)?.label)}</span>
+        <span translate="no" data-no-translate="true" className="max-w-[5.5rem] truncate text-[12px] font-bold">
+          {currentLabel}
+        </span>
       </button>
       {open && (
         <ul
@@ -54,7 +57,7 @@ export default function LanguageMenu({ triggerClassName }) {
                   l.code === lang ? 'bg-primary-light font-bold text-primary' : 'hover:bg-surface-alt'
                 }`}
               >
-                {tx(l.label)}
+                <span translate="no" data-no-translate="true">{l.label}</span>
                 {l.code === lang && <Check className="h-4 w-4" aria-hidden="true" />}
               </button>
             </li>

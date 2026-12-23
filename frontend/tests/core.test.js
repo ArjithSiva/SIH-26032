@@ -24,6 +24,20 @@ import {
   shouldShowFirstRunSetup,
 } from '../src/utils/preferences.js';
 import { detectTextLanguage, getVoiceLocale } from '../src/utils/langDetect.js';
+import {
+  NATIVE_LANGUAGE_NAMES,
+  isTranslatable,
+  setRuntimeLanguage,
+  tx,
+} from '../src/i18n/runtime.js';
+import {
+  MAX_AI_THREADS,
+  clearAiThreads,
+  deleteAiThread,
+  loadAiThreads,
+  saveAiThread,
+  threadPreview,
+} from '../src/utils/aiHistory.js';
 
 describe('Backend zod validators (schemas.js)', () => {
   it('validates a valid 10-digit farmer mobile for OTP', () => {
@@ -393,5 +407,77 @@ describe('Language & TTS script detection (langDetect.js)', () => {
     expect(getVoiceLocale('hi')).toBe('hi-IN');
     expect(getVoiceLocale('en')).toBe('en-IN');
     expect(getVoiceLocale('unknown')).toBe('en-IN');
+  });
+});
+
+describe('Language autonyms never translate (runtime.js)', () => {
+  afterEach(() => {
+    setRuntimeLanguage('en', {});
+  });
+
+  it('marks English and every native language endonym as non-translatable', () => {
+    const names = Object.values(NATIVE_LANGUAGE_NAMES);
+    expect(names).toContain('English');
+    expect(names).toContain('தமிழ்');
+    expect(names).toContain('हिन्दी');
+    expect(names).toContain('മലയാളം');
+
+    setRuntimeLanguage('ta', {});
+    for (const label of names) {
+      expect(isTranslatable(label)).toBe(false);
+      expect(tx(label)).toBe(label);
+    }
+    expect(isTranslatable('Book Slot')).toBe(true);
+  });
+});
+
+describe('Agri AI History storage helpers (aiHistory.js)', () => {
+  function memStorage() {
+    const map = new Map();
+    return {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+      removeItem: (k) => map.delete(k),
+    };
+  }
+
+  it('scopes threads per user, deletes single, clears all, and enforces cap', () => {
+    const storage = memStorage();
+    saveAiThread('u1', {
+      id: 't1',
+      lang: 'ta',
+      updatedAt: 1000,
+      messages: [
+        { role: 'user', text: 'நெல் ஈரப்பதம்?' },
+        { role: 'assistant', text: '17% அதிகபட்சம்' },
+      ],
+    }, storage);
+    saveAiThread('u2', {
+      id: 't2',
+      lang: 'en',
+      updatedAt: 2000,
+      messages: [{ role: 'user', text: 'MSP rate?' }],
+    }, storage);
+
+    expect(loadAiThreads('u1', storage)).toHaveLength(1);
+    expect(loadAiThreads('u2', storage)).toHaveLength(1);
+    expect(threadPreview([{ role: 'user', text: 'a'.repeat(100) }]).length).toBeLessThanOrEqual(80);
+
+    // Enforce MAX_AI_THREADS cap
+    for (let i = 0; i < MAX_AI_THREADS + 5; i += 1) {
+      saveAiThread('u3', {
+        id: `cap-${i}`,
+        lang: 'en',
+        updatedAt: 1000 + i,
+        messages: [{ role: 'user', text: `q ${i}` }],
+      }, storage);
+    }
+    expect(loadAiThreads('u3', storage)).toHaveLength(MAX_AI_THREADS);
+
+    deleteAiThread('u1', 't1', storage);
+    expect(loadAiThreads('u1', storage)).toHaveLength(0);
+
+    clearAiThreads('u3', storage);
+    expect(loadAiThreads('u3', storage)).toHaveLength(0);
   });
 });

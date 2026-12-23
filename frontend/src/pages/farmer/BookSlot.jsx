@@ -190,7 +190,7 @@ export default function BookSlot() {
       <BookTabs />
       {mapOpen && <MapSheet onClose={closeMap} />}
 
-      <button type="button" onClick={() => setMapOpen(true)} className="btn-outline float-right ml-3 px-3 py-2 text-small">
+      <button type="button" onClick={() => setMapOpen(true)} className="btn-outline float-right ml-3 px-3 py-2 text-small md:hidden">
         <MapIcon className="h-4 w-4" aria-hidden="true" />
         <span>{t('centreMap.navLabel')}</span>
       </button>
@@ -359,7 +359,7 @@ export default function BookSlot() {
               )}
 
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setMapOpen(true)} className="btn-outline px-3.5 py-2 text-small">
+                <button type="button" onClick={() => setMapOpen(true)} className="btn-outline px-3.5 py-2 text-small md:hidden">
                   <MapIcon className="h-4 w-4" aria-hidden="true" />
                   <span>{t('centreMap.navLabel')}</span>
                 </button>

@@ -8,7 +8,6 @@
   html {
     @apply bg-paper text-ink font-sans antialiased;
     scroll-behavior: smooth;
-    overscroll-behavior-y: none;
     -webkit-tap-highlight-color: transparent;
   }
 
@@ -250,4 +249,49 @@
 @media print {
   html:has(#day-sheet) :is(header, nav, aside, footer, .no-print),
   html:has(#day-sheet) section > div:first-child { display: none !important; }
+}
+
+/* Native standalone PWA-only locks. Normal mobile browser tabs are untouched. */
+@media (display-mode: standalone) {
+  html, body {
+    overscroll-behavior-y: none;
+    touch-action: pan-x pan-y;
+  }
+  input, textarea, select {
+    font-size: max(16px, 1rem);
+  }
+  header, nav, button, a, img, [role="tablist"], [role="tab"] {
+    -webkit-touch-callout: none;
+    user-select: none;
+  }
+  input, textarea, [contenteditable="true"], [contenteditable=""], .selectable-text, [data-selectable="true"], code, pre {
+    user-select: text;
+    -webkit-touch-callout: default;
+  }
+  .leaflet-container, .leaflet-container * {
+    touch-action: auto !important;
+  }
+}
+
+html.pwa-standalone,
+html.pwa-standalone body {
+  overscroll-behavior-y: none;
+  touch-action: pan-x pan-y;
+}
+html.pwa-standalone input,
+html.pwa-standalone textarea,
+html.pwa-standalone select {
+  font-size: max(16px, 1rem);
+}
+html.pwa-standalone :is(header, nav, button, a, img, [role="tablist"], [role="tab"]) {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
+html.pwa-standalone :is(input, textarea, [contenteditable="true"], [contenteditable=""], .selectable-text, [data-selectable="true"], code, pre) {
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+html.pwa-standalone .leaflet-container,
+html.pwa-standalone .leaflet-container * {
+  touch-action: auto !important;
 }

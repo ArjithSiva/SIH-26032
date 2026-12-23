@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Check, Eye, Globe2, MapPin, Save, Volume2 } from 'lucide-react';
+import { Bell, Check, Eye, Globe2, MapPin, RefreshCw, Save, Volume2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage, SUPPORTED_LANGS } from '../../context/LanguageContext.jsx';
 import { useA11y } from '../../context/A11yContext.jsx';
+import { usePWA } from '../../context/PWAContext.jsx';
 import api from '../../api/api.js';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
@@ -37,10 +38,11 @@ const REMINDER_OPTIONS = [
   { value: '24', label: '24 hours before slot' },
 ];
 
-export default function FarmerSettings() {
+export function SettingsPanel({ embedded = false }) {
   const { session, updateProfile } = useAuth();
   const { lang, setLang } = useLanguage();
   const { prefs, setPrefs } = useA11y();
+  const { needRefresh, checkingUpdate, checkForUpdates, reloadAppToUpdate } = usePWA();
   const farmerId = session?.profile?._id;
 
   const [userPrefs, setUserPrefs] = useState(loadUserPrefs);
@@ -51,6 +53,7 @@ export default function FarmerSettings() {
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
+  const [updateMsg, setUpdateMsg] = useState('');
 
   useEffect(() => {
     api.get('/centres').then(({ data }) => setAllCentres(data)).catch(() => {});
@@ -67,7 +70,7 @@ export default function FarmerSettings() {
       .catch(() => {});
   }, [farmerId]);
 
-  const langOptions = SUPPORTED_LANGS.map((l) => ({ value: l.code, label: l.label }));
+  const langOptions = SUPPORTED_LANGS.map((l) => ({ value: l.code, label: l.label, noTranslate: true }));
 
   async function saveAll() {
     setSaving(true);
@@ -119,19 +122,35 @@ export default function FarmerSettings() {
     });
   }
 
+  async function handleCheckUpdates() {
+    setUpdateMsg('');
+    const result = await checkForUpdates();
+    if (result === 'update-available') {
+      setUpdateMsg(tx('A new version is ready. Tap "Reload app" to update.'));
+    } else if (result === 'up-to-date') {
+      setUpdateMsg(tx('You are running the latest version.'));
+    } else if (result === 'offline') {
+      setUpdateMsg(tx('Connect to the internet to check for updates.'));
+    } else {
+      setUpdateMsg(tx('Could not check right now. Try reloading the app.'));
+    }
+  }
+
   return (
-    <div className="mx-auto max-w-4xl px-4 py-6 sm:px-5 md:py-10">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div className="min-w-0">
-          <h1 className="text-h2 text-ink">{tx('Settings')}</h1>
-          <p className="mt-1 text-p2 text-muted">
-            {tx('Manage language, display accessibility, voice readout, alerts, and preferred centres.')}
-          </p>
+    <div className={embedded ? '' : 'mx-auto max-w-4xl px-4 py-6 sm:px-5 md:py-10'}>
+      {!embedded && (
+        <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-h2 text-ink">{tx('Settings')}</h1>
+            <p className="mt-1 text-p2 text-muted">
+              {tx('Manage language, display accessibility, voice readout, alerts, and preferred centres.')}
+            </p>
+          </div>
+          <Link to="/farmer/profile" className="btn-outline min-h-[44px] px-4 py-2 text-small no-underline">
+            {tx('Open Profile')}
+          </Link>
         </div>
-        <Link to="/farmer/profile" className="btn-outline min-h-[44px] px-4 py-2 text-small no-underline">
-          {tx('Open Profile')}
-        </Link>
-      </div>
+      )}
 
       {notice && (
         <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary bg-primary-light px-4 py-2.5 text-p2 font-semibold text-primary">
@@ -151,7 +170,7 @@ export default function FarmerSettings() {
           <CardHead icon={Globe2} title={tx('Language')} subtitle={tx('Choose from English and 22 Indian languages.')} />
           <div className="mt-4 max-w-sm">
             <label className="field-label">{tx('App Language')}</label>
-            <ThemedSelect value={lang} onChange={setLang} options={langOptions} placeholder={tx('Select language')} />
+            <ThemedSelect value={lang} onChange={setLang} options={langOptions} noTranslate placeholder={tx('Select language')} />
           </div>
         </section>
 
@@ -273,7 +292,50 @@ export default function FarmerSettings() {
         <section className="card border border-border-strong">
           <CardHead icon={MapPin} title={tx('Preferred Centres')} subtitle={tx('These DPCs appear first when booking a slot.')} />
           <div className="mt-4">
-            <CentreMultiSelect optional centres={allCentres} selectedIds={preferredIds} onChange={savePreferred} />
+            <CentreMultiSelect
+              optional
+              showNearby
+              pincode={session?.profile?.pincode || ''}
+              district={session?.profile?.district || ''}
+              centres={allCentres}
+              selectedIds={preferredIds}
+              onChange={savePreferred}
+            />
+          </div>
+        </section>
+
+        {/* 6. App Updates */}
+        <section className="card border border-border-strong">
+          <CardHead
+            icon={RefreshCw}
+            title={tx('App Updates')}
+            subtitle={tx('Check for the latest HarvQ release and refresh cached app files.')}
+          />
+          <div className="mt-4 space-y-3">
+            {updateMsg && (
+              <p role="status" className="rounded-lg border border-border bg-paper px-3 py-2 text-small text-ink">
+                {updateMsg}
+              </p>
+            )}
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={handleCheckUpdates}
+                disabled={checkingUpdate}
+                className="btn-outline min-h-[44px] flex-1 px-4 text-small sm:flex-initial"
+              >
+                <RefreshCw className={`h-4 w-4 ${checkingUpdate ? 'animate-spin' : ''}`} aria-hidden="true" />
+                <span>{checkingUpdate ? tx('Checking...') : tx('Check for updates')}</span>
+              </button>
+              <button
+                type="button"
+                onClick={reloadAppToUpdate}
+                className={`min-h-[44px] flex-1 px-4 text-small sm:flex-initial ${needRefresh ? 'btn-primary' : 'btn-outline'}`}
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                <span>{tx('Reload app to update')}</span>
+              </button>
+            </div>
           </div>
         </section>
 
@@ -286,6 +348,10 @@ export default function FarmerSettings() {
       </div>
     </div>
   );
+}
+
+export default function FarmerSettings() {
+  return <SettingsPanel />;
 }
 
 function CardHead({ icon: Icon, title, subtitle }) {

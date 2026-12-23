@@ -39,9 +39,21 @@ export function onTranslations(listener) {
   return () => listeners.delete(listener);
 }
 
-// Words only: skip numbers, codes such as ARY-001 and text already in another script.
+// Words only: skip numbers, codes such as ARY-001, language endonyms, and text already in another script.
+export const NATIVE_LANGUAGE_NAMES = Object.freeze({
+  en: 'English', as: 'অসমীয়া', bn: 'বাংলা', brx: 'बड़ो', doi: 'डोगरी',
+  gu: 'ગુજરાતી', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', ks: 'کٲشُر', kok: 'कोंकणी',
+  mai: 'मैथिली', ml: 'മലയാളം', mni: 'মৈতৈলোন্', mr: 'मराठी', ne: 'नेपाली',
+  or: 'ଓଡ଼ିଆ', pa: 'ਪੰਜਾਬੀ', sa: 'संस्कृतम्', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', sd: 'سنڌي',
+  ta: 'தமிழ்', te: 'తెలుగు', ur: 'اردو',
+});
+const NON_TRANSLATABLE_ENDONYMS = new Set(Object.values(NATIVE_LANGUAGE_NAMES));
+
 export function isTranslatable(s) {
-  return typeof s === 'string' && s.length <= 600 && /[A-Za-z]{2}/.test(s) && !/^[A-Z0-9_\-/:. ]*\d[A-Z0-9_\-/:. ]*$/.test(s) && s.trim() !== 'HarvQ';
+  if (typeof s !== 'string') return false;
+  const trimmed = s.trim();
+  if (!trimmed || trimmed === 'HarvQ' || NON_TRANSLATABLE_ENDONYMS.has(trimmed)) return false;
+  return trimmed.length <= 600 && /[A-Za-z]{2}/.test(trimmed) && !/^[A-Z0-9_\-/:. ]*\d[A-Z0-9_\-/:. ]*$/.test(trimmed);
 }
 
 async function flush() {

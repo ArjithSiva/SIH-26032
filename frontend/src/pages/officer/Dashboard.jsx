@@ -1,8 +1,9 @@
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Bell, Camera, CalendarOff, CalendarClock, ClipboardList, LayoutDashboard, ListOrdered, Map as MapIcon, Monitor, NotebookPen, Settings, UserPlus } from 'lucide-react';
+import { Bell, Camera, CalendarOff, CalendarClock, ClipboardList, LayoutDashboard, ListOrdered, Map as MapIcon, Monitor, NotebookPen, Settings, User, UserPlus } from 'lucide-react';
 import PanelShell, { usePanelSection } from '../../components/panel/PanelShell.jsx';
+import StaffProfilePanel from '../../components/panel/StaffProfilePanel.jsx';
 import { TimeSelect, localISO } from '../../components/panel/ui.jsx';
 import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
 import AnnouncementBanner from '../../components/AnnouncementBanner.jsx';
@@ -424,6 +425,7 @@ export default function OfficerDashboard() {
     section('handover', NotebookPen, 'handover.heading'),
     section('settings', Settings, 'officerDashboard.tab.settings'),
     section('notifications', Bell, 'officerDashboard.tab.notifications'),
+    { key: 'profile', icon: User, label: tx('Profile'), short: tx('Profile') },
   ];
   const [tab, select] = usePanelSection(sections);
   const onQueue = tab === 'queue';
@@ -525,6 +527,8 @@ export default function OfficerDashboard() {
           titleKey="officerDashboard.tab.notifications"
         />
       )}
+
+      {tab === 'profile' && <StaffProfilePanel centre={centre} />}
     </PanelShell>
   );
 }

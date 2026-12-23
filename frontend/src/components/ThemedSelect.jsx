@@ -4,8 +4,13 @@ import { tx } from '../i18n/runtime.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 
 function normalizeOption(opt) {
-  if (typeof opt === 'string') return { value: opt, label: opt };
-  return { value: opt.value, label: opt.label ?? String(opt.value), disabled: Boolean(opt.disabled) };
+  if (typeof opt === 'string') return { value: opt, label: opt, noTranslate: false };
+  return {
+    value: opt.value,
+    label: opt.label ?? String(opt.value),
+    disabled: Boolean(opt.disabled),
+    noTranslate: Boolean(opt.noTranslate),
+  };
 }
 
 /**
@@ -21,6 +26,7 @@ export default function ThemedSelect({
   searchable = false,
   allowCustom = false,
   disabled = false,
+  noTranslate = false,
   className = '',
   id,
   name,
@@ -33,10 +39,12 @@ export default function ThemedSelect({
   const [highlightIndex, setHighlightIndex] = useState(0);
   const rootRef = useRef(null);
 
-  const selectedLabel = useMemo(() => {
-    const match = normalized.find((o) => String(o.value) === String(value));
-    return match ? match.label : value || '';
-  }, [normalized, value]);
+  const selectedOpt = useMemo(
+    () => normalized.find((o) => String(o.value) === String(value)),
+    [normalized, value]
+  );
+  const selectedLabel = selectedOpt ? selectedOpt.label : value || '';
+  const skipSelectedTranslate = noTranslate || Boolean(selectedOpt?.noTranslate);
 
   const filtered = useMemo(() => {
     if (!searchable || !query.trim()) return normalized;
@@ -111,8 +119,12 @@ export default function ThemedSelect({
         onKeyDown={handleKeyDown}
         className="field-input flex items-center justify-between gap-2 text-left"
       >
-        <span className={selectedLabel ? 'truncate text-ink' : 'truncate text-muted'}>
-          {tx(selectedLabel) || placeholder}
+        <span
+          translate={skipSelectedTranslate ? 'no' : undefined}
+          data-no-translate={skipSelectedTranslate ? 'true' : undefined}
+          className={selectedLabel ? 'truncate text-ink' : 'truncate text-muted'}
+        >
+          {selectedLabel ? (skipSelectedTranslate ? selectedLabel : tx(selectedLabel)) : tx(placeholder)}
         </span>
         <svg
           width="16"
@@ -167,7 +179,13 @@ export default function ThemedSelect({
                       : 'text-ink hover:bg-surface-alt'
                   }`}
                 >
-                  <span className="truncate">{tx(opt.label)}</span>
+                  <span
+                    translate={noTranslate || opt.noTranslate ? 'no' : undefined}
+                    data-no-translate={noTranslate || opt.noTranslate ? 'true' : undefined}
+                    className="truncate"
+                  >
+                    {noTranslate || opt.noTranslate ? opt.label : tx(opt.label)}
+                  </span>
                   {isSelected && <Check className="ml-2 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />}
                 </li>
               );

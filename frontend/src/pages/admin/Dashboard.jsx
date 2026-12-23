@@ -1,5 +1,6 @@
-import { BarChart3, Bell, Building2, CreditCard, Download, LayoutDashboard, Map as MapIcon, Megaphone, MessageSquareWarning, ScrollText, Server, Tag, Users, CalendarClock } from 'lucide-react';
+import { BarChart3, Bell, Building2, CreditCard, Download, LayoutDashboard, Map as MapIcon, Megaphone, MessageSquareWarning, ScrollText, Server, Tag, User, Users, CalendarClock } from 'lucide-react';
 import PanelShell, { usePanelSection } from '../../components/panel/PanelShell.jsx';
+import StaffProfilePanel from '../../components/panel/StaffProfilePanel.jsx';
 import { StatTile, TimeSelect, localISO } from '../../components/panel/ui.jsx';
 import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
 import Announcements from './Announcements.jsx';
@@ -964,6 +965,7 @@ export default function AdminDashboard() {
     section('staff', Users, 'adminDashboard.tab.staff'),
     section('system', Server, 'system.heading'),
     section('notifications', Bell, 'adminDashboard.tab.notifications'),
+    { key: 'profile', icon: User, label: tx('Profile'), short: tx('Profile') },
   ];
   const [active, select] = usePanelSection(sections);
 
@@ -994,6 +996,7 @@ export default function AdminDashboard() {
       {active === 'audit' && <AuditLog t={t} />}
       {active === 'system' && <System t={t} />}
       {active === 'notifications' && <NotificationCentre fetchUrl="/notifications/admin" clearUrl="/notifications/admin" titleKey="adminDashboard.tab.notifications" />}
+      {active === 'profile' && <StaffProfilePanel />}
     </PanelShell>
   );
 }

@@ -4,6 +4,7 @@ import { A11yProvider, useA11y } from './context/A11yContext.jsx';
 import Navbar from './components/Navbar.jsx';
 import MobileBottomNav from './components/MobileBottomNav.jsx';
 import PwaManager from './components/PwaManager.jsx';
+import PullToRefresh from './components/PullToRefresh.jsx';
 import BrandSplash from './components/BrandSplash.jsx';
 import FirstRunSetup from './components/FirstRunSetup.jsx';
 import Footer from './components/Footer.jsx';
@@ -44,7 +45,6 @@ const BookSlot = lazy(() => import('./pages/farmer/BookSlot.jsx'));
 const ReportComplaint = lazy(() => import('./pages/farmer/ReportComplaint.jsx'));
 const TrackBooking = lazy(() => import('./pages/farmer/TrackBooking.jsx'));
 const FarmerProfile = lazy(() => import('./pages/farmer/Profile.jsx'));
-const FarmerSettings = lazy(() => import('./pages/farmer/Settings.jsx'));
 const AgriAI = lazy(() => import('./pages/AgriAI.jsx'));
 const OfficerDashboard = lazy(() => import('./pages/officer/Dashboard.jsx'));
 const AdminDashboard = lazy(() => import('./pages/admin/Dashboard.jsx'));
@@ -93,6 +93,7 @@ function AppShell() {
   return (
     <>
       <BrandSplash />
+      <PullToRefresh />
       {showSetup && <FirstRunSetup onDone={() => setSetupTick((n) => n + 1)} />}
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
         <a href="#main-content" className="skip-link">{tx("Skip to main content")}</a>
@@ -117,7 +118,7 @@ function AppShell() {
                   <Route path="/farmer/payments" element={<ProtectedRoute roles={['farmer']}><PaymentStatus /></ProtectedRoute>} />
                   <Route path="/farmer/complaint" element={<ProtectedRoute roles={['farmer']}><ReportComplaint /></ProtectedRoute>} />
                   <Route path="/farmer/profile" element={<ProtectedRoute roles={['farmer']}><FarmerProfile /></ProtectedRoute>} />
-                  <Route path="/farmer/settings" element={<ProtectedRoute roles={['farmer']}><FarmerSettings /></ProtectedRoute>} />
+                  <Route path="/farmer/settings" element={<ProtectedRoute roles={['farmer']}><FarmerProfile initialTab="settings" /></ProtectedRoute>} />
                   <Route path="/farmer/ai" element={<ProtectedRoute roles={['farmer']}><AgriAI /></ProtectedRoute>} />
                   <Route path="/farmer/track/:token" element={<TrackBooking />} />
 

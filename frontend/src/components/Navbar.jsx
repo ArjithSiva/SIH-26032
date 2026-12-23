@@ -52,12 +52,22 @@ function UnifiedProfilePill({ session, onLogout, compact }) {
           </span>
         </NavLink>
       ) : (
-        <span className="flex h-full items-center gap-2 pl-2 pr-3 text-[12px] font-semibold text-muted">
+        <NavLink
+          to={session.role === 'admin' ? '/admin?tab=profile' : '/officer/dashboard?tab=profile'}
+          className={({ isActive }) =>
+            `flex h-full items-center gap-2 pl-1.5 pr-3 no-underline transition-colors ${
+              isActive ? 'bg-primary-light text-primary' : 'hover:bg-surface-alt'
+            }`
+          }
+        >
           <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-primary text-[12px] font-bold text-white">
             {initial}
           </span>
-          <span className={compact ? 'sr-only' : 'max-w-[96px] truncate'}>{firstName}</span>
-        </span>
+          <span className={compact ? 'sr-only' : 'leading-tight'}>
+            <span className="block max-w-[96px] truncate text-[12px] font-bold text-ink">{firstName}</span>
+            <span className="block text-[10px] font-medium text-muted">{tx("Profile")}</span>
+          </span>
+        </NavLink>
       )}
 
       <span className="h-5 w-px shrink-0 bg-border" aria-hidden="true" />

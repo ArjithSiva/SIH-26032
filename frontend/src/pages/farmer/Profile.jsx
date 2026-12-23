@@ -1,8 +1,9 @@
 import StateSelect from '../../components/StateSelect.jsx';
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import useAppMode from '../../hooks/useAppMode.js';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
+import { SettingsPanel } from './Settings.jsx';
 import { CheckCircle2, FileText, Landmark, LogOut, MapPin, Settings, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -37,10 +38,16 @@ function Section({ title, icon: Icon, children, delayIndex = 0 }) {
   );
 }
 
-export default function FarmerProfile() {
+export default function FarmerProfile({ initialTab = 'profile' }) {
   const { session, logout, updateProfile } = useAuth();
   const { t } = useLanguage();
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tabParam = searchParams.get('tab');
+  const activeTab = tabParam === 'settings' || (!tabParam && initialTab === 'settings') ? 'settings' : 'profile';
+  const switchTab = (next) => {
+    setSearchParams(next === 'settings' ? { tab: 'settings' } : {}, { replace: true });
+  };
   const appMode = useAppMode();
   const [allCentres, setAllCentres] = useState([]);
   const farmerId = session?.profile?._id;
@@ -115,61 +122,114 @@ export default function FarmerProfile() {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-3">
-          <div className="rounded-lg border border-border bg-paper px-4 py-2 text-center">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="rounded-lg border border-border bg-paper px-3.5 py-2 text-center">
             <p className="text-[11px] font-bold uppercase text-muted">{tx("District")}</p>
             <p className="text-p2-strong text-ink">{farmer.district || '—'}</p>
           </div>
-          <div className="rounded-lg border border-border bg-paper px-4 py-2 text-center">
+          <div className="rounded-lg border border-border bg-paper px-3.5 py-2 text-center">
             <p className="text-[11px] font-bold uppercase text-muted">{tx("Preferred DPCs")}</p>
             <p className="font-mono text-p2-strong text-primary">{(farmer.preferredCentres || []).length}</p>
           </div>
-          <Link
-            to="/farmer/settings"
-            className="btn-outline min-h-[44px] px-4 py-2 text-small no-underline"
+          {/* Compact 44x44 gear icon button on mobile */}
+          <button
+            type="button"
+            onClick={() => switchTab(activeTab === 'settings' ? 'profile' : 'settings')}
+            aria-label={activeTab === 'settings' ? tx('Profile') : tx('Settings')}
+            aria-pressed={activeTab === 'settings'}
+            className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border transition-colors md:hidden ${
+              activeTab === 'settings'
+                ? 'border-primary bg-primary text-white'
+                : 'border-border-strong bg-paper text-ink hover:bg-primary-light hover:text-primary'
+            }`}
           >
-            <Settings className="h-4 w-4" aria-hidden="true" />
-            <span>{tx('Settings')}</span>
-          </Link>
+            <Settings className="h-5 w-5" aria-hidden="true" />
+          </button>
         </div>
       </div>
 
-      {message && (
-        <div className="mb-4 rounded border border-primary bg-primary-light px-4 py-2.5 text-p2 font-semibold text-primary">
-          {tx(message)}
-        </div>
-      )}
-      {error && (
-        <div className="mb-4 rounded border border-danger bg-danger-light px-4 py-2.5 text-p2 font-semibold text-danger">
-          {tx(error)}
-        </div>
-      )}
-
-      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
-        <PersonalDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={0} />
-        <LocationSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={1} />
-        <LandDetailsSection farmer={farmer} t={t} delayIndex={2} />
-        <BankDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={3} />
+      {/* Unified Profile | Settings Tabs */}
+      <div className="mb-5 flex gap-2 border-b border-border pb-3" role="tablist" aria-label={tx('Account sections')}>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'profile'}
+          onClick={() => switchTab('profile')}
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-small-strong transition-colors ${
+            activeTab === 'profile'
+              ? 'border-primary bg-primary text-white'
+              : 'border-border-strong bg-surface text-ink hover:bg-primary-light hover:text-primary'
+          }`}
+        >
+          <User className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{tx('Profile')}</span>
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={activeTab === 'settings'}
+          onClick={() => switchTab('settings')}
+          className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-4 text-small-strong transition-colors ${
+            activeTab === 'settings'
+              ? 'border-primary bg-primary text-white'
+              : 'border-border-strong bg-surface text-ink hover:bg-primary-light hover:text-primary'
+          }`}
+        >
+          <Settings className="h-4 w-4 shrink-0" aria-hidden="true" />
+          <span>{tx('Settings')}</span>
+        </button>
       </div>
 
-      <div className="card mt-6">
-          <h2 className="text-h3">{t('preferred.heading')}</h2>
-          <p className="mt-1 text-small text-muted">{t('preferred.note')}</p>
-          <div className="mt-3">
-            <CentreMultiSelect optional centres={allCentres} selectedIds={preferredCentres.map((c) => c._id)} onChange={savePreferred} />
+      {activeTab === 'settings' ? (
+        <SettingsPanel embedded />
+      ) : (
+        <>
+          {message && (
+            <div className="mb-4 rounded border border-primary bg-primary-light px-4 py-2.5 text-p2 font-semibold text-primary">
+              {tx(message)}
+            </div>
+          )}
+          {error && (
+            <div className="mb-4 rounded border border-danger bg-danger-light px-4 py-2.5 text-p2 font-semibold text-danger">
+              {tx(error)}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+            <PersonalDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={0} />
+            <LocationSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={1} />
+            <LandDetailsSection farmer={farmer} t={t} delayIndex={2} />
+            <BankDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={3} />
           </div>
-          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {preferredCentres.map((c) => (
-              <div key={c._id} className="flex items-center justify-between gap-3 rounded border border-border bg-paper p-3">
-                <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{tx(c.name)}</p>
-                  <p className="truncate text-small text-muted">{tx(c.taluk)}, {tx(c.district)}</p>
-                </div>
-                <MapButton centre={c} label={t('common.viewOnMap')} />
+
+          <div className="card mt-6">
+              <h2 className="text-h3">{t('preferred.heading')}</h2>
+              <p className="mt-1 text-small text-muted">{t('preferred.note')}</p>
+              <div className="mt-3">
+                <CentreMultiSelect
+                  optional
+                  showNearby
+                  pincode={farmer.pincode || ''}
+                  district={farmer.district || ''}
+                  centres={allCentres}
+                  selectedIds={preferredCentres.map((c) => c._id)}
+                  onChange={savePreferred}
+                />
               </div>
-            ))}
+              <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {preferredCentres.map((c) => (
+                  <div key={c._id} className="flex items-center justify-between gap-3 rounded border border-border bg-paper p-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-semibold text-ink">{tx(c.name)}</p>
+                      <p className="truncate text-small text-muted">{tx(c.taluk)}, {tx(c.district)}</p>
+                    </div>
+                    <MapButton centre={c} label={t('common.viewOnMap')} />
+                  </div>
+                ))}
+              </div>
           </div>
-      </div>
+        </>
+      )}
 
       <button type="button" onClick={logOut} className="btn-outline mt-6 w-full text-danger lg:hidden">
         <LogOut className="h-4 w-4" aria-hidden="true" />

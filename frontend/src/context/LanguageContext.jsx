@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import enDict from '../locales/en.json';
 import { interpolateTemplate } from '../utils/i18nInterpolate.js';
-import { onTranslations, setRuntimeLanguage, tx } from '../i18n/runtime.js';
+import { NATIVE_LANGUAGE_NAMES, onTranslations, setRuntimeLanguage, tx } from '../i18n/runtime.js';
 
 // English is bundled eagerly as the instant zero-flash fallback.
 // The 22 Eighth-Schedule locales are lazy-loaded on demand into separate
@@ -10,13 +10,7 @@ import { onTranslations, setRuntimeLanguage, tx } from '../i18n/runtime.js';
 const localeLoaders = import.meta.glob('../locales/*.json');
 const DICTIONARIES = { en: enDict };
 
-const NATIVE_NAMES = {
-  en: 'English', as: 'অসমীয়া', bn: 'বাংলা', brx: 'बड़ो', doi: 'डोगरी',
-  gu: 'ગુજરાતી', hi: 'हिन्दी', kn: 'ಕನ್ನಡ', ks: 'کٲشُر', kok: 'कोंकणी',
-  mai: 'मैथिली', ml: 'മലയാളം', mni: 'মৈতৈলোন্', mr: 'मराठी', ne: 'नेपाली',
-  or: 'ଓଡ଼ିଆ', pa: 'ਪੰਜਾਬੀ', sa: 'संस्कृतम्', sat: 'ᱥᱟᱱᱛᱟᱲᱤ', sd: 'سنڌي',
-  ta: 'தமிழ்', te: 'తెలుగు', ur: 'اردو',
-};
+const NATIVE_NAMES = NATIVE_LANGUAGE_NAMES;
 
 const AVAILABLE_CODES = new Set(['en']);
 const LOADER_BY_CODE = {};
