@@ -5,6 +5,17 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import AiReply from './AiReply.jsx';
 import { tx } from '../i18n/runtime.js';
+import { detectTextLanguage } from '../utils/langDetect.js';
+
+function detectAudioFormat(mimeType) {
+  const m = String(mimeType || '').toLowerCase();
+  if (m.includes('webm')) return 'webm';
+  if (m.includes('ogg')) return 'ogg';
+  if (m.includes('mp4') || m.includes('m4a')) return 'mp4';
+  if (m.includes('mpeg') || m.includes('mp3')) return 'mp3';
+  if (m.includes('flac')) return 'flac';
+  return 'wav';
+}
 
 function blobToBase64(blob) {
   return new Promise((resolve, reject) => {
@@ -60,9 +71,11 @@ export default function KisanAssistantPanel({ pincode = '' }) {
     setMessages((prev) => [...prev, { role: 'user', text }]);
     setBusy(true);
     try {
+      const detectedLang = detectTextLanguage(text, lang);
       const { data } = await api.post('/ai/assistant', {
         message: text,
-        lang,
+        lang: detectedLang,
+        detectedLang,
         pincode: pincode || session?.profile?.pincode || '',
       });
       setMessages((prev) => [
@@ -100,13 +113,15 @@ export default function KisanAssistantPanel({ pincode = '' }) {
         stream.getTracks().forEach((tr) => tr.stop());
         if (streamRef.current === stream) streamRef.current = null;
         try {
-          const blob = new Blob(chunksRef.current, { type: recorder.mimeType || 'audio/wav' });
+          const mime = recorder.mimeType || 'audio/webm';
+          const audioFormat = detectAudioFormat(mime);
+          const blob = new Blob(chunksRef.current, { type: mime });
           const audioBase64 = await blobToBase64(blob);
           setBusy(true);
           const { data } = await api.post('/voice/asr', {
             audioBase64,
             lang,
-            audioFormat: 'wav',
+            audioFormat,
           });
           setBusy(false);
           if (data?.transcript) {

@@ -187,7 +187,17 @@
   }
   html.a11y-high-contrast .card,
   html.a11y-high-contrast .field-input,
-  html.a11y-high-contrast .btn-outline {
+  html.a11y-high-contrast .btn-outline,
+  html.a11y-high-contrast .toggle-row,
+  html.a11y-high-contrast .live-preview,
+  html.a11y-high-contrast [role="dialog"] > div {
+    border-color: #1C1917 !important;
+    border-width: 2px !important;
+  }
+  html.a11y-high-contrast .text-muted {
+    color: #1C1917 !important;
+  }
+  html.a11y-high-contrast .toggle-track {
     border-color: #1C1917 !important;
   }
   html.a11y-readable-spacing body {
@@ -211,6 +221,17 @@
 }
 .animate-enter { animation: harvq-enter 0.22s ease-out backwards; }
 
+@keyframes harvq-step-fwd {
+  from { opacity: 0; transform: translate3d(18px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes harvq-step-back {
+  from { opacity: 0; transform: translate3d(-18px, 0, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.animate-step-fwd { animation: harvq-step-fwd 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.animate-step-back { animation: harvq-step-back 0.24s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
 /* Single-line MSP ticker: the list is rendered twice and slides by half. */
 @keyframes harvq-marquee {
   to { transform: translate3d(-50%, 0, 0); }
@@ -219,10 +240,10 @@
 .marquee:hover .marquee-track, .marquee:active .marquee-track { animation-play-state: paused; }
 
 @media (prefers-reduced-motion: reduce) {
-  .animate-enter, .marquee-track { animation: none; }
+  .animate-enter, .animate-step-fwd, .animate-step-back, .marquee-track { animation: none; }
   .marquee { overflow-x: auto; }
 }
-.a11y-reduce-motion .animate-enter, .a11y-reduce-motion .marquee-track { animation: none; }
+.a11y-reduce-motion .animate-enter, .a11y-reduce-motion .animate-step-fwd, .a11y-reduce-motion .animate-step-back, .a11y-reduce-motion .marquee-track { animation: none; }
 .a11y-reduce-motion .marquee { overflow-x: auto; }
 
 /* Printing a centre's day sheet: only the sheet itself. */

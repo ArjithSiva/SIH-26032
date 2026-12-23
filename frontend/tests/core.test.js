@@ -23,6 +23,7 @@ import {
   sanitizeUserPrefs,
   shouldShowFirstRunSetup,
 } from '../src/utils/preferences.js';
+import { detectTextLanguage, getVoiceLocale } from '../src/utils/langDetect.js';
 
 describe('Backend zod validators (schemas.js)', () => {
   it('validates a valid 10-digit farmer mobile for OTP', () => {
@@ -372,5 +373,25 @@ describe('First-run setup & farmer preference helpers (preferences.js)', () => {
     expect(existing.a11y.textSize).toBe('normal');
     expect(existing.user.autoReadAi).toBe(false);
     expect(existing.user.speechRate).toBe(0.8);
+  });
+});
+
+describe('Language & TTS script detection (langDetect.js)', () => {
+  it('detects Tamil, Malayalam, Hindi, Telugu, Kannada, Bengali, and English', () => {
+    expect(detectTextLanguage('வணக்கம், நெல் கொள்முதல்')).toBe('ta');
+    expect(detectTextLanguage('നമസ്കാരം, നെല്ല് സംഭരണം')).toBe('ml');
+    expect(detectTextLanguage('नमस्ते, धान खरीद केंद्र', 'hi')).toBe('hi');
+    expect(detectTextLanguage('नमस्ते, धान खरीद केंद्र', 'mr')).toBe('mr');
+    expect(detectTextLanguage('నమస్కారం, ధాన్యం కొనుగోలు')).toBe('te');
+    expect(detectTextLanguage('ನಮಸ್ಕಾರ, ಭತ್ತ ಖರೀದಿ')).toBe('kn');
+    expect(detectTextLanguage('Book a slot at Thanjavur DPC')).toBe('en');
+  });
+
+  it('maps language codes to BCP-47 voice locales', () => {
+    expect(getVoiceLocale('ta')).toBe('ta-IN');
+    expect(getVoiceLocale('ml')).toBe('ml-IN');
+    expect(getVoiceLocale('hi')).toBe('hi-IN');
+    expect(getVoiceLocale('en')).toBe('en-IN');
+    expect(getVoiceLocale('unknown')).toBe('en-IN');
   });
 });

@@ -7,6 +7,14 @@ const registry = require('./registry');
 const { noteError, noteOk } = require('../../utils/serviceStatus');
 
 const RETIRED = /decommission|deprecat|no longer (available|supported)|not found|does not exist|not supported for/i;
+const DEAD_KEY_ERROR = /free tier is not available|billing|api key not valid|invalid api key|permission denied/i;
+
+function clipMessage(msg, max = 320) {
+  const s = String(msg || '').replace(/\s+/g, ' ').trim();
+  if (s.length <= max) return s;
+  const cut = s.lastIndexOf(' ', max);
+  return `${s.slice(0, cut > max * 0.6 ? cut : max).trim()}…`;
+}
 
 async function withFailover({ provider, adapter, capability, attempt, preferred, deadlineMs = 40000 }) {
   const keys = getKeys(provider);
@@ -19,9 +27,11 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
   if (!usable.length) throw new Error(`${provider}: no ${capability} model available to these keys`);
 
   const started = Date.now();
+  const deadKeys = new Set();
   let lastError = 'no attempt made';
   for (const model of usable.slice(0, 5)) {
     for (let i = 0; i < keys.length; i += 1) {
+      if (deadKeys.has(i)) continue;
       if (Date.now() - started > deadlineMs) {
         await noteError(provider, `timed out (${lastError})`);
         throw new Error(`${provider}: timed out (${lastError})`);
@@ -33,14 +43,19 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
       } catch (err) {
         const status = err.response?.status;
         const detail = err.response?.data?.error?.message || err.message;
-        lastError = `${model.modelId}${status ? ` HTTP ${status}` : ''}: ${String(detail).slice(0, 200)}`;
-        if (status === 401 || status === 403 || status === 429 || /api key not valid/i.test(detail)) continue;
+        lastError = `${model.modelId}${status ? ` HTTP ${status}` : ''}: ${clipMessage(detail)}`;
+        if (status === 401 || (status === 403 && DEAD_KEY_ERROR.test(detail)) || /api key not valid/i.test(detail)) {
+          deadKeys.add(i);
+          continue;
+        }
+        if (status === 403 || status === 429) continue;
         if (status === 404 || (status === 400 && RETIRED.test(detail))) {
           await registry.forgetModel(provider, model.modelId);
         }
         break; // next model
       }
     }
+    if (deadKeys.size >= keys.length) break;
   }
   await noteError(provider, lastError);
   throw new Error(`${provider}: ${lastError}`);

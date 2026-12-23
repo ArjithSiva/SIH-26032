@@ -72,15 +72,16 @@ async function getPipelineConfig() {
  * NMT text translation using raw `Authorization: <inferenceKey>` (no Bearer prefix).
  */
 async function translate(text, targetLang, sourceLang = 'en') {
+  const cleanText = String(text || '').trim();
   const src = ISO_LANG[sourceLang] || 'en';
   const tgt = ISO_LANG[targetLang];
-  if (!text || !tgt || src === tgt) return { translatedText: text, provider: 'passthrough' };
-  if (!isBhashiniConfigured()) return { translatedText: text, provider: 'unconfigured' };
+  if (!cleanText || !tgt || src === tgt) return { translatedText: cleanText || text, provider: 'passthrough' };
+  if (!isBhashiniConfigured()) return { translatedText: cleanText, provider: 'unconfigured' };
 
   try {
     const pipeline = await getPipelineConfig();
     if (!pipeline.inferenceApiKey || !pipeline.translationServiceId) {
-      return { translatedText: text, provider: 'unavailable' };
+      return { translatedText: cleanText, provider: 'unavailable' };
     }
 
     const { data } = await axios.post(
@@ -95,7 +96,7 @@ async function translate(text, targetLang, sourceLang = 'en') {
             },
           },
         ],
-        inputData: { input: [{ source: text }] },
+        inputData: { input: [{ source: cleanText }] },
       },
       {
         headers: {
@@ -106,13 +107,14 @@ async function translate(text, targetLang, sourceLang = 'en') {
       }
     );
 
-    const translatedText = data?.pipelineResponse?.[0]?.output?.[0]?.target ?? text;
+    const translatedText = data?.pipelineResponse?.[0]?.output?.[0]?.target ?? cleanText;
     await noteOk('bhashini');
     return { translatedText, provider: 'bhashini' };
   } catch (err) {
-    console.warn('[bhashiniService] translate failed:', err.message);
-    await noteError('bhashini', err);
-    return { translatedText: text, provider: 'fallback' };
+    const reason = err.response?.data?.message || err.response?.data?.detail || err.message;
+    console.warn('[bhashiniService] translate failed:', reason);
+    await noteError('bhashini', reason);
+    return { translatedText: cleanText, provider: 'fallback' };
   }
 }
 
@@ -120,8 +122,9 @@ async function translate(text, targetLang, sourceLang = 'en') {
  * Text-to-Speech returning base64 audio (WAV) for Gate Pass readouts & AI replies.
  */
 async function textToSpeech(text, lang = 'ta', gender = 'female') {
-  const iso = ISO_LANG[lang] || 'en';
-  if (!isBhashiniConfigured() || !text) return { audioBase64: null, mimeType: 'audio/wav', provider: 'unconfigured' };
+  const cleanText = String(text || '').trim().slice(0, 600);
+  const iso = ISO_LANG[lang];
+  if (!isBhashiniConfigured() || !cleanText || !iso) return { audioBase64: null, mimeType: 'audio/wav', provider: 'unconfigured' };
 
   try {
     const pipeline = await getPipelineConfig();
@@ -143,7 +146,7 @@ async function textToSpeech(text, lang = 'ta', gender = 'female') {
             },
           },
         ],
-        inputData: { input: [{ source: String(text).slice(0, 600) }] },
+        inputData: { input: [{ source: cleanText }] },
       },
       {
         headers: {
@@ -155,20 +158,27 @@ async function textToSpeech(text, lang = 'ta', gender = 'female') {
     );
 
     const audioBase64 = data?.pipelineResponse?.[0]?.audio?.[0]?.audioContent || null;
+    if (audioBase64) await noteOk('bhashini');
     return { audioBase64, mimeType: 'audio/wav', provider: audioBase64 ? 'bhashini' : 'unavailable' };
   } catch (err) {
-    console.warn('[bhashiniService] tts failed:', err.message);
-    await noteError('bhashini', err);
+    const reason = err.response?.data?.message || err.response?.data?.detail || err.message;
+    console.warn('[bhashiniService] tts failed:', reason);
+    await noteError('bhashini', reason);
     return { audioBase64: null, mimeType: 'audio/wav', provider: 'fallback' };
   }
 }
+
+const VALID_AUDIO_FORMATS = new Set(['wav', 'webm', 'ogg', 'mp4', 'flac', 'mp3']);
 
 /**
  * Speech-to-Text (ASR) for regional voice input (accepts base64 audio).
  */
 async function speechToText(audioBase64, lang = 'ta', audioFormat = 'wav') {
   const iso = ISO_LANG[lang] || 'ta';
-  if (!isBhashiniConfigured() || !audioBase64) {
+  const cleanAudio = String(audioBase64 || '').trim();
+  const fmtRaw = String(audioFormat || 'wav').toLowerCase().replace(/[^a-z0-9]/g, '');
+  const fmt = VALID_AUDIO_FORMATS.has(fmtRaw) ? fmtRaw : 'wav';
+  if (!isBhashiniConfigured() || !cleanAudio) {
     return { transcript: null, provider: 'unconfigured' };
   }
 
@@ -187,12 +197,12 @@ async function speechToText(audioBase64, lang = 'ta', audioFormat = 'wav') {
             config: {
               language: { sourceLanguage: iso },
               serviceId: pipeline.asrServiceId,
-              audioFormat,
+              audioFormat: fmt,
               samplingRate: 16000,
             },
           },
         ],
-        inputData: { audio: [{ audioContent: audioBase64 }] },
+        inputData: { audio: [{ audioContent: cleanAudio }] },
       },
       {
         headers: {
@@ -204,10 +214,12 @@ async function speechToText(audioBase64, lang = 'ta', audioFormat = 'wav') {
     );
 
     const transcript = data?.pipelineResponse?.[0]?.output?.[0]?.source || null;
+    if (transcript) await noteOk('bhashini');
     return { transcript, provider: transcript ? 'bhashini' : 'unavailable' };
   } catch (err) {
-    console.warn('[bhashiniService] asr failed:', err.message);
-    await noteError('bhashini', err);
+    const reason = err.response?.data?.message || err.response?.data?.detail || err.message;
+    console.warn('[bhashiniService] asr failed:', reason);
+    await noteError('bhashini', reason);
     return { transcript: null, provider: 'fallback' };
   }
 }

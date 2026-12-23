@@ -1,7 +1,6 @@
 import api from '../api/api.js';
 import { loadUserPrefs } from './preferences.js';
-
-const VOICE = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', ur: 'ur-IN' };
+import { detectTextLanguage, getVoiceLocale } from './langDetect.js';
 
 export const plainText = (markdown) => String(markdown || '')
   .replace(/^\s*(#{1,6}|[-*•])\s+/gm, '')
@@ -28,6 +27,7 @@ export function readAloud(text, lang, onState, options = {}) {
   const saved = loadUserPrefs();
   const rate = Number.isFinite(Number(options.rate)) ? Number(options.rate) : saved.speechRate;
   const voicePreference = options.voicePreference || saved.voicePreference || 'default';
+  const effectiveLang = detectTextLanguage(text, lang || 'en');
   const chunks = toChunks(text);
   let index = 0;
   let audio = null;
@@ -51,7 +51,7 @@ export function readAloud(text, lang, onState, options = {}) {
     if (useServer) {
       onState('loading');
       try {
-        const { data } = await api.post('/voice/tts', { text: chunks[index], lang });
+        const { data } = await api.post('/voice/tts', { text: chunks[index], lang: effectiveLang });
         if (!current()) return undefined;
         if (data?.audioBase64) {
           audio = new Audio(`data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`);
@@ -69,10 +69,20 @@ export function readAloud(text, lang, onState, options = {}) {
       if (!current()) return undefined;
     }
 
-    if (!window.speechSynthesis) return finish();
+    if (!window.speechSynthesis) {
+      options.onWarning?.('Voice playback is not supported in this browser.');
+      return finish();
+    }
     const utterance = new SpeechSynthesisUtterance(chunks[index]);
-    utterance.lang = VOICE[lang] || 'en-IN';
+    const locale = getVoiceLocale(effectiveLang);
+    utterance.lang = locale;
     utterance.rate = rate;
+    const voices = window.speechSynthesis.getVoices?.() || [];
+    const match = voices.find((v) => v.lang?.toLowerCase().startsWith(effectiveLang.toLowerCase()));
+    if (match) utterance.voice = match;
+    else if (voices.length > 0 && effectiveLang !== 'en') {
+      options.onWarning?.(`No ${effectiveLang.toUpperCase()} device voice installed; playback may use fallback.`);
+    }
     utterance.onend = next;
     utterance.onerror = next;
     window.speechSynthesis.cancel();

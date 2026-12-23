@@ -379,17 +379,20 @@ router.get('/insights', requireAuth(), async (req, res) => {
 const LANGUAGE_NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
 
 router.post('/translate', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
-  const text = String(req.body?.text || '').slice(0, 3000);
-  const target = String(req.body?.target || '');
+  const text = String(req.body?.text || '').trim().slice(0, 3000);
+  const target = String(req.body?.target || '').trim();
+  const source = String(req.body?.source || (target === 'en' ? 'ta' : 'en')).trim();
   if (!text || !/^[a-z]{2,3}$/.test(target)) return res.status(400).json({ message: 'text and target are required' });
+  if (source === target) return res.json({ translatedText: text });
   try {
     if (text.length <= 2000) {
-      const first = await translate(text, target, target === 'en' ? 'ta' : 'en');
+      const first = await translate(text, target, source);
       if (first.provider === 'bhashini') return res.json({ translatedText: first.translatedText });
     }
+    const langName = LANGUAGE_NAMES.of(target) || target;
     const result = await runTask({
       task: 'tamil',
-      systemPrompt: `Translate the user's message into ${LANGUAGE_NAMES.of(target)}. Keep the Markdown formatting and all numbers. Reply with the translation only.`,
+      systemPrompt: `Translate the user's message into ${langName}. Keep the Markdown formatting and all numbers. Reply with the translation only.`,
       messages: [{ role: 'user', content: text }],
       temperature: 0.1,
       maxTokens: 2048,
@@ -402,7 +405,8 @@ router.post('/translate', requireAuth(['farmer', 'officer', 'admin']), async (re
 
 router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
   try {
-    const { message, lang = 'en', pincode } = req.body || {};
+    const { message, lang = 'en', detectedLang, pincode } = req.body || {};
+    const replyLang = /^[a-z]{2,3}$/.test(String(detectedLang || '')) ? String(detectedLang) : String(lang || 'en');
     if (!message || String(message).trim().length < 2) {
       return res.status(400).json({ message: 'Please enter a question.' });
     }
@@ -438,7 +442,7 @@ router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (re
 
     const result = await askKisanAssistant({
       message: String(message).trim(),
-      lang: String(lang),
+      lang: replyLang,
       contextSummary: contextParts.join(' | '),
     });
 

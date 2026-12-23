@@ -397,10 +397,11 @@ export default function AgriAI() {
       </div>
 
       {/* Tab Strip */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-3" role="tablist" aria-label={tx("Agri AI tools")}>
-        {TABS.map((tab) => {
+      <div className="mt-6 grid grid-cols-2 gap-2 border-b border-border pb-3 sm:flex sm:flex-wrap" role="tablist" aria-label={tx("Agri AI tools")}>
+        {TABS.map((tab, idx) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
+          const spanFull = idx === TABS.length - 1 && TABS.length % 2 === 1;
           return (
             <button
               key={tab.id}
@@ -408,14 +409,16 @@ export default function AgriAI() {
               role="tab"
               aria-selected={active}
               onClick={() => setActiveTab(tab.id)}
-              className={`inline-flex items-center gap-2 rounded-full border-[1.5px] px-4 py-2 text-small-strong transition-colors ${
+              className={`inline-flex min-h-[44px] min-w-0 items-center justify-center gap-2 rounded-full border-[1.5px] px-3 py-2 text-center text-small-strong transition-colors active:scale-[0.98] sm:px-4 ${
+                spanFull ? 'col-span-2 sm:col-span-1' : ''
+              } ${
                 active
                   ? 'border-primary bg-primary text-white'
-                  : 'border-border bg-surface text-ink hover:border-primary hover:bg-primary-light hover:text-primary'
+                  : 'border-border-strong bg-surface text-ink hover:border-primary hover:bg-primary-light hover:text-primary'
               }`}
             >
               <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{t(tab.labelKey)}</span>
+              <span className="break-words leading-tight">{t(tab.labelKey)}</span>
             </button>
           );
         })}

@@ -7,6 +7,7 @@ import { useA11y } from '../../context/A11yContext.jsx';
 import api from '../../api/api.js';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
+import ToggleSwitch from '../../components/ToggleSwitch.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { tapHaptic } from '../../utils/haptics.js';
 import { loadUserPrefs, markSetupDone, saveUserPrefs } from '../../utils/preferences.js';
@@ -302,29 +303,5 @@ function CardHead({ icon: Icon, title, subtitle }) {
 }
 
 function SwitchItem({ label, checked, onToggle }) {
-  return (
-    <button
-      type="button"
-      role="switch"
-      aria-checked={checked}
-      onClick={() => {
-        tapHaptic(6);
-        onToggle();
-      }}
-      className="flex min-h-[48px] w-full items-center justify-between gap-2 rounded-lg border border-border-strong bg-paper px-3 py-2 text-left hover:bg-surface-alt"
-    >
-      <span className="min-w-0 break-words text-p2-strong text-ink">{label}</span>
-      <span
-        className={`relative h-5 w-10 shrink-0 rounded-full border border-border-strong transition-colors ${
-          checked ? 'bg-primary' : 'bg-surface'
-        }`}
-      >
-        <span
-          className={`absolute top-0.5 h-3.5 w-3.5 rounded-full bg-white shadow transition-transform ${
-            checked ? 'translate-x-5' : 'translate-x-0.5 bg-muted'
-          }`}
-        />
-      </span>
-    </button>
-  );
+  return <ToggleSwitch compact label={label} checked={checked} onToggle={onToggle} />;
 }

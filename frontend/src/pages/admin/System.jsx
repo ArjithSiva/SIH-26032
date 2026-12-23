@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { CheckCircle2, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, XCircle } from 'lucide-react';
 import api from '../../api/api.js';
 import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
 import { tx } from '../../i18n/runtime.js';
@@ -17,6 +17,7 @@ export default function System({ t }) {
   const [error, setError] = useState('');
   const [minimum, setMinimum] = useState('1000');
   const [minimumDone, setMinimumDone] = useState('');
+  const [expandedErrors, setExpandedErrors] = useState({});
 
   const failed = () => setError(t('panel.loadFailed'));
   const loadModels = () => api.get('/system/ai-models').then(({ data }) => setModels(data.models)).catch(failed);
@@ -66,21 +67,49 @@ export default function System({ t }) {
         {!health ? (
           <p className="mt-2 text-p2 text-muted">{t('common.loading')}</p>
         ) : (
-          <ul className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {SERVICES.map((name) => (
-              <li key={name} className="text-p2">
-                <div className="flex items-center gap-2">
-                {isUp(name) ? <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" /> : <XCircle className="h-4 w-4 shrink-0 text-danger" aria-hidden="true" />}
-                <span className="min-w-0 flex-1">{t(`system.service.${name}`)}</span>
-                <span className="text-small text-muted">{isUp(name) ? t(name === 'database' ? 'system.connected' : 'system.configured') : t('system.missing')}</span>
-                </div>
-                {health.errors?.[name] && (
-                  <p className={`ml-6 break-words text-small ${health.errors[name].resolved ? 'text-muted' : 'text-danger'}`}>
-                    {t(health.errors[name].resolved ? 'system.pastError' : 'system.lastError', { at: new Date(health.errors[name].at).toLocaleString() })} {tx(health.errors[name].message)}
-                  </p>
-                )}
-              </li>
-            ))}
+          <ul className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {SERVICES.map((name) => {
+              const up = isUp(name);
+              const errInfo = health.errors?.[name];
+              const activeError = Boolean(errInfo && !errInfo.resolved);
+              const isBillingErr = activeError && /403|free tier|billing/i.test(String(errInfo.message || ''));
+              const isExpanded = Boolean(expandedErrors[name]);
+              const statusText = !up
+                ? (name === 'cron' ? tx('Not set — set CRON_SECRET on backend') : t('system.missing'))
+                : activeError
+                  ? (isBillingErr ? tx('Billing required') : tx('Degraded'))
+                  : t(name === 'database' ? 'system.connected' : 'system.configured');
+              const Icon = !up ? XCircle : activeError ? AlertTriangle : CheckCircle2;
+              const iconColor = !up ? 'text-danger' : activeError ? 'text-accent' : 'text-success';
+
+              return (
+                <li key={name} className="min-w-0 text-p2">
+                  <div className="flex items-center gap-2">
+                    <Icon className={`h-4 w-4 shrink-0 ${iconColor}`} aria-hidden="true" />
+                    <span className="min-w-0 flex-1 break-words">{t(`system.service.${name}`)}</span>
+                    <span className={`shrink-0 text-right text-small ${!up ? 'text-danger' : activeError ? 'font-semibold text-accent' : 'text-muted'}`}>
+                      {statusText}
+                    </span>
+                  </div>
+                  {errInfo && (
+                    <div className="ml-6 mt-0.5 min-w-0">
+                      <p className={`break-words text-small ${errInfo.resolved ? 'text-muted' : 'text-danger'} ${isExpanded ? '' : 'line-clamp-2'}`}>
+                        {t(errInfo.resolved ? 'system.pastError' : 'system.lastError', { at: new Date(errInfo.at).toLocaleString() })} {errInfo.message}
+                      </p>
+                      {String(errInfo.message || '').length > 90 && (
+                        <button
+                          type="button"
+                          onClick={() => setExpandedErrors((prev) => ({ ...prev, [name]: !prev[name] }))}
+                          className="mt-0.5 text-[11px] font-bold text-primary"
+                        >
+                          {isExpanded ? tx('Hide details') : tx('Show details')}
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>
@@ -93,9 +122,9 @@ export default function System({ t }) {
           </button>
         </div>
         {models.length === 0 && <p className="mt-2 text-p2 text-muted">{t('system.noModels')}</p>}
-        <ul className="mt-2 max-h-80 overflow-y-auto">
+        <ul className="mt-2 max-h-80 overflow-y-auto pr-4 sm:pr-5">
           {models.map((m) => (
-            <li key={m._id} className="flex items-baseline justify-between gap-3 border-b border-border py-2 last:border-0">
+            <li key={m._id} className="flex min-w-0 items-baseline justify-between gap-3 border-b border-border py-2 last:border-0">
               <span className="min-w-0 break-all font-mono text-small">{m.modelId || m.name}</span>
               <span className="shrink-0 text-small text-muted">{m.provider}</span>
             </li>
