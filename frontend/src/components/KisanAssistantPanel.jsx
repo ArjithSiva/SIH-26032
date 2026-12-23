@@ -64,9 +64,17 @@ export default function KisanAssistantPanel({ pincode = '' }) {
   const userId = session?.profile?._id || session?.profile?.id || 'guest';
 
   const [panelTab, setPanelTab] = useState('chat'); // 'chat' | 'history'
+  const [tabDir, setTabDir] = useState('fwd');
   const [threadId, setThreadId] = useState(makeThreadId);
   const [threads, setThreads] = useState(() => loadAiThreads(userId));
   const [confirmClear, setConfirmClear] = useState(false);
+
+  const switchTab = (next) => {
+    if (next === panelTab) return;
+    setTabDir(next === 'history' ? 'fwd' : 'back');
+    if (next === 'history') setConfirmClear(false);
+    setPanelTab(next);
+  };
 
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState([]);
@@ -102,7 +110,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
     setInput('');
     setError('');
     setConfirmClear(false);
-    setPanelTab('chat');
+    switchTab('chat');
   }
 
   function openThread(thread) {
@@ -110,7 +118,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
     setMessages(Array.isArray(thread.messages) ? thread.messages : []);
     setError('');
     setConfirmClear(false);
-    setPanelTab('chat');
+    switchTab('chat');
   }
 
   function removeThread(id) {
@@ -135,7 +143,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
     if (!text || busy) return;
     setError('');
     setInput('');
-    setPanelTab('chat');
+    switchTab('chat');
     const detectedLang = detectTextLanguage(text, lang);
     const withUser = [...messages, { role: 'user', text }];
     setMessages(withUser);
@@ -232,37 +240,46 @@ export default function KisanAssistantPanel({ pincode = '' }) {
         </div>
 
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <div className="inline-flex rounded-lg border border-border-strong bg-paper p-0.5" role="tablist" aria-label={tx('Kisan Assistant views')}>
+          <div
+            className="relative inline-grid h-11 grid-cols-2 items-center rounded-xl border border-border-strong bg-surface-alt/70 p-1"
+            role="tablist"
+            aria-label={tx('Kisan Assistant views')}
+          >
+            <span
+              aria-hidden="true"
+              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-primary shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none ${
+                panelTab === 'history' ? 'translate-x-full' : 'translate-x-0'
+              }`}
+            />
             <button
               type="button"
               role="tab"
               aria-selected={panelTab === 'chat'}
-              onClick={() => setPanelTab('chat')}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 text-[12px] font-bold transition-colors ${
-                panelTab === 'chat' ? 'bg-primary text-white' : 'text-ink hover:bg-surface-alt'
+              onClick={() => switchTab('chat')}
+              className={`relative z-10 flex h-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                panelTab === 'chat' ? 'text-white' : 'text-ink hover:text-primary'
               }`}
             >
-              <MessageSquareText className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{tx('Chat')}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={panelTab === 'history'}
-              onClick={() => {
-                setConfirmClear(false);
-                setPanelTab('history');
-              }}
-              className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-md px-3 text-[12px] font-bold transition-colors ${
-                panelTab === 'history' ? 'bg-primary text-white' : 'text-ink hover:bg-surface-alt'
+              onClick={() => switchTab('history')}
+              className={`relative z-10 flex h-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+                panelTab === 'history' ? 'text-white' : 'text-ink hover:text-primary'
               }`}
             >
-              <History className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <History className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{tx('History')}</span>
               {threads.length > 0 && (
-                <span className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none ${
-                  panelTab === 'history' ? 'bg-white/20 text-white' : 'bg-primary-light text-primary'
-                }`}>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none transition-colors duration-200 ${
+                    panelTab === 'history' ? 'bg-white/25 text-white' : 'bg-primary-light text-primary'
+                  }`}
+                >
                   {threads.length}
                 </span>
               )}
@@ -271,14 +288,15 @@ export default function KisanAssistantPanel({ pincode = '' }) {
           <button
             type="button"
             onClick={startNewChat}
-            className="inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-border-strong bg-paper px-3 text-[12px] font-bold text-primary hover:bg-primary-light"
+            className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border-strong bg-paper px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
           >
-            <MessageSquarePlus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <MessageSquarePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>{tx('New chat')}</span>
           </button>
         </div>
       </div>
 
+      <div key={panelTab} className={`flex flex-col gap-4 ${tabDir === 'fwd' ? 'animate-step-fwd' : 'animate-step-back'}`}>
       {panelTab === 'history' ? (
         <div className="space-y-3">
           {threads.length > 0 && (
@@ -428,6 +446,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
           </form>
         </>
       )}
+      </div>
     </div>
   );
 }

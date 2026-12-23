@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, LogOut, MoreHorizontal, X } from 'lucide-react';
+import { LogOut, MoreHorizontal, X } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { tx } from '../../i18n/runtime.js';
@@ -102,18 +102,6 @@ export default function PanelShell({ title, subtitle, translateTitle = true, tra
       </aside>
 
       <section className="min-w-0">
-        {active !== sections[0].key && (
-          <div className="mb-2">
-            <button
-              type="button"
-              onClick={() => choose(sections[0].key)}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border border-border-strong bg-paper px-3 text-small-strong text-primary hover:bg-primary-light"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-              <span>{tx('Back to {p0}', { p0: tx(sections[0].short || sections[0].label) })}</span>
-            </button>
-          </div>
-        )}
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
             <p className="text-small-strong text-muted md:hidden">{subtitle ? `${titleText} · ${subtitleText}` : titleText}</p>
