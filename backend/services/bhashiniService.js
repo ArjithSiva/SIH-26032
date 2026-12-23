@@ -1,5 +1,6 @@
 const axios = require('axios');
 const { cacheGet, cacheSet } = require('./redisService');
+const { noteError, noteOk } = require('../utils/serviceStatus');
 
 const ULCA_CONFIG_URL = 'https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline';
 const DHRUVA_COMPUTE_URL = 'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
@@ -106,9 +107,11 @@ async function translate(text, targetLang, sourceLang = 'en') {
     );
 
     const translatedText = data?.pipelineResponse?.[0]?.output?.[0]?.target ?? text;
+    await noteOk('bhashini');
     return { translatedText, provider: 'bhashini' };
   } catch (err) {
     console.warn('[bhashiniService] translate failed:', err.message);
+    await noteError('bhashini', err);
     return { translatedText: text, provider: 'fallback' };
   }
 }
@@ -155,6 +158,7 @@ async function textToSpeech(text, lang = 'ta', gender = 'female') {
     return { audioBase64, mimeType: 'audio/wav', provider: audioBase64 ? 'bhashini' : 'unavailable' };
   } catch (err) {
     console.warn('[bhashiniService] tts failed:', err.message);
+    await noteError('bhashini', err);
     return { audioBase64: null, mimeType: 'audio/wav', provider: 'fallback' };
   }
 }
@@ -203,6 +207,7 @@ async function speechToText(audioBase64, lang = 'ta', audioFormat = 'wav') {
     return { transcript, provider: transcript ? 'bhashini' : 'unavailable' };
   } catch (err) {
     console.warn('[bhashiniService] asr failed:', err.message);
+    await noteError('bhashini', err);
     return { transcript: null, provider: 'fallback' };
   }
 }

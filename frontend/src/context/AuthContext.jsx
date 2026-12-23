@@ -34,6 +34,15 @@ export function AuthProvider({ children }) {
     setSession(null);
   }, []);
 
+  const updateProfile = useCallback((changes) => {
+    setSession((prev) => {
+      if (!prev) return prev;
+      const next = { ...prev, profile: { ...prev.profile, ...changes } };
+      localStorage.setItem('session', JSON.stringify(next));
+      return next;
+    });
+  }, []);
+
   // Registration saves district/pincode after login, so re-read the farmer once.
   const farmerId = session?.role === 'farmer' ? session.profile?._id || session.profile?.id : null;
   useEffect(() => {
@@ -57,7 +66,7 @@ export function AuthProvider({ children }) {
   }, [farmerId]);
 
   return (
-    <AuthContext.Provider value={{ session, login, logout }}>{children}</AuthContext.Provider>
+    <AuthContext.Provider value={{ session, login, logout, updateProfile }}>{children}</AuthContext.Provider>
   );
 }
 

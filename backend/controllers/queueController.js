@@ -1,5 +1,6 @@
 const mongoose = require('mongoose');
 const Booking = require('../models/Booking');
+const { logAudit } = require('../utils/audit');
 const Centre = require('../models/Centre');
 const Slot = require('../models/Slot');
 const { broadcastEvent } = require('../utils/notificationSimulator');
@@ -57,6 +58,7 @@ async function checkIn(req, res) {
     // a check-in land live, since it changes who's next in line.
     emitQueueUpdate(req, booking.centre, { bookingId: booking._id, status: 'checked_in' });
 
+    await logAudit(req, { action: 'queue.check_in', entity: 'Booking', entityId: booking._id, summary: `Checked in ${booking.token}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Check-in failed' });
@@ -91,6 +93,7 @@ async function callNext(req, res) {
       },
     });
 
+    await logAudit(req, { action: 'queue.called', entity: 'Booking', entityId: booking._id, summary: `Called ${booking.token}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not advance queue' });
@@ -126,6 +129,7 @@ async function markAbsent(req, res) {
 
     emitQueueUpdate(req, result.centre, { bookingId: result._id, status: 'absent' });
 
+    await logAudit(req, { action: 'queue.absent', entity: 'Booking', entityId: result._id, summary: `Marked ${result.token} absent` });
     res.json(result);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not update booking' });

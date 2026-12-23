@@ -4,7 +4,16 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
-## Latest update (2026-12-22)
+## Latest update (2026-12-23)
+
+- New logo (wooden plough forming the Q), one-line desktop nav, "DPC Smart Procurement Queue System".
+- Whole app translatable, including centre, district and crop names: locale files first, then Bhashini through `POST /api/i18n/translate`, cached in MongoDB. Needs `BHASHINI_USER_ID` and `BHASHINI_API_KEY` on the backend.
+- Admin and centre panels: audit log, announcements, CSV exports, system health, AI models, storage cleanup, complaint ageing, today's summary, walk-in token, closed dates, bulk no-show, day sheet, handover notes.
+- Centre storage limit in bags (default 5000, admin minimum 1000); bookings need at least 1 bag.
+- Phone: My bookings and DPC map inside Book Slot, Payments tab, log out in Profile.
+- AI replies are formatted and can be paused and translated. Installed apps reload to new versions.
+
+## Previous update (2026-12-22)
 
 - AI: models are discovered from your keys and stored in MongoDB; retired ones are removed. Extra keys: comma-separated or `GROQ_API_KEY_2`, `GEMINI_API_KEY_2`, ...
 - Daily crons: model refresh, and deletion of Cloudinary files older than 30 days (set `CRON_SECRET`).
@@ -18,8 +27,8 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 - **Keypad IVR Simulator (`/ivr`):** Browser-based feature-phone simulator in Tamil, English, Hindi, and Telugu hitting the exact same booking APIs with Bhashini TTS + `speechSynthesis` fallback.
 - **Officer Portal (`/officer/login`):** Per-centre passwords, policy-clamped Centre Settings, **Camera QR Scanner** (`Html5Qrcode` + manual fallback + cross-page token resolution), live ETag-polled queue management, and 1-tap **Yard Kiosk** link.
 - **State Admin Portal (`/staff/login`):** Overview, Centres (add/edit/policy clamping/password reset), Crop MSP rates, Complaints filters, Staff management, Payment requests, and **Recharts Analytics** tab.
-- **Installable Cross-Platform PWA:** `vite-plugin-pwa` (Workbox `generateSW`, `registerType: 'prompt'`), offline QR Gate Pass snapshots (`Saved offline copy`), read-only cache isolation cleared on logout/user switch, slim offline banner, and auto-opening **Install HarvQ** modal (7-day snooze).
-- **22-Language Bhashini i18n:** **709 keys** translated across English + all 22 Eighth Schedule languages (`as`, `bn`, `brx`, `doi`, `gu`, `hi`, `kn`, `kok`→`gom`, `ks`, `mai`, `ml`, `mni`, `mr`, `ne`, `or`, `pa`, `sa`, `sat`, `sd`, `ta`, `te`, `ur`).
+- **Installable Cross-Platform PWA:** `vite-plugin-pwa` (Workbox `generateSW`, `registerType: 'autoUpdate'`), offline QR Gate Pass snapshots (`Saved offline copy`), read-only cache isolation cleared on logout/user switch, slim offline banner, and auto-opening **Install HarvQ** modal (7-day snooze).
+- **22-Language Bhashini i18n:** Locale files for English + all 22 Eighth Schedule languages (`as`, `bn`, `brx`, `doi`, `gu`, `hi`, `kn`, `kok`→`gom`, `ks`, `mai`, `ml`, `mni`, `mr`, `ne`, `or`, `pa`, `sa`, `sat`, `sd`, `ta`, `te`, `ur`).
 - **Hybrid AI Suite (`/farmer/ai`):** Dynamic model discovery (`GET /api/ai/models`, zero hardcoded model IDs) with Gemini ↔ Groq automatic failover, TNAU crop/season dataset + live Open-Meteo 16-day rain risk, **Photo Check** (Groq `qwen/qwen3.8-27b` vision JSON failover / Gemini primary), voice assistant (`MediaRecorder` → Groq Whisper), and Wait/MSP insights.
 - **Interactive Statewide DPC Map (`/centres/map`):** Leaflet + OpenStreetMap Canvas layer plotting all 873 centres with District/Crop filters.
 - **Public Yard Live Token TV / Kiosk (`/kiosk/:centreCode`):** Non-PII ETag-polled display showing **Now Serving** and **Next Up** with fullscreen toggle.

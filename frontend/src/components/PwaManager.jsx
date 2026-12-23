@@ -3,6 +3,7 @@ import { CheckCircle2, Download, Monitor, RefreshCw, Share, Smartphone, WifiOff,
 import { AnimatePresence, motion } from './motionShim.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 export default function PwaManager() {
   const { t } = useLanguage();
@@ -74,7 +75,7 @@ export default function PwaManager() {
               <button
                 type="button"
                 onClick={() => setNeedRefresh(false)}
-                aria-label="Dismiss update notification"
+                aria-label={tx("Dismiss update notification")}
                 className="rounded p-1 text-muted hover:bg-surface-alt hover:text-ink"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -101,7 +102,7 @@ export default function PwaManager() {
               key="pwa-modal-dialog"
               role="dialog"
               aria-modal="true"
-              aria-label="Install HarvQ app"
+              aria-label={tx("Install HarvQ app")}
               initial={{ opacity: 0, scale: 0.96, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.96, y: 12 }}
@@ -125,7 +126,7 @@ export default function PwaManager() {
                 <button
                   type="button"
                   onClick={closeInstallModal}
-                  aria-label="Close install instructions"
+                  aria-label={tx("Close install instructions")}
                   className="rounded p-1.5 text-muted hover:bg-surface-alt hover:text-ink"
                 >
                   <X className="h-4 w-4" aria-hidden="true" />

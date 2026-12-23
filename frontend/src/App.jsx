@@ -22,6 +22,8 @@ import MyBookings from './pages/farmer/Dashboard.jsx';
 import PaymentStatus from './pages/farmer/PaymentStatus.jsx';
 
 import OfficerLogin from './pages/officer/Login.jsx';
+import { tx } from './i18n/runtime.js';
+import { useLanguage } from './context/LanguageContext.jsx';
 
 // Heavy secondary routes are code-split so initial landing load stays fast.
 const CentreSchedules = lazy(() => import('./pages/CentreSchedules.jsx'));
@@ -44,6 +46,7 @@ const routeFallback = (
 );
 
 function AppShell() {
+  useLanguage();
   usePageTitle();
   const location = useLocation();
   const appMode = useAppMode();
@@ -60,10 +63,10 @@ function AppShell() {
   return (
     <>
       <div className="flex min-h-screen flex-col overflow-x-hidden bg-paper">
-        <a href="#main-content" className="skip-link">Skip to main content</a>
+        <a href="#main-content" className="skip-link">{tx("Skip to main content")}</a>
         <Navbar />
         <PwaManager />
-        <main id="main-content" className="flex-1 pb-20 md:pb-0">
+        <main id="main-content" className={`flex-1 ${appMode ? 'pb-20 md:pb-0' : ''}`}>
             <div key={location.pathname} className="animate-enter">
               <Suspense fallback={routeFallback}>
                 <Routes location={location}>

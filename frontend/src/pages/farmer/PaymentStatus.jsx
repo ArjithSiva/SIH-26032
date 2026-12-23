@@ -6,6 +6,7 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { SkeletonGrid, SkeletonCard } from '../../components/Skeleton.jsx';
 import { CountUp } from '../../components/reactbits/index.js';
+import { tx } from '../../i18n/runtime.js';
 
 export default function PaymentStatus() {
   const { session } = useAuth();
@@ -38,7 +39,7 @@ export default function PaymentStatus() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:py-10">
       <div className="border-b border-border pb-5">
-        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">DBT Settlements</p>
+        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("DBT Settlements")}</p>
         <h1 className="mt-1 text-h1">{t('paymentStatus.title')}</h1>
         <p className="mt-1 text-p2 text-muted">{t('paymentStatus.subtitle')}</p>
       </div>
@@ -46,21 +47,21 @@ export default function PaymentStatus() {
       {/* KPI Strip */}
       <div className="mt-6">
         {loading ? (
-          <SkeletonGrid count={3} className="grid gap-4 sm:grid-cols-3" />
+          <SkeletonGrid count={3} className="grid grid-cols-1 gap-4 sm:grid-cols-3" />
         ) : (
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPending')}</p>
               <p className="mt-1.5 break-words font-mono text-[20px] font-bold tabular-nums text-accent sm:text-[22px]"><CountUp to={pendingAmt} prefix="₹" /></p>
-              <p className="mt-1 text-small text-muted">{pending.length} booking(s)</p>
+              <p className="mt-1 text-small text-muted">{tx("{p0} booking(s)", { p0: pending.length })}</p>
             </div>
             <div className="card min-w-0">
               <p className="text-small-strong uppercase text-muted">{t('paymentStatus.totalPaid')}</p>
               <p className="mt-1.5 break-words font-mono text-[20px] font-bold tabular-nums text-primary sm:text-[22px]"><CountUp to={paidAmt} prefix="₹" /></p>
-              <p className="mt-1 text-small text-muted">{completed.length} booking(s)</p>
+              <p className="mt-1 text-small text-muted">{tx("{p0} booking(s)", { p0: completed.length })}</p>
             </div>
             <div className="card min-w-0">
-              <p className="text-small-strong uppercase text-muted">Total Records</p>
+              <p className="text-small-strong uppercase text-muted">{tx("Total Records")}</p>
               <p className="mt-1.5 font-mono text-[24px] font-bold tabular-nums text-ink sm:text-[26px]"><CountUp to={bookings.length} /></p>
             </div>
           </div>
@@ -87,11 +88,11 @@ export default function PaymentStatus() {
               <table className="w-full min-w-[520px] text-left text-p2">
                 <thead>
                   <tr className="border-b border-border bg-surface-alt/70 text-[12px] font-bold text-muted">
-                    <th className="px-4 py-2.5">Token</th>
-                    <th className="px-4 py-2.5">Centre &amp; Crop</th>
-                    <th className="px-4 py-2.5">Est. Date</th>
-                    <th className="px-4 py-2.5 text-right">Est. Amount</th>
-                    <th className="px-4 py-2.5 text-right">Status</th>
+                    <th className="px-4 py-2.5">{tx("Token")}</th>
+                    <th className="px-4 py-2.5">{tx("Centre & Crop")}</th>
+                    <th className="px-4 py-2.5">{tx("Est. Date")}</th>
+                    <th className="px-4 py-2.5 text-right">{tx("Est. Amount")}</th>
+                    <th className="px-4 py-2.5 text-right">{tx("Status")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -101,8 +102,8 @@ export default function PaymentStatus() {
                         <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">{b.token}</Link>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-ink">{b.centre?.name}</div>
-                        <div className="text-small text-muted">{b.crop || '—'}</div>
+                        <div className="font-semibold text-ink">{tx(b.centre?.name)}</div>
+                        <div className="text-small text-muted">{tx(b.crop) || '—'}</div>
                       </td>
                       <td className="px-4 py-3 font-mono text-small text-muted">{b.estimatedPaymentDate || '—'}</td>
                       <td className="px-4 py-3 text-right font-mono font-semibold text-ink">
@@ -126,10 +127,10 @@ export default function PaymentStatus() {
               <table className="w-full min-w-[520px] text-left text-p2">
                 <thead>
                   <tr className="border-b border-border bg-surface-alt/70 text-[12px] font-bold text-muted">
-                    <th className="px-4 py-2.5">Token</th>
-                    <th className="px-4 py-2.5">Centre &amp; Crop</th>
-                    <th className="px-4 py-2.5">Paid On</th>
-                    <th className="px-4 py-2.5 text-right">Amount Paid</th>
+                    <th className="px-4 py-2.5">{tx("Token")}</th>
+                    <th className="px-4 py-2.5">{tx("Centre & Crop")}</th>
+                    <th className="px-4 py-2.5">{tx("Paid On")}</th>
+                    <th className="px-4 py-2.5 text-right">{tx("Amount Paid")}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
@@ -139,8 +140,8 @@ export default function PaymentStatus() {
                         <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">{b.token}</Link>
                       </td>
                       <td className="px-4 py-3">
-                        <div className="font-semibold text-ink">{b.centre?.name}</div>
-                        <div className="text-small text-muted">{b.crop || '—'}</div>
+                        <div className="font-semibold text-ink">{tx(b.centre?.name)}</div>
+                        <div className="text-small text-muted">{tx(b.crop) || '—'}</div>
                       </td>
                       <td className="px-4 py-3 font-mono text-small text-muted">
                         {b.paidAt ? new Date(b.paidAt).toLocaleDateString('en-IN') : '—'}

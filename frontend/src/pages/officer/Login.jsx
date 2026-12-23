@@ -6,8 +6,8 @@ import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import logo from '../../assets/harvq-logo.svg';
+import { tx } from '../../i18n/runtime.js';
 
 export default function OfficerLogin() {
   const navigate = useNavigate();
@@ -26,7 +26,7 @@ export default function OfficerLogin() {
 
   const centreOptions = centres.map((c) => ({
     value: c._id,
-    label: `${c.name} (${c.village}, ${c.taluk}, ${c.district})`,
+    label: `${tx(c.name)} (${tx(c.village)}, ${tx(c.taluk)}, ${tx(c.district)})`,
   }));
 
   async function handleSubmit(e) {
@@ -48,15 +48,14 @@ export default function OfficerLogin() {
   return (
     <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-paper px-5 py-12">
       <div className="w-full max-w-md">
-        <BackToHomeButton />
         <MotionDiv className="card w-full" {...cardMotion}>
           <div className="mb-3 flex items-center gap-2.5">
             <img src={logo} alt="HarvQ" className="h-9 w-9" />
-            <span className="text-small-strong uppercase tracking-wider text-accent">Procurement Centre</span>
+            <span className="text-small-strong uppercase tracking-wider text-accent">{tx("Procurement Centre")}</span>
           </div>
           <h1 className="text-h1">{t('officerLogin.title')}</h1>
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          {error && <p className="text-p2 text-danger animate-shake">{error}</p>}
+          {error && <p className="text-p2 text-danger animate-shake">{tx(error)}</p>}
           <SearchableSelect
             label={t('officerLogin.centreLabel')}
             options={centreOptions}

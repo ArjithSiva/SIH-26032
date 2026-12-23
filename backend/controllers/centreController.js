@@ -1,8 +1,10 @@
 const bcrypt = require('bcryptjs');
 const Centre = require('../models/Centre');
 const Booking = require('../models/Booking');
+const { stockFor } = require('../utils/capacity');
 const { generateCentrePrefix } = require('../utils/centrePrefix');
 const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
+const { logAudit } = require('../utils/audit');
 const { randomPassword } = require('../utils/passwords');
 const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
 const { findNearestCentres } = require('../utils/nearestCentres');
@@ -182,6 +184,7 @@ async function createCentre(req, res) {
     // Only moment the plaintext password is ever visible - shown once so
     // whoever created the centre can hand it to that centre's officer.
     result.initialOfficerPassword = chosenPassword;
+    await logAudit(req, { action: 'centre.created', entity: 'Centre', entityId: centre._id, summary: `Added centre ${centre.name}` });
     res.status(201).json(result);
   } catch (err) {
     res.status(400).json({ message: 'Could not create centre', error: err.message });
@@ -191,7 +194,7 @@ async function createCentre(req, res) {
 // Fields an officer is allowed to touch on their own centre - identity
 // fields (name/district/taluk/village/location), codePrefix and
 // policyLimits itself all stay admin-only.
-const OFFICER_EDITABLE_FIELDS = ['openingTime', 'closingTime', 'slotDurationMinutes', 'capacityPerSlot', 'workingDays', 'crops'];
+const OFFICER_EDITABLE_FIELDS = ['openingTime', 'closingTime', 'slotDurationMinutes', 'capacityPerSlot', 'workingDays', 'crops', 'inventoryCapacity'];
 
 function timeToMinutes(hhmm) {
   const [h, m] = (hhmm || '0:0').split(':').map(Number);
@@ -222,6 +225,9 @@ function clampToNewPolicyLimits(current, limits) {
   } else if (current.capacityPerSlot > limits.maxCapacityPerSlot) {
     clamped.capacityPerSlot = limits.maxCapacityPerSlot;
   }
+  if ((current.inventoryCapacity ?? 0) < (limits.minInventoryCapacity ?? 0)) {
+    clamped.inventoryCapacity = limits.minInventoryCapacity;
+  }
   return clamped;
 }
 
@@ -229,6 +235,12 @@ function clampToNewPolicyLimits(current, limits) {
 // admin-set policyLimits. Returns an error message string, or null if OK.
 function validateAgainstPolicyLimits(update, limits) {
   if (!limits) return null;
+  if (update.inventoryCapacity !== undefined) {
+    const min = limits.minInventoryCapacity ?? 0;
+    if (!Number.isInteger(Number(update.inventoryCapacity)) || Number(update.inventoryCapacity) < min) {
+      return `Storage capacity must be a whole number of at least ${min} bags (set by admin)`;
+    }
+  }
   if (update.openingTime && timeToMinutes(update.openingTime) < timeToMinutes(limits.earliestOpeningTime)) {
     return `Opening time cannot be earlier than ${limits.earliestOpeningTime} (set by admin)`;
   }
@@ -259,6 +271,9 @@ async function updateCentre(req, res) {
 
     let update = { ...req.body };
     delete update.codePrefix;
+    // Maintained by the server only.
+    delete update.stockDispatched;
+    delete update.stockRevision;
 
     if (req.user.role === 'officer') {
       if (String(req.user.centre) !== String(req.params.id)) {
@@ -268,6 +283,8 @@ async function updateCentre(req, res) {
 
       const violation = validateAgainstPolicyLimits(update, existing.policyLimits);
       if (violation) return res.status(400).json({ message: violation });
+    } else if (update.inventoryCapacity !== undefined && Number(update.inventoryCapacity) < (update.policyLimits?.minInventoryCapacity ?? existing.policyLimits?.minInventoryCapacity ?? 0)) {
+      return res.status(400).json({ message: 'Storage capacity cannot be below the minimum you set' });
     } else if (update.policyLimits) {
       // Admin is tightening (or otherwise changing) this centre's policy
       // bounds - force-update any of its own settings that are now
@@ -280,6 +297,7 @@ async function updateCentre(req, res) {
       runValidators: true,
     });
     await invalidateCentreCaches();
+    await logAudit(req, { action: 'centre.updated', entity: 'Centre', entityId: req.params.id, summary: `Changed ${Object.keys(update).join(', ').slice(0, 200)} at ${centre.name}` });
     res.json(centre);
   } catch (err) {
     res.status(400).json({ message: 'Could not update centre', error: err.message });
@@ -313,6 +331,7 @@ async function setOfficerPassword(req, res) {
     // A password set by the admin is temporary.
     centre.mustChangeOfficerPassword = req.user.role === 'admin';
     await centre.save();
+    await logAudit(req, { action: 'centre.password_reset', entity: 'Centre', entityId: centre._id, summary: `Password set for ${centre.name}` });
 
     res.json({ message: 'Password updated' });
   } catch (err) {
@@ -356,10 +375,16 @@ async function getRecommendations(req, res) {
       // eslint-disable-next-line no-await-in-loop
       const totalBookedToday = await Booking.countDocuments({ centre: centre._id, date, queueStatus: { $ne: 'cancelled' } });
 
+      // eslint-disable-next-line no-await-in-loop
+      const stock = await stockFor(centre);
+      const full = stock.free < Math.max(1, Number(req.query.quantity) || 1);
+
       results.push({
         centre,
         totalBookedToday,
-        bestSlot: best ? best.slot : null,
+        bagsFree: stock.free,
+        full,
+        bestSlot: best && !full ? best.slot : null,
         estimatedWaitMinutes: best ? best.estimatedWaitMinutes : null,
       });
     }

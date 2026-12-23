@@ -58,7 +58,7 @@ const createBookingBody = z
     farmerId: objectIdSchema,
     slotId: objectIdSchema,
     crop: z.string().trim().min(1).max(60).optional(),
-    plannedQuantity: z.coerce.number().positive().max(100000).nullable().optional(),
+    plannedQuantity: z.coerce.number({ required_error: 'Enter at least 1 bag' }).int('Bags must be a whole number').min(1, 'Enter at least 1 bag').max(100000),
     bankDetails: bankDetailsSchema.optional(),
     channel: z.enum(['web', 'ivr']).optional(),
   })
@@ -114,6 +114,7 @@ const setOfficerPasswordBody = z
 
 module.exports = {
   objectIdSchema,
+  mobileSchema,
   registerFarmerBody,
   requestOtpBody,
   verifyOtpBody,

@@ -1,4 +1,5 @@
 const bcrypt = require('bcryptjs');
+const { logAudit } = require('../utils/audit');
 const CropRate = require('../models/CropRate');
 const Staff = require('../models/Staff');
 const Centre = require('../models/Centre');
@@ -37,6 +38,7 @@ async function upsertCropRate(req, res) {
       { crop, unit: unit || 'bag', ratePerUnit: Number(ratePerUnit), unitWeightKg: unitWeightKg ?? null, effectiveFrom: new Date() },
       { new: true, upsert: true, runValidators: true }
     );
+    await logAudit(req, { action: 'rate.saved', entity: 'CropRate', entityId: rate._id, summary: `${rate.crop} rate set to Rs ${rate.ratePerUnit}/${rate.unit}` });
     res.json(rate);
   } catch (err) {
     res.status(400).json({ message: 'Could not save crop rate', error: err.message });
@@ -59,6 +61,7 @@ async function updateCropRate(req, res) {
       { new: true, runValidators: true }
     );
     if (!rate) return res.status(404).json({ message: 'Crop rate not found' });
+    await logAudit(req, { action: 'rate.saved', entity: 'CropRate', entityId: rate._id, summary: `${rate.crop} rate set to Rs ${rate.ratePerUnit}/${rate.unit}` });
     res.json(rate);
   } catch (err) {
     res.status(400).json({ message: 'Could not update crop rate', error: err.message });
@@ -75,6 +78,8 @@ async function createStaff(req, res) {
 
     const passwordHash = await bcrypt.hash(password, 10);
     const staff = await Staff.create({ name, username, passwordHash, role, centre: centre || null });
+
+    await logAudit(req, { action: 'staff.created', entity: 'Staff', entityId: staff._id, summary: `Added ${staff.role} account ${staff.username}` });
 
     res.status(201).json({ id: staff._id, name: staff.name, username: staff.username, role: staff.role });
   } catch (err) {

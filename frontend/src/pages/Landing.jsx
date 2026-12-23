@@ -5,6 +5,7 @@ import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import { AnimatedContent, FadeContent, CountUp, SplitText } from '../components/reactbits/index.js';
+import { tx } from '../i18n/runtime.js';
 
 const HOW_IT_WORKS = [
   {
@@ -71,7 +72,7 @@ export default function Landing() {
       <section className="relative overflow-hidden border-b border-border bg-primary text-white">
         <img
           src="/images/hero-paddy-field.jpg"
-          alt="Lush green paddy fields in Tamil Nadu during harvest season"
+          alt={tx("Lush green paddy fields in Tamil Nadu during harvest season")}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
@@ -91,7 +92,7 @@ export default function Landing() {
             <FadeContent delay={0.18}>
               <p className="mt-4 max-w-xl text-p1 text-white/90">
                 {t('home.tagline') ||
-                  'HarvQ connects farmers with open TNCSC Direct Procurement Centres through a transparent, dual-channel queue — online web app or keypad IVR voice simulator.'}
+                  tx("HarvQ connects farmers with open TNCSC Direct Procurement Centres through a transparent, dual-channel queue — online web app or keypad IVR voice simulator.")}
               </p>
             </FadeContent>
 
@@ -133,7 +134,7 @@ export default function Landing() {
       </section>
 
       {/* ================= LIVE STATEWIDE SNAPSHOT ================= */}
-      <section className="border-b border-border bg-surface-alt" aria-label="Live statewide procurement stats">
+      <section className="border-b border-border bg-surface-alt" aria-label={tx("Live statewide procurement stats")}>
         <div className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4">
           <div className="border-b border-r border-border px-5 py-6 md:border-b-0">
             <div className="text-[30px] font-bold leading-none text-primary">
@@ -173,9 +174,9 @@ export default function Landing() {
                   <ul key={copy} aria-hidden={copy === 1 || undefined} className="flex shrink-0 gap-6 pr-6">
                     {stats.crops.map((c) => (
                       <li key={c._id || c.crop} className="font-medium text-ink">
-                        {c.crop}:{' '}
+                        {tx(c.crop)}:{' '}
                         <strong className="font-mono text-primary">
-                          ₹{Number(c.ratePerUnit).toLocaleString('en-IN')}/{c.unit || 'bag'}
+                          ₹{Number(c.ratePerUnit).toLocaleString('en-IN')}/{c.unit || tx("bag")}
                         </strong>
                       </li>
                     ))}
@@ -190,10 +191,10 @@ export default function Landing() {
       {/* ================= THE PROBLEM & PHOTO STORY ================= */}
       <section className="mx-auto max-w-6xl px-5 py-14">
         <AnimatedContent>
-          <div className="grid overflow-hidden rounded-lg border border-border bg-surface shadow-card md:grid-cols-2">
+          <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-surface shadow-card md:grid-cols-2">
             <img
               src="/images/harvest-grains.jpg"
-              alt="Harvested paddy crop being collected in an Indian farm field"
+              alt={tx("Harvested paddy crop being collected in an Indian farm field")}
               loading="lazy"
               className="h-64 w-full object-cover md:h-full"
             />
@@ -202,7 +203,7 @@ export default function Landing() {
                 {t('landing.problem.kicker')}
               </span>
               <h2 className="mt-2 text-h2">
-                {t('home.photoBanner.heading') || 'Fair, predictable procurement without wasted days at the yard.'}
+                {t('home.photoBanner.heading') || tx("Fair, predictable procurement without wasted days at the yard.")}
               </h2>
               <p className="mt-3 text-p2 text-muted">
                 {t('landing.problem.body')}
@@ -229,15 +230,15 @@ export default function Landing() {
               {t('landing.how.subtitle')}
             </p>
           </AnimatedContent>
-          <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {HOW_IT_WORKS.map((item, i) => (
               <AnimatedContent key={item.step} delay={i * 0.06}>
                 <div className="card card-hover h-full">
                   <span className="inline-flex h-8 w-8 items-center justify-center rounded bg-primary-light font-mono text-small-strong text-primary">
                     {item.step}
                   </span>
-                  <h3 className="mt-3 text-h3">{item.title}</h3>
-                  <p className="mt-2 text-p2 text-muted">{item.body}</p>
+                  <h3 className="mt-3 text-h3">{tx(item.title)}</h3>
+                  <p className="mt-2 text-p2 text-muted">{tx(item.body)}</p>
                 </div>
               </AnimatedContent>
             ))}
@@ -254,7 +255,7 @@ export default function Landing() {
           </p>
         </AnimatedContent>
 
-        <div className="mt-7 grid gap-5 md:grid-cols-2">
+        <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-2">
           <AnimatedContent delay={0.05}>
             <div className="card card-hover h-full">
               <span className="badge bg-primary-light text-primary">{t('landing.channels.ch1Badge')}</span>
@@ -276,7 +277,7 @@ export default function Landing() {
                 {t('landing.channels.ch2Body')}
               </p>
               <Link to="/ivr" className="btn-accent mt-5 w-fit">
-                {t('landing.ivr.cta') || 'Open IVR Simulator'}
+                {t('landing.ivr.cta') || tx("Open IVR Simulator")}
               </Link>
             </div>
           </AnimatedContent>
@@ -286,7 +287,7 @@ export default function Landing() {
       {/* ================= COMPOSITE TOKEN ANATOMY ================= */}
       <section className="mx-auto max-w-6xl px-5 pb-14">
         <AnimatedContent>
-          <div className="grid gap-6 overflow-hidden rounded-lg border border-border bg-surface p-6 shadow-card md:grid-cols-[1.25fr_0.75fr] md:p-8">
+          <div className="grid grid-cols-1 gap-6 overflow-hidden rounded-lg border border-border bg-surface p-6 shadow-card md:grid-cols-[1.25fr_0.75fr] md:p-8">
             <div>
               <span className="text-[12px] font-bold uppercase tracking-wider text-accent">
                 {t('landing.token.kicker')}
@@ -295,12 +296,12 @@ export default function Landing() {
               <div className="mt-4 rounded border-[1.5px] border-border-strong bg-paper px-4 py-3 font-mono text-[15px] font-semibold text-primary sm:text-[18px]">
                 TNJ-014-20261220-PADDY-S3-Q05
               </div>
-              <div className="mt-4 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                 {TOKEN_PARTS.map((part) => (
                   <div key={part.code} className="rounded border border-border bg-surface-alt/50 p-2.5">
                     <div className="font-mono text-small-strong text-primary">{part.code}</div>
-                    <div className="text-small-strong text-ink">{part.label}</div>
-                    <div className="text-[11px] text-muted">{part.detail}</div>
+                    <div className="text-small-strong text-ink">{tx(part.label)}</div>
+                    <div className="text-[11px] text-muted">{tx(part.detail)}</div>
                   </div>
                 ))}
               </div>
@@ -308,10 +309,10 @@ export default function Landing() {
             <div className="overflow-hidden rounded-lg border border-border-strong bg-surface text-ink shadow-card-hover">
               <div className="flex items-center justify-between bg-surface-alt px-4 py-3 border-b border-border">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Live Token Format</p>
-                  <p className="text-p2-strong text-primary">TNCSC DPC Gate Pass</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-accent">{tx("Live Token Format")}</p>
+                  <p className="text-p2-strong text-primary">{tx("TNCSC DPC Gate Pass")}</p>
                 </div>
-                <span className="badge bg-primary-light text-primary">SAMPLE</span>
+                <span className="badge bg-primary-light text-primary">{tx("SAMPLE")}</span>
               </div>
               <div className="p-4">
                 <div className="rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[15px] font-semibold text-ink">
@@ -319,16 +320,16 @@ export default function Landing() {
                 </div>
                 <div className="my-3.5 border-t-2 border-dashed border-border-strong" />
                 <dl className="grid grid-cols-2 gap-y-2 text-small">
-                  <dt className="text-muted">Centre</dt>
-                  <dd className="text-right font-semibold text-ink">Agarappettai DPC</dd>
-                  <dt className="text-muted">Crop &amp; Qty</dt>
-                  <dd className="text-right font-semibold text-ink">Paddy · 20 Bags</dd>
-                  <dt className="text-muted">Est. MSP</dt>
+                  <dt className="text-muted">{tx("Centre")}</dt>
+                  <dd className="text-right font-semibold text-ink">{tx("Agarappettai DPC")}</dd>
+                  <dt className="text-muted">{tx("Crop & Qty")}</dt>
+                  <dd className="text-right font-semibold text-ink">{tx("Paddy · 20 Bags")}</dd>
+                  <dt className="text-muted">{tx("Est. MSP")}</dt>
                   <dd className="text-right font-mono font-bold text-primary">
                     ₹{(20 * paddyRate).toLocaleString('en-IN')}
                   </dd>
-                  <dt className="text-muted">Channels</dt>
-                  <dd className="text-right font-semibold text-accent">Web + IVR</dd>
+                  <dt className="text-muted">{tx("Channels")}</dt>
+                  <dd className="text-right font-semibold text-accent">{tx("Web + IVR")}</dd>
                 </dl>
               </div>
             </div>

@@ -1,4 +1,5 @@
 const Booking = require('../models/Booking');
+const { logAudit } = require('../utils/audit');
 const Farmer = require('../models/Farmer');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
@@ -57,6 +58,7 @@ async function requestPayment(req, res) {
       },
     });
 
+    await logAudit(req, { action: 'payment.requested', entity: 'Booking', entityId: booking._id, summary: `Payment requested for ${booking.token}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not send payment request' });
@@ -97,6 +99,7 @@ async function processPayment(req, res) {
       },
     });
 
+    await logAudit(req, { action: 'payment.accepted', entity: 'Booking', entityId: booking._id, summary: `Payment accepted for ${booking.token}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not process payment request' });
@@ -155,6 +158,7 @@ async function completePayment(req, res) {
       })
       .catch(() => {});
 
+    await logAudit(req, { action: 'payment.completed', entity: 'Booking', entityId: booking._id, summary: `Payment completed for ${booking.token} (Rs ${booking.paidAmount})` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not complete payment' });

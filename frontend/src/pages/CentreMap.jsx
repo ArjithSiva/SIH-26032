@@ -7,8 +7,8 @@ import api from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { centreMapUrl } from '../utils/centreMap.js';
-import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
+import { tx } from '../i18n/runtime.js';
 
 export default function CentreMap() {
   const { t } = useLanguage();
@@ -218,25 +218,24 @@ export default function CentreMap() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
-      <BackToHomeButton to="/centres/schedules" label={t('nav.centres')} />
 
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
         <div>
           <p className="text-[12px] font-bold uppercase tracking-wider text-accent">
-            OpenStreetMap · Canvas Layer
+            {tx("OpenStreetMap · Canvas Layer")}
           </p>
           <h1 className="mt-1 text-h1">{t('centreMap.title')}</h1>
           <p className="mt-1 text-p2 text-muted">{t('centreMap.subtitle')}</p>
         </div>
         <span className="badge inline-flex items-center gap-1.5 bg-primary-light px-3 py-1.5 font-mono text-small-strong text-primary">
           <MapPin className="h-4 w-4" aria-hidden="true" />
-          <span>{loading ? '...' : `${filtered.length} centres mapped`}</span>
+          <span>{loading ? '...' : tx("{p0} centres mapped", { p0: filtered.length })}</span>
         </span>
       </div>
 
-      <div className="card mt-5 grid gap-4 sm:grid-cols-2">
+      <div className="card mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
-          <label className="mb-1 block text-small-strong text-muted">District</label>
+          <label className="mb-1 block text-small-strong text-muted">{tx("District")}</label>
           <ThemedSelect
             value={district}
             onChange={setDistrict}
@@ -244,7 +243,7 @@ export default function CentreMap() {
           />
         </div>
         <div>
-          <label className="mb-1 block text-small-strong text-muted">Crop Accepted</label>
+          <label className="mb-1 block text-small-strong text-muted">{tx("Crop Accepted")}</label>
           <ThemedSelect
             value={crop}
             onChange={setCrop}
@@ -256,7 +255,7 @@ export default function CentreMap() {
       <div className="card mt-4">
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[9rem] flex-1">
-            <label className="field-label" htmlFor="map-pincode">Your pincode</label>
+            <label className="field-label" htmlFor="map-pincode">{tx("Your pincode")}</label>
             <input
               id="map-pincode"
               inputMode="numeric"
@@ -271,7 +270,7 @@ export default function CentreMap() {
           </div>
           <button type="button" onClick={useMyLocation} disabled={locating} className="btn-primary">
             <LocateFixed className="h-4 w-4" aria-hidden="true" />
-            <span>{locating ? 'Locating...' : 'Use my location'}</span>
+            <span>{locating ? tx("Locating...") : tx("Use my location")}</span>
           </button>
         </div>
         {locateError && <p className="mt-2 text-p2 text-danger">{locateError}</p>}
@@ -281,15 +280,15 @@ export default function CentreMap() {
               <li key={c._id} className="flex items-center justify-between gap-3 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-p2-strong text-ink">
-                    {i === 0 && <span className="badge mr-2 bg-accent-light text-accent">Closest</span>}
-                    {c.name}
+                    {i === 0 && <span className="badge mr-2 bg-accent-light text-accent">{tx("Closest")}</span>}
+                    {tx(c.name)}
                   </p>
                   <p className="truncate text-small text-muted">
-                    {c.village}, {c.district}
-                    {Number.isFinite(c.distanceKm) ? ` · ${c.distanceKm.toFixed(1)} km` : ''}
+                    {tx(c.village)}, {tx(c.district)}
+                    {Number.isFinite(c.distanceKm) ? tx(" · {p0} km", { p0: c.distanceKm.toFixed(1) }) : ''}
                   </p>
                 </div>
-                <a href={centreMapUrl(c)} target="_blank" rel="noreferrer" className="btn-outline shrink-0 px-3 py-1.5 text-small" aria-label={`Directions to ${c.name}`}>
+                <a href={centreMapUrl(c)} target="_blank" rel="noreferrer" className="btn-outline shrink-0 px-3 py-1.5 text-small" aria-label={tx("Directions to {p0}", { p0: tx(c.name) })}>
                   <Navigation className="h-4 w-4" aria-hidden="true" />
                 </a>
               </li>
@@ -297,12 +296,12 @@ export default function CentreMap() {
           </ol>
         )}
         {near?.origin && near.origin.precision !== 'exact' && (
-          <p className="mt-2 text-small text-muted">Distances are approximate. Use your location for accurate ones.</p>
+          <p className="mt-2 text-small text-muted">{tx("Distances are approximate. Use your location for accurate ones.")}</p>
         )}
       </div>
 
       <div className="relative z-0 isolate mt-5 overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card">
-        <div ref={mapElRef} className="h-[520px] w-full" aria-label="Statewide TNCSC DPC centres map" />
+        <div ref={mapElRef} className="h-[520px] w-full" aria-label={tx("Statewide TNCSC DPC centres map")} />
       </div>
 
       <div className="mt-4 flex flex-wrap gap-3">

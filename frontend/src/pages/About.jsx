@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { AnimatedContent, CountUp, SplitText } from '../components/reactbits/index.js';
+import { tx } from '../i18n/runtime.js';
 
 const PILLARS = [
   {
@@ -62,7 +63,7 @@ export default function About() {
       <section className="relative w-full overflow-hidden border-b border-border bg-primary text-white">
         <img
           src="/images/about-banner.jpg"
-          alt="Golden-hour green rice sheaves in a paddy field"
+          alt={tx("Golden-hour green rice sheaves in a paddy field")}
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
         <div
@@ -77,7 +78,7 @@ export default function About() {
             {t('about.title')}
           </p>
           <h1 className="mt-2 max-w-3xl text-[30px] font-bold leading-tight text-white md:text-[44px]">
-            <SplitText text="Built to make every harvest procurement fair, predictable, and dignified." />
+            <SplitText text={tx("Built to make every harvest procurement fair, predictable, and dignified.")} />
           </h1>
           <p className="mt-4 max-w-2xl text-p1 text-white/90">
             {t('about.subtitle')}
@@ -98,19 +99,19 @@ export default function About() {
         <div className="mx-auto grid max-w-6xl grid-cols-2 md:grid-cols-4">
           <div className="border-b border-r border-border px-5 py-6 md:border-b-0">
             <div className="text-[28px] font-bold text-primary"><CountUp to={873} /></div>
-            <p className="mt-1 text-small-strong text-muted">Unique Open DPC Centres</p>
+            <p className="mt-1 text-small-strong text-muted">{tx("Unique Open DPC Centres")}</p>
           </div>
           <div className="border-b border-border px-5 py-6 md:border-b-0 md:border-r">
             <div className="text-[28px] font-bold text-primary"><CountUp to={22} /></div>
-            <p className="mt-1 text-small-strong text-muted">Tamil Nadu Districts</p>
+            <p className="mt-1 text-small-strong text-muted">{tx("Tamil Nadu Districts")}</p>
           </div>
           <div className="border-r border-border px-5 py-6">
             <div className="text-[28px] font-bold text-accent"><CountUp to={22} /></div>
-            <p className="mt-1 text-small-strong text-muted">Bhashini UI Languages</p>
+            <p className="mt-1 text-small-strong text-muted">{tx("Bhashini UI Languages")}</p>
           </div>
           <div className="px-5 py-6">
             <div className="text-[28px] font-bold text-primary">2</div>
-            <p className="mt-1 text-small-strong text-muted">Booking Channels (Web + IVR)</p>
+            <p className="mt-1 text-small-strong text-muted">{tx("Booking Channels (Web + IVR)")}</p>
           </div>
         </div>
       </section>
@@ -118,21 +119,21 @@ export default function About() {
       {/* Problem & Story with Local Image */}
       <section className="mx-auto max-w-6xl px-5 py-14">
         <AnimatedContent>
-          <div className="grid overflow-hidden rounded-lg border border-border bg-surface shadow-card md:grid-cols-2">
+          <div className="grid grid-cols-1 overflow-hidden rounded-lg border border-border bg-surface shadow-card md:grid-cols-2">
             <img
               src="/images/about-ground-reality.jpg"
-              alt="Farmers transplanting paddy seedlings in Tamil Nadu"
+              alt={tx("Farmers transplanting paddy seedlings in Tamil Nadu")}
               loading="lazy"
               className="h-64 w-full object-cover md:h-full"
             />
             <div className="flex flex-col justify-center p-7 md:p-9">
-              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">The Ground Reality</span>
-              <h2 className="mt-2 text-h2">Why procurement queues needed a rethink</h2>
+              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("The Ground Reality")}</span>
+              <h2 className="mt-2 text-h2">{tx("Why procurement queues needed a rethink")}</h2>
               <p className="mt-3 text-p2 text-muted">
-                During peak Kuruvai and Samba harvest seasons, thousands of farmers transport freshly harvested paddy to local DPCs with no visibility into slot availability, queue length, or exact turn times. Unscheduled congestion leads to overnight waits, weather risk to exposed grain, and lost working days.
+                {tx("During peak Kuruvai and Samba harvest seasons, thousands of farmers transport freshly harvested paddy to local DPCs with no visibility into slot availability, queue length, or exact turn times. Unscheduled congestion leads to overnight waits, weather risk to exposed grain, and lost working days.")}
               </p>
               <p className="mt-3 text-p2 text-muted">
-                HarvQ puts scheduling, live queue tracking, and payment status into the farmer’s hands — whether on a budget Android phone or a basic keypad phone using voice prompts.
+                {tx("HarvQ puts scheduling, live queue tracking, and payment status into the farmer’s hands — whether on a budget Android phone or a basic keypad phone using voice prompts.")}
               </p>
             </div>
           </div>
@@ -143,16 +144,16 @@ export default function About() {
       <section className="border-y border-border bg-surface-alt/60 py-14">
         <div className="mx-auto max-w-6xl px-5">
           <AnimatedContent>
-            <span className="text-[12px] font-bold uppercase tracking-wider text-accent">Design Principles</span>
-            <h2 className="mt-1 text-h2">Three pillars behind every screen</h2>
+            <span className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("Design Principles")}</span>
+            <h2 className="mt-1 text-h2">{tx("Three pillars behind every screen")}</h2>
           </AnimatedContent>
-          <div className="mt-7 grid gap-5 md:grid-cols-3">
+          <div className="mt-7 grid grid-cols-1 gap-5 md:grid-cols-3">
             {PILLARS.map((p, idx) => (
               <AnimatedContent key={p.num} delay={idx * 0.06}>
                 <div className="card card-hover h-full">
                   <span className="font-mono text-small-strong text-accent">{p.num}</span>
-                  <h3 className="mt-2 text-h3">{p.title}</h3>
-                  <p className="mt-2 text-p2 text-muted">{p.body}</p>
+                  <h3 className="mt-2 text-h3">{tx(p.title)}</h3>
+                  <p className="mt-2 text-p2 text-muted">{tx(p.body)}</p>
                 </div>
               </AnimatedContent>
             ))}
@@ -163,17 +164,17 @@ export default function About() {
       {/* Platform Capabilities */}
       <section className="mx-auto max-w-6xl px-5 py-14">
         <AnimatedContent>
-          <span className="text-[12px] font-bold uppercase tracking-wider text-accent">What’s Built</span>
-          <h2 className="mt-1 text-h2">End-to-end procurement capabilities</h2>
-          <p className="mt-1 text-p2 text-muted">Every feature listed below is implemented and live on the HarvQ backend.</p>
+          <span className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("What’s Built")}</span>
+          <h2 className="mt-1 text-h2">{tx("End-to-end procurement capabilities")}</h2>
+          <p className="mt-1 text-p2 text-muted">{tx("Every feature listed below is implemented and live on the HarvQ backend.")}</p>
         </AnimatedContent>
-        <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-7 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {CAPABILITIES.map((item, idx) => (
             <AnimatedContent key={item.title} delay={idx * 0.05}>
               <div className="card card-hover h-full">
-                <span className="badge bg-accent-light text-accent">{item.tag}</span>
-                <h3 className="mt-3 text-h3">{item.title}</h3>
-                <p className="mt-2 text-p2 text-muted">{item.body}</p>
+                <span className="badge bg-accent-light text-accent">{tx(item.tag)}</span>
+                <h3 className="mt-3 text-h3">{tx(item.title)}</h3>
+                <p className="mt-2 text-p2 text-muted">{tx(item.body)}</p>
               </div>
             </AnimatedContent>
           ))}
@@ -183,21 +184,21 @@ export default function About() {
       {/* Closing Banner with Second Local Photo */}
       <section className="mx-auto max-w-6xl px-5 pb-10">
         <AnimatedContent>
-          <div className="grid gap-6 overflow-hidden rounded-lg border border-border bg-surface p-6 shadow-card md:grid-cols-[1.2fr_0.8fr] md:items-center md:p-8">
+          <div className="grid grid-cols-1 gap-6 overflow-hidden rounded-lg border border-border bg-surface p-6 shadow-card md:grid-cols-[1.2fr_0.8fr] md:items-center md:p-8">
             <div>
-              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">Ready to Explore?</span>
-              <h2 className="mt-1 text-h2">See open centres or try booking a slot</h2>
+              <span className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("Ready to Explore?")}</span>
+              <h2 className="mt-1 text-h2">{tx("See open centres or try booking a slot")}</h2>
               <p className="mt-2 text-p2 text-muted">
-                Browse live TNCSC Direct Procurement Centre schedules, test the keypad IVR voice simulator, or return to the overview page anytime.
+                {tx("Browse live TNCSC Direct Procurement Centre schedules, test the keypad IVR voice simulator, or return to the overview page anytime.")}
               </p>
               <div className="mt-5 flex flex-wrap gap-3">
-                <Link to="/centres/schedules" className="btn-primary">Browse Open Centres</Link>
-                <Link to="/welcome" className="btn-outline">Back to Overview</Link>
+                <Link to="/centres/schedules" className="btn-primary">{tx("Browse Open Centres")}</Link>
+                <Link to="/welcome" className="btn-outline">{tx("Back to Overview")}</Link>
               </div>
             </div>
             <img
               src="/images/about-procurement.jpg"
-              alt="Ripening grain stalks in farmland ready for harvest"
+              alt={tx("Ripening grain stalks in farmland ready for harvest")}
               loading="lazy"
               className="h-52 w-full rounded-lg object-cover"
             />

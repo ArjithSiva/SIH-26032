@@ -3,19 +3,14 @@ const Booking = require('../models/Booking');
 const Slot = require('../models/Slot');
 const Centre = require('../models/Centre');
 const Farmer = require('../models/Farmer');
-const CropRate = require('../models/CropRate');
 const { buildToken } = require('../utils/tokenGenerator');
+const { reserveSlot, assertSlotBookable } = require('../services/bookingService');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { emitQueueUpdate, sendWithETag } = require('../lib/realtime');
 const { acquireLock, releaseLock } = require('../services/redisService');
 const { sendBookingConfirmationEmail } = require('../services/mailService');
 
 const PAYMENT_ETA_DAYS = 3; // simulated - "instant" backend, but still labelled as an estimate to the farmer
-
-function maskAccountNumber(accountNumber) {
-  if (!accountNumber) return null;
-  return accountNumber.slice(-4);
-}
 
 // A duplicate-key error here means two requests raced for the same
 // token/dailyQueueNumber and one lost - not a real 500. Surfacing it as a
@@ -51,9 +46,6 @@ async function createBooking(req, res) {
 
       const slot = await Slot.findById(slotId).session(session);
       if (!slot) throw Object.assign(new Error('Slot not found'), { status: 404 });
-      if (slot.isClosed || slot.bookedCount >= slot.capacity) {
-        throw Object.assign(new Error('This slot is no longer available'), { status: 409 });
-      }
 
       const farmer = await Farmer.findById(farmerId).session(session);
       if (!farmer) throw Object.assign(new Error('Farmer not found'), { status: 404 });
@@ -62,7 +54,7 @@ async function createBooking(req, res) {
       if (!centre) throw Object.assign(new Error('Centre not found'), { status: 404 });
 
       // Bank details: persist to the farmer's profile (so future bookings
-      // prefill it) and snapshot the masked version onto this booking.
+      // prefill it); the booking keeps a masked snapshot.
       if (bankDetails && bankDetails.accountNumber) {
         farmer.bankDetails = {
           accountHolderName: bankDetails.accountHolderName,
@@ -72,68 +64,9 @@ async function createBooking(req, res) {
         };
         await farmer.save({ session });
       }
-      const effectiveBank = bankDetails?.accountNumber ? bankDetails : farmer.bankDetails;
+      const bank = bankDetails?.accountNumber ? bankDetails : farmer.bankDetails;
 
-      let unit = null;
-      let officialRatePerUnit = null;
-      let estimatedValue = null;
-      if (crop && plannedQuantity) {
-        const rate = await CropRate.findOne({ crop }).session(session);
-        if (rate) {
-          unit = rate.unit;
-          officialRatePerUnit = rate.ratePerUnit;
-          estimatedValue = Number((plannedQuantity * rate.ratePerUnit).toFixed(2));
-        }
-      }
-
-      slot.bookedCount += 1;
-      await slot.save({ session });
-
-      // Daily queue number: 1st, 2nd, 3rd... farmer to book at THIS centre
-      // on THIS date, counted across all slots - not per-slot. Computed
-      // inside the same transaction so two simultaneous bookings at the
-      // same centre can't both land on the same number.
-      const priorBookingsToday = await Booking.countDocuments({ centre: slot.centre, date: slot.date }).session(session);
-      const dailyQueueNumber = priorBookingsToday + 1;
-
-      const token = await buildToken({
-        centre,
-        date: slot.date,
-        crop,
-        slotId: slot._id,
-        dailyQueueNumber,
-      });
-
-      const [booking] = await Booking.create(
-        [
-          {
-            token,
-            farmer: farmer._id,
-            centre: slot.centre,
-            slot: slot._id,
-            date: slot.date,
-            startTime: slot.startTime,
-            endTime: slot.endTime,
-            channel,
-            crop,
-            unit,
-            plannedQuantity: plannedQuantity || null,
-            officialRatePerUnit,
-            estimatedValue,
-            dailyQueueNumber,
-            bankSnapshot: effectiveBank?.accountNumber
-              ? {
-                  accountHolderName: effectiveBank.accountHolderName,
-                  bankName: effectiveBank.bankName,
-                  accountNumberLast4: maskAccountNumber(effectiveBank.accountNumber),
-                  ifscCode: effectiveBank.ifscCode,
-                }
-              : undefined,
-            paymentStatus: 'pending',
-          },
-        ],
-        { session }
-      );
+      const booking = await reserveSlot(session, { farmer, slot, centre, crop, plannedQuantity, bank, channel });
 
       result = { booking, farmer, slot, centre };
     });
@@ -200,9 +133,8 @@ async function rescheduleBooking(req, res) {
       if (String(newSlot.centre) !== String(booking.centre)) {
         throw Object.assign(new Error('Can only reschedule within the same centre'), { status: 400 });
       }
-      if (newSlot.isClosed || newSlot.bookedCount >= newSlot.capacity) {
-        throw Object.assign(new Error('That slot is no longer available'), { status: 409 });
-      }
+      const centre = await Centre.findById(booking.centre).session(session);
+      assertSlotBookable(centre, newSlot);
 
       const oldSlot = await Slot.findById(booking.slot).session(session);
       if (oldSlot) {
@@ -213,7 +145,6 @@ async function rescheduleBooking(req, res) {
       newSlot.bookedCount += 1;
       await newSlot.save({ session });
 
-      const centre = await Centre.findById(booking.centre).session(session);
       // The slot changes, but the farmer's daily queue position at this
       // centre does not - it reflects when they originally booked that day,
       // not which slot they're currently in. If the date itself changes

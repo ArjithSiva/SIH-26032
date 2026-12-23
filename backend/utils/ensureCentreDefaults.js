@@ -2,6 +2,7 @@ const bcrypt = require('bcryptjs');
 const mongoose = require('mongoose');
 
 const { randomPassword } = require('./passwords');
+const { DEFAULT_INVENTORY_CAPACITY, DEFAULT_MIN_INVENTORY_CAPACITY } = require('./capacity');
 
 // Never written down or printed. The admin issues per-centre passwords with
 // `npm run officers:credentials`.
@@ -14,6 +15,7 @@ const DEFAULT_POLICY_LIMITS = {
   maxSlotDurationMinutes: 120,
   minCapacityPerSlot: 5,
   maxCapacityPerSlot: 100,
+  minInventoryCapacity: DEFAULT_MIN_INVENTORY_CAPACITY,
 };
 const DEFAULT_WORKING_DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 
@@ -62,6 +64,7 @@ async function ensureCentreDefaults() {
         { officerPasswordHash: null },
         { policyLimits: { $exists: false } },
         { workingDays: { $exists: false } },
+        { inventoryCapacity: { $exists: false } },
       ],
     })
     .toArray();
@@ -92,6 +95,12 @@ async function ensureCentreDefaults() {
 
     if (!doc.policyLimits) {
       set.policyLimits = DEFAULT_POLICY_LIMITS;
+    }
+
+    if (doc.inventoryCapacity == null) {
+      set.inventoryCapacity = DEFAULT_INVENTORY_CAPACITY;
+      set.stockDispatched = 0;
+      if (doc.policyLimits) set['policyLimits.minInventoryCapacity'] = DEFAULT_MIN_INVENTORY_CAPACITY;
     }
 
     if (!doc.workingDays) {

@@ -4,8 +4,8 @@ import api from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../components/motion.js';
-import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import logo from '../assets/harvq-logo.svg';
+import { tx } from '../i18n/runtime.js';
 
 export default function StaffLogin() {
   const navigate = useNavigate();
@@ -35,11 +35,10 @@ export default function StaffLogin() {
   return (
     <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-paper px-5 py-12">
       <div className="w-full max-w-md">
-        <BackToHomeButton />
         <MotionDiv className="card w-full" {...cardMotion}>
           <div className="mb-3 flex items-center gap-2.5">
             <img src={logo} alt="HarvQ" className="h-9 w-9" />
-            <span className="text-small-strong uppercase tracking-wider text-accent">State Admin</span>
+            <span className="text-small-strong uppercase tracking-wider text-accent">{tx("State Admin")}</span>
           </div>
           <h1 className="text-h1">{t('staffLogin.title')}</h1>
         <p className="mt-1 text-p2 text-muted">{t('staffLogin.subtitle')}</p>
@@ -59,7 +58,7 @@ export default function StaffLogin() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </div>
-          {error && <p className="text-p2 text-danger animate-shake">{error}</p>}
+          {error && <p className="text-p2 text-danger animate-shake">{tx(error)}</p>}
           <button type="submit" disabled={submitting} className="btn-primary w-full">
             {submitting ? t('staffLogin.loggingIn') : t('staffLogin.login')}
           </button>

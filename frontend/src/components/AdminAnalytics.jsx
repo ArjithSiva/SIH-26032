@@ -12,10 +12,13 @@ import {
   YAxis,
 } from 'recharts';
 import api from '../api/api.js';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const PALETTE = ['#14532D', '#D97706', '#B45309', '#15803D', '#78716C', '#44403C'];
 
 export default function AdminAnalytics({ t }) {
+  useLanguage();
   const [centres, setCentres] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [payments, setPayments] = useState([]);
@@ -79,8 +82,8 @@ export default function AdminAnalytics({ t }) {
   return (
     <div className="space-y-6">
       <div className="card">
-        <h2 className="text-h3 text-ink">Top Districts by Active DPC Centres</h2>
-        <p className="text-small text-muted">Total active centres loaded: {centres.length}</p>
+        <h2 className="text-h3 text-ink">{tx("Top Districts by Active DPC Centres")}</h2>
+        <p className="text-small text-muted">{tx("Total active centres loaded: {p0}", { p0: centres.length })}</p>
         <div className="mt-4 h-72 w-full">
           {topDistricts.length > 0 ? (
             <ResponsiveContainer width="100%" height="100%">
@@ -93,14 +96,14 @@ export default function AdminAnalytics({ t }) {
               </BarChart>
             </ResponsiveContainer>
           ) : (
-            <p className="p-6 text-center text-p2 text-muted">No centre data available.</p>
+            <p className="p-6 text-center text-p2 text-muted">{tx("No centre data available.")}</p>
           )}
         </div>
       </div>
 
-      <div className="grid gap-6 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <div className="card">
-          <h2 className="text-h3 text-ink">Complaints by Category</h2>
+          <h2 className="text-h3 text-ink">{tx("Complaints by Category")}</h2>
           <div className="mt-4 h-64 w-full">
             {complaintCats.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -114,13 +117,13 @@ export default function AdminAnalytics({ t }) {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <p className="p-6 text-center text-p2 text-muted">No complaints recorded yet.</p>
+              <p className="p-6 text-center text-p2 text-muted">{tx("No complaints recorded yet.")}</p>
             )}
           </div>
         </div>
 
         <div className="card">
-          <h2 className="text-h3 text-ink">Payment Requests Status</h2>
+          <h2 className="text-h3 text-ink">{tx("Payment Requests Status")}</h2>
           <div className="mt-4 h-64 w-full">
             {paymentDist.length > 0 ? (
               <ResponsiveContainer width="100%" height="100%">
@@ -134,7 +137,7 @@ export default function AdminAnalytics({ t }) {
                 </PieChart>
               </ResponsiveContainer>
             ) : (
-              <p className="p-6 text-center text-p2 text-muted">No payment requests recorded yet.</p>
+              <p className="p-6 text-center text-p2 text-muted">{tx("No payment requests recorded yet.")}</p>
             )}
           </div>
         </div>

@@ -8,12 +8,12 @@ import SearchableSelect from '../../components/SearchableSelect.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
 import { sortByProximity, recommendedCentreIds } from '../../utils/centreProximity.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import StepIndicator from '../../components/StepIndicator.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import StateSelect from '../../components/StateSelect.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import logo from '../../assets/harvq-logo.svg';
+import { tx } from '../../i18n/runtime.js';
 
 const STEP_KEYS = [
   'register.step.mobile',
@@ -336,7 +336,6 @@ export default function FarmerRegister() {
   return (
     <div className="min-h-[calc(100vh-142px)] w-full bg-paper">
       <div className="mx-auto max-w-2xl px-5 py-10 animate-fade-in">
-        <BackToHomeButton />
         <div className="mb-2 flex items-center gap-3">
           <img src={logo} alt="HarvQ" className="h-10 w-10" />
           <div>
@@ -347,7 +346,7 @@ export default function FarmerRegister() {
 
         <MotionDiv className="card mt-6" {...sectionMotion}>
           <StepHeader step={step} t={t} />
-          {error && <p className="mb-3 text-p2 text-danger animate-shake">{error}</p>}
+          {error && <p className="mb-3 text-p2 text-danger animate-shake">{tx(error)}</p>}
 
           {step === 'basic' && (
           <form onSubmit={handleBasicSubmit} className="animate-slide-up space-y-4">
@@ -387,7 +386,7 @@ export default function FarmerRegister() {
                   value={dateOfBirth}
                   onChange={setDateOfBirth}
                   max={new Date().toISOString().slice(0, 10)}
-                  placeholder="Select DOB"
+                  placeholder={tx("Select DOB")}
                 />
               </div>
             </div>
@@ -504,11 +503,11 @@ export default function FarmerRegister() {
             <div className="rounded-lg border border-border bg-paper p-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-small-strong text-ink">Auto-fill from Patta/Chitta (Optional)</p>
-                  <p className="text-[11px] text-muted">Extracts survey number &amp; land location only — never reads Aadhaar digits.</p>
+                  <p className="text-small-strong text-ink">{tx("Auto-fill from Patta/Chitta (Optional)")}</p>
+                  <p className="text-[11px] text-muted">{tx("Extracts survey number & land location only — never reads Aadhaar digits.")}</p>
                 </div>
                 <label className={`btn-outline cursor-pointer px-3 py-1.5 text-[12px] ${ocrBusy ? 'pointer-events-none opacity-60' : ''}`}>
-                  <span>{ocrBusy ? 'Reading...' : 'Upload & Auto-fill'}</span>
+                  <span>{ocrBusy ? tx("Reading...") : tx("Upload & Auto-fill")}</span>
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"

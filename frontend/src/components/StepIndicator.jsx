@@ -1,13 +1,16 @@
 import { motion } from './motionShim.jsx';
 import { Check } from 'lucide-react';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 /**
  * Centered numbered step indicator for the 6-step Farmer Registration wizard.
  * Styled in Option A paddy green (completed/active) + warm parchment (upcoming).
  */
 export default function StepIndicator({ steps = [], currentStep = 0, className = '' }) {
+  useLanguage();
   return (
-    <nav aria-label="Registration steps" className={`mx-auto mb-6 max-w-2xl ${className}`}>
+    <nav aria-label={tx("Registration steps")} className={`mx-auto mb-6 max-w-2xl ${className}`}>
       <ol className="flex items-start justify-center gap-1 sm:gap-2">
         {steps.map((label, idx) => {
           const isCompleted = idx < currentStep;
@@ -41,15 +44,13 @@ export default function StepIndicator({ steps = [], currentStep = 0, className =
                   isActive ? 'font-bold text-primary' : isCompleted ? 'font-semibold text-ink' : 'text-muted'
                 }`}
               >
-                {label}
+                {tx(label)}
               </span>
             </li>
           );
         })}
       </ol>
-      <p className="mt-2 text-center text-small font-semibold text-primary sm:hidden">
-        Step {currentStep + 1} of {steps.length}: {steps[currentStep]}
-      </p>
+      <p className="mt-2 text-center text-small font-semibold text-primary sm:hidden">{tx("Step {p0} of {p1}: {p2}", { p0: currentStep + 1, p1: steps.length, p2: steps[currentStep] })}</p>
     </nav>
   );
 }

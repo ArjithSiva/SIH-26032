@@ -6,8 +6,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import logo from '../../assets/harvq-logo.svg';
+import { tx } from '../../i18n/runtime.js';
 
 export default function FarmerLogin() {
   const navigate = useNavigate();
@@ -58,11 +58,10 @@ export default function FarmerLogin() {
   return (
     <div className="grid min-h-[calc(100vh-142px)] place-items-center bg-paper px-5 py-12">
       <div className="w-full max-w-md">
-        <BackToHomeButton />
         <MotionDiv className="card w-full" {...cardMotion}>
           <div className="mb-3 flex items-center gap-2.5">
             <img src={logo} alt="HarvQ" className="h-9 w-9" />
-            <span className="text-small-strong uppercase tracking-wider text-accent">Farmer Portal</span>
+            <span className="text-small-strong uppercase tracking-wider text-accent">{tx("Farmer Portal")}</span>
           </div>
           <h1 className="text-h1">{t('farmerLogin.title')}</h1>
         {location.state?.justRegistered && (
@@ -81,7 +80,7 @@ export default function FarmerLogin() {
                 onChange={(e) => setMobileNumber(e.target.value)}
               />
             </div>
-            {error && <p className="text-p2 text-danger animate-shake">{error}</p>}
+            {error && <p className="text-p2 text-danger animate-shake">{tx(error)}</p>}
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? t('farmerLogin.sending') : t('farmerLogin.sendOtp')}
             </button>
@@ -105,7 +104,7 @@ export default function FarmerLogin() {
                 onChange={(e) => setOtp(e.target.value)}
               />
             </div>
-            {error && <p className="text-p2 text-danger animate-shake">{error}</p>}
+            {error && <p className="text-p2 text-danger animate-shake">{tx(error)}</p>}
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? t('farmerLogin.verifying') : t('farmerLogin.verifyAndContinue')}
             </button>
@@ -130,8 +129,8 @@ export default function FarmerLogin() {
           </div>
           {/* Phones have no footer, so staff sign-in lives here. */}
           <div className="mt-3 flex justify-center gap-4 text-small md:hidden">
-            <Link to="/officer/login" className="font-semibold text-muted no-underline">Officer Login</Link>
-            <Link to="/staff/login" className="font-semibold text-muted no-underline">State Admin</Link>
+            <Link to="/officer/login" className="font-semibold text-muted no-underline">{tx("Officer Login")}</Link>
+            <Link to="/staff/login" className="font-semibold text-muted no-underline">{tx("State Admin")}</Link>
           </div>
         </div>
       </MotionDiv>

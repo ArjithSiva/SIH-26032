@@ -2,11 +2,10 @@ import { useEffect, useRef, useState } from 'react';
 import { Phone, PhoneOff, RotateCcw, CornerUpLeft, Volume2, VolumeX } from 'lucide-react';
 import api from '../api/api.js';
 import PhoneKeypad from '../components/PhoneKeypad.jsx';
-import BackToHomeButton from '../components/BackToHomeButton.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
 import { speakText, cancelSpeech } from '../utils/speech.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
-import { useAuth } from '../context/AuthContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 const LANG_BY_KEY = { 1: 'en', 2: 'ta', 3: 'hi', 4: 'te' };
 const LANG_OPTIONS = [
@@ -31,7 +30,6 @@ function formatTimer(seconds) {
 
 export default function IVRSimulator() {
   const { t } = useLanguage();
-  const { session } = useAuth();
   const [muted, setMuted] = useState(false);
   const [mobileNumber, setMobileNumber] = useState('');
   const [connected, setConnected] = useState(false);
@@ -135,7 +133,7 @@ export default function IVRSimulator() {
     const { data } = await api.get('/centres');
     const items = data.slice(0, 9).map((c, i) => ({
       key: String(i + 1),
-      label: `${c.name} (${c.district})`,
+      label: `${tx(c.name)} (${tx(c.district)})`,
       value: c,
       spoken: `${c.name}, ${(OPTION_PHRASES[langRef.current] || OPTION_PHRASES.en).inDistrict(c.district)}`,
     }));
@@ -171,13 +169,19 @@ export default function IVRSimulator() {
     await speakOptions(items);
   }
 
-  async function confirmBooking(slot) {
-    setFlowData((f) => ({ ...f, slot }));
+  async function askBags(slot) {
+    setFlowData((f) => ({ ...f, slot, bags: '' }));
+    setOptions([]);
+    setStep('enter_bags');
+    await playPrompt('enter_bags');
+  }
+
+  async function confirmBooking(slot, bags) {
     try {
       const crop = flowData.centre.supportedCrops?.[0] || 'Paddy';
       const { data: booking } = await api.post(
         '/ivr/bookings',
-        { farmerId: farmer._id, slotId: slot._id, crop, channel: 'ivr' },
+        { farmerId: farmer._id, slotId: slot._id, crop, plannedQuantity: bags, channel: 'ivr' },
         { headers: ivrAuthHeaders() }
       );
       setFlowData((f) => ({ ...f, booking }));
@@ -261,7 +265,18 @@ export default function IVRSimulator() {
       const match = options.find((o) => o.key === key);
       if (!match) return playPrompt('invalid_input').then(() => playPrompt('choose_slot'));
       pushHistory(() => loadSlots(flowData.date));
-      return confirmBooking(match.value);
+      return askBags(match.value);
+    }
+
+    if (step === 'enter_bags') {
+      if (key === '#') {
+        const bags = Number(flowData.bags);
+        if (!bags) return playPrompt('invalid_input').then(() => playPrompt('enter_bags'));
+        pushHistory(() => askBags(flowData.slot));
+        return confirmBooking(flowData.slot, bags);
+      }
+      setFlowData((f) => ({ ...f, bags: `${f.bags || ''}${key}`.slice(0, 5) }));
+      return undefined;
     }
 
     if (step === 'booking_confirmed') return goToMainMenu();
@@ -285,16 +300,15 @@ export default function IVRSimulator() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:py-10 animate-fade-in">
-      <BackToHomeButton to={session?.role === 'farmer' ? '/farmer/home' : '/welcome'} label={session?.role === 'farmer' ? t('nav.home') : 'Back to Home'} />
 
       <div className="border-b border-border pb-5">
-        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Zero-Smartphone Channel</p>
+        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("Zero-Smartphone Channel")}</p>
         <h1 className="mt-1 text-h1">{t('ivrSimulator.title')}</h1>
         <p className="mt-1 max-w-2xl text-p2 text-muted">{t('ivrSimulator.subtitle')}</p>
       </div>
 
       {/* 2-Column Option A Interactive Handset Studio */}
-      <div className="mt-7 grid items-start gap-8 lg:grid-cols-[360px_1fr]">
+      <div className="mt-7 grid grid-cols-1 items-start gap-8 lg:grid-cols-[360px_1fr]">
         {/* Left: Tactile Paddy-Green & Charcoal Phone Handset */}
         <div className="mx-auto w-full max-w-[360px] rounded-[28px] border-[4px] border-ink bg-ink p-4 shadow-card-hover">
           <div className="mx-auto mb-3 h-1.5 w-16 rounded-full bg-white/20" />
@@ -302,8 +316,8 @@ export default function IVRSimulator() {
           {/* Call Screen */}
           <div className="rounded-2xl border border-primary bg-primary p-4 text-white">
             <div className="flex items-center justify-between text-[11px] font-semibold text-white/80">
-              <span>{connected ? 'LIVE CALL' : 'READY'}</span>
-              <span className="font-mono">{connected ? formatTimer(callSeconds) : 'HARVQ IVR'}</span>
+              <span>{connected ? tx("LIVE CALL") : tx("READY")}</span>
+              <span className="font-mono">{connected ? formatTimer(callSeconds) : tx("HARVQ IVR")}</span>
             </div>
 
             {!connected ? (
@@ -318,7 +332,7 @@ export default function IVRSimulator() {
                   onChange={(e) => setMobileNumber(e.target.value)}
                   placeholder="9876543211"
                 />
-                {error && <p className="rounded bg-danger/90 px-2.5 py-1.5 text-[12px] text-white">{error}</p>}
+                {error && <p className="rounded bg-danger/90 px-2.5 py-1.5 text-[12px] text-white">{tx(error)}</p>}
                 <button type="submit" className="btn w-full bg-accent-bright text-ink hover:bg-accent-light">
                   <Phone className="h-4 w-4" aria-hidden="true" />
                   <span>{t('ivrSimulator.startCall')}</span>
@@ -329,10 +343,13 @@ export default function IVRSimulator() {
                 <div className="rounded-lg bg-white/10 p-3">
                   <p className="text-[11px] uppercase tracking-wider text-accent-light">{farmer?.name}</p>
                   <p className="mt-1 min-h-[56px] text-[13px] leading-snug text-white">
-                    {promptText || 'Connecting...'}
+                    {promptText || tx("Connecting...")}
                   </p>
                 </div>
 
+                {step === 'enter_bags' && (
+                  <p className="mt-2 font-mono text-h2 text-primary" aria-live="polite">{flowData.bags || '_'} #</p>
+                )}
                 {step === 'booking_confirmed' && flowData.booking && (
                   <div className="rounded-lg bg-accent-light px-3 py-2 text-center font-mono text-[14px] font-bold text-ink">
                     {flowData.booking.token}
@@ -346,7 +363,7 @@ export default function IVRSimulator() {
                     className="inline-flex items-center justify-center gap-1 rounded-lg bg-white/15 px-2 py-2 text-[11px] font-bold text-white hover:bg-white/25"
                   >
                     {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
-                    <span>{muted ? 'Muted' : 'Voice'}</span>
+                    <span>{muted ? tx("Muted") : tx("Voice")}</span>
                   </button>
                   <button
                     type="button"
@@ -354,7 +371,7 @@ export default function IVRSimulator() {
                     className="inline-flex items-center justify-center gap-1 rounded-lg bg-white/15 px-2 py-2 text-[11px] font-bold text-white hover:bg-white/25"
                   >
                     <CornerUpLeft className="h-3.5 w-3.5" />
-                    <span>Back</span>
+                    <span>{tx("Back")}</span>
                   </button>
                   <button
                     type="button"
@@ -362,7 +379,7 @@ export default function IVRSimulator() {
                     className="inline-flex items-center justify-center gap-1 rounded-lg bg-white/15 px-2 py-2 text-[11px] font-bold text-white hover:bg-white/25"
                   >
                     <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Replay</span>
+                    <span>{tx("Replay")}</span>
                   </button>
                 </div>
 
@@ -390,8 +407,8 @@ export default function IVRSimulator() {
           <div className="card">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-h3">Voice Language</h2>
-                <p className="text-small text-muted">Pre-verified IVR prompts with Bhashini TTS playback.</p>
+                <h2 className="text-h3">{tx("Voice Language")}</h2>
+                <p className="text-small text-muted">{tx("Pre-verified IVR prompts with Bhashini TTS playback.")}</p>
               </div>
               <ThemedSelect
                 value={lang}
@@ -403,10 +420,10 @@ export default function IVRSimulator() {
           </div>
 
           <div className="card">
-            <h2 className="text-h3">Active Step Options</h2>
+            <h2 className="text-h3">{tx("Active Step Options")}</h2>
             {!connected ? (
               <p className="mt-2 text-p2 text-muted">
-                Enter a registered 10-digit mobile number (try <span className="font-mono font-semibold text-ink">9876543211</span>) and press Start Call to browse the voice menu via keypad.
+                {tx("Enter a registered 10-digit mobile number (try")}{' '}<span className="font-mono font-semibold text-ink">9876543211</span>{tx(") and press Start Call to browse the voice menu via keypad.")}
               </p>
             ) : options.length > 0 ? (
               <ul className="mt-3 space-y-2">
@@ -416,25 +433,23 @@ export default function IVRSimulator() {
                       <span className="mr-2 inline-flex h-6 w-6 items-center justify-center rounded bg-primary font-mono text-xs font-bold text-white">
                         {o.key}
                       </span>
-                      <span className="font-semibold text-ink">{o.label}</span>
+                      <span className="font-semibold text-ink">{tx(o.label)}</span>
                     </span>
-                    <button type="button" onClick={() => handleKey(o.key)} className="btn-outline px-2.5 py-1 text-[12px]">
-                      Press {o.key}
-                    </button>
+                    <button type="button" onClick={() => handleKey(o.key)} className="btn-outline px-2.5 py-1 text-[12px]">{tx("Press {p0}", { p0: o.key })}</button>
                   </li>
                 ))}
               </ul>
             ) : (
               <p className="mt-2 text-p2 text-muted">
-                Current step: <span className="font-mono font-semibold text-primary">{step}</span>. Use the handset keypad (or press 1–5) to navigate.
+                {tx("Current step:")}{' '}<span className="font-mono font-semibold text-primary">{step}</span>{tx(". Use the handset keypad (or press 1–5) to navigate.")}
               </p>
             )}
           </div>
 
           <div className="card">
-            <h2 className="text-h3">Live Call Transcript</h2>
+            <h2 className="text-h3">{tx("Live Call Transcript")}</h2>
             {captionLog.length === 0 ? (
-              <p className="mt-2 text-p2 text-muted">Spoken prompts and dynamic centre/slot readouts appear here.</p>
+              <p className="mt-2 text-p2 text-muted">{tx("Spoken prompts and dynamic centre/slot readouts appear here.")}</p>
             ) : (
               <ul className="mt-3 max-h-64 space-y-2 overflow-y-auto pr-1 text-p2">
                 {captionLog.map((line, i) => (

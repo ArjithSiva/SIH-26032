@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { Clock, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 export default function KioskDisplay() {
   const { centreCode } = useParams();
@@ -73,11 +74,11 @@ export default function KioskDisplay() {
             {t('kiosk.liveBoard')} · {centreCode}
           </p>
           <h1 className="mt-1 text-[28px] font-bold leading-tight text-white md:text-[36px]">
-            {data?.centre?.name || centreCode}
+            {tx(data?.centre?.name) || centreCode}
           </h1>
           {data?.centre && (
             <p className="text-p2 text-white/85">
-              {data.centre.taluk}, {data.centre.district} · {data.centre.openingTime}–{data.centre.closingTime}
+              {tx(data.centre.taluk)}, {tx(data.centre.district)} · {data.centre.openingTime}–{data.centre.closingTime}
             </p>
           )}
         </div>
@@ -89,7 +90,7 @@ export default function KioskDisplay() {
           <button
             type="button"
             onClick={toggleFullscreen}
-            aria-label="Toggle fullscreen"
+            aria-label={tx("Toggle fullscreen")}
             className="rounded-lg border border-white/40 bg-white/10 p-2.5 text-white hover:bg-white/20"
           >
             {isFullscreen ? <Minimize2 className="h-5 w-5" aria-hidden="true" /> : <Maximize2 className="h-5 w-5" aria-hidden="true" />}
@@ -97,7 +98,7 @@ export default function KioskDisplay() {
           <button
             type="button"
             onClick={load}
-            aria-label="Refresh display"
+            aria-label={tx("Refresh display")}
             className="rounded-lg border border-white/40 bg-white/10 p-2.5 text-white hover:bg-white/20"
           >
             <RefreshCw className="h-5 w-5" aria-hidden="true" />
@@ -107,7 +108,7 @@ export default function KioskDisplay() {
 
       {error && (
         <div className="mt-5 rounded-lg border-2 border-danger bg-danger-light p-4 text-p1-strong text-danger">
-          {error}
+          {tx(error)}
         </div>
       )}
 
@@ -115,26 +116,26 @@ export default function KioskDisplay() {
       {data?.summary && (
         <div className="mt-5 grid grid-cols-2 gap-4 md:grid-cols-4">
           <div className="card text-center">
-            <p className="text-small-strong uppercase text-muted">Total Booked</p>
+            <p className="text-small-strong uppercase text-muted">{tx("Total Booked")}</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-primary">{data.summary.totalBooked}</p>
           </div>
           <div className="card text-center">
-            <p className="text-small-strong uppercase text-muted">Now Serving</p>
+            <p className="text-small-strong uppercase text-muted">{tx("Now Serving")}</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-accent">{data.summary.processing}</p>
           </div>
           <div className="card text-center">
-            <p className="text-small-strong uppercase text-muted">Waiting</p>
+            <p className="text-small-strong uppercase text-muted">{tx("Waiting")}</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-ink">{data.summary.waiting}</p>
           </div>
           <div className="card text-center">
-            <p className="text-small-strong uppercase text-muted">Completed</p>
+            <p className="text-small-strong uppercase text-muted">{tx("Completed")}</p>
             <p className="mt-1 font-mono text-[38px] font-bold leading-none text-primary">{data.summary.completed}</p>
           </div>
         </div>
       )}
 
       {/* Main Split: Now Serving + Next Up */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-2" aria-live="polite">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2" aria-live="polite">
         <section className="rounded-lg border-2 border-accent bg-surface p-6 shadow-card">
           <h2 className="text-[20px] font-bold uppercase tracking-wider text-accent">
             {t('kiosk.nowServing')}
@@ -146,13 +147,13 @@ export default function KioskDisplay() {
                   <p className="font-mono text-[26px] font-bold text-primary md:text-[32px]">{b.token}</p>
                   <p className="mt-1 flex items-center gap-2 text-p1 font-semibold text-ink">
                     <Clock className="h-4 w-4 text-accent" aria-hidden="true" />
-                    <span>{b.startTime}–{b.endTime} · {b.crop || 'Grain'}</span>
+                    <span>{b.startTime}–{b.endTime} · {tx(b.crop) || tx("Grain")}</span>
                   </p>
                 </div>
               ))}
             </div>
           ) : (
-            <p className="mt-6 text-center text-p1 text-muted">No token actively called yet.</p>
+            <p className="mt-6 text-center text-p1 text-muted">{tx("No token actively called yet.")}</p>
           )}
         </section>
 
@@ -177,7 +178,7 @@ export default function KioskDisplay() {
               ))}
             </ul>
           ) : (
-            <p className="mt-6 text-center text-p1 text-muted">No waiting tokens in queue.</p>
+            <p className="mt-6 text-center text-p1 text-muted">{tx("No waiting tokens in queue.")}</p>
           )}
         </section>
       </div>

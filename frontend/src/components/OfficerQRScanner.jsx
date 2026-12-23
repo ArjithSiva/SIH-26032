@@ -3,6 +3,7 @@ import { Html5Qrcode } from 'html5-qrcode';
 import { Camera, CheckCircle2, Keyboard, X } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 function extractTokenFromScan(rawText) {
   const s = String(rawText || '').trim();
@@ -153,7 +154,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close scanner"
+            aria-label={tx("Close scanner")}
             className="rounded p-1 text-white/85 hover:bg-white/15 hover:text-white"
           >
             <X className="h-4 w-4" aria-hidden="true" />
@@ -190,7 +191,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
                 setScannedToken('');
                 setManualToken(e.target.value);
               }}
-              placeholder="e.g. TNJ-001-20261220-PADDY-S1-Q01"
+              placeholder={`${tx("e.g.")} TNJ-001-20261220-PADDY-S1-Q01`}
               className="field-input font-mono text-small"
             />
           </div>
@@ -201,7 +202,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
                 <div className="space-y-2">
                   <p className="font-mono text-small-strong text-primary">{matchedBooking.token}</p>
                   <p className="text-small text-ink">
-                    {matchedBooking.farmer?.name || 'Farmer'} · {matchedBooking.startTime}–{matchedBooking.endTime}
+                    {matchedBooking.farmer?.name || tx("Farmer")} · {matchedBooking.startTime}–{matchedBooking.endTime}
                   </p>
                   <button
                     type="button"
@@ -210,17 +211,17 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
                     className="btn-primary w-full disabled:opacity-60"
                   >
                     {matchedBooking.procurementStage !== 'booked'
-                      ? 'Already Checked In'
+                      ? tx("Already Checked In")
                       : busy
-                      ? 'Checking in...'
+                      ? tx("Checking in...")
                       : t('officerScanner.checkInNow')}
                   </button>
                 </div>
               ) : resolving ? (
-                <p className="text-small text-muted">Looking up token...</p>
+                <p className="text-small text-muted">{tx("Looking up token...")}</p>
               ) : (
                 <p className="text-small text-danger">
-                  {resolveError || 'No booking found for this token on the selected date.'}
+                  {resolveError || tx("No booking found for this token on the selected date.")}
                 </p>
               )}
             </div>

@@ -1,13 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import MapButton from './MapButton.jsx';
+import { tx } from '../i18n/runtime.js';
 
 /**
  * `centres` - full list of candidate centres ({_id, name, district, taluk, village}).
  * `selectedIds` - array of centre _ids currently chosen.
  * `onChange(nextIds)` - called with the updated array whenever a centre is added/removed.
  */
-export default function CentreMultiSelect({ centres, selectedIds, onChange }) {
+export default function CentreMultiSelect({ centres, selectedIds, onChange, optional = false }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
 
@@ -49,7 +50,7 @@ export default function CentreMultiSelect({ centres, selectedIds, onChange }) {
               key={c._id}
               className="inline-flex items-center gap-2 rounded-full bg-primary-light px-3 py-1 text-p2 text-primary-dark"
             >
-              {c.name}
+              {tx(c.name)}
               <button
                 type="button"
                 onClick={() => remove(c._id)}
@@ -81,8 +82,8 @@ export default function CentreMultiSelect({ centres, selectedIds, onChange }) {
                 onClick={() => add(c)}
                 className="flex-1 px-3 py-2 text-left text-p2"
               >
-                <span className="font-medium">{c.name}</span>
-                <span className="text-muted"> · {c.village}, {c.taluk}, {c.district}</span>
+                <span className="font-medium">{tx(c.name)}</span>
+                <span className="text-muted"> · {tx(c.village)}, {tx(c.taluk)}, {tx(c.district)}</span>
               </button>
               <div className="pr-2"><MapButton centre={c} label={t('common.viewOnMap')} /></div>
             </li>
@@ -90,7 +91,7 @@ export default function CentreMultiSelect({ centres, selectedIds, onChange }) {
         </ul>
       )}
 
-      {selectedCentres.length === 0 && (
+      {!optional && selectedCentres.length === 0 && (
         <p className="mt-2 text-small text-danger">{t('common.centreMultiSelect.chooseAtLeastOne')}</p>
       )}
     </div>

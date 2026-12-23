@@ -1,5 +1,7 @@
 import { useId } from 'react';
 import { Minus, Plus } from 'lucide-react';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 /**
  * HarvQ-themed number stepper - replaces every native <input type="number">
@@ -26,6 +28,7 @@ export default function ThemedNumberInput({
   allowDecimal,
   ...rest
 }) {
+  useLanguage();
   const autoId = useId();
   const inputId = id || autoId;
   const decimals = allowDecimal ?? !Number.isInteger(step);
@@ -68,11 +71,11 @@ export default function ThemedNumberInput({
 
   return (
     <div className={className}>
-      {label && <label htmlFor={inputId} className="field-label">{label}</label>}
+      {label && <label htmlFor={inputId} className="field-label">{tx(label)}</label>}
       <div
         className={`flex items-stretch overflow-hidden rounded border-[1.5px] border-border-strong bg-white transition-colors focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/20 ${disabled ? 'bg-surface-alt' : ''}`}
       >
-        <button type="button" className={`${stepBtn} border-r border-border-strong`} onClick={() => bump(-1)} disabled={disabled || atMin} aria-label="Decrease" tabIndex={-1}>
+        <button type="button" className={`${stepBtn} border-r border-border-strong`} onClick={() => bump(-1)} disabled={disabled || atMin} aria-label={tx("Decrease")} tabIndex={-1}>
           <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
         <input
@@ -90,8 +93,8 @@ export default function ThemedNumberInput({
           required={required}
           className={`min-w-0 flex-1 bg-transparent px-3 text-center font-mono text-p1 font-semibold text-ink placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:outline-none disabled:text-muted ${inputClassName}`}
         />
-        {unit && <span className="grid place-items-center border-l border-border bg-surface-alt px-2.5 text-small-strong text-muted">{unit}</span>}
-        <button type="button" className={`${stepBtn} border-l border-border-strong`} onClick={() => bump(1)} disabled={disabled || atMax} aria-label="Increase" tabIndex={-1}>
+        {unit && <span className="grid place-items-center border-l border-border bg-surface-alt px-2.5 text-small-strong text-muted">{tx(unit)}</span>}
+        <button type="button" className={`${stepBtn} border-l border-border-strong`} onClick={() => bump(1)} disabled={disabled || atMax} aria-label={tx("Increase")} tabIndex={-1}>
           <Plus className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>

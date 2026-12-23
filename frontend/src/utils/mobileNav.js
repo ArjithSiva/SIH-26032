@@ -6,8 +6,8 @@ export function getBottomNavTabs(role, { appMode = false } = {}) {
   if (role === 'farmer') {
     return [
       { to: '/farmer/home', label: 'Home', icon: 'home' },
-      { to: '/farmer/book', label: 'Book Slot', icon: 'calendar' },
-      { to: '/centres/map', label: 'DPC Map', icon: 'map' },
+      { to: '/farmer/book', label: 'Book Slot', icon: 'calendar', also: '/farmer/bookings' },
+      { to: '/farmer/payments', label: 'Payments', icon: 'wallet' },
       { to: '/farmer/ai', label: 'Kisan AI', icon: 'sparkles' },
       { to: '/farmer/profile', label: 'Profile', icon: 'user' },
     ];
@@ -42,5 +42,6 @@ export function getBottomNavTabs(role, { appMode = false } = {}) {
 
 export function shouldShowBottomNav(pathname) {
   if (!pathname) return true;
-  return !pathname.startsWith('/kiosk/');
+  // Staff panels draw their own bottom tabs.
+  return !pathname.startsWith('/kiosk/') && pathname !== '/admin' && pathname !== '/officer/dashboard';
 }

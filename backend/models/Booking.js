@@ -20,7 +20,7 @@ const bookingSchema = new mongoose.Schema(
     startTime: { type: String, required: true },
     endTime: { type: String, required: true },
 
-    channel: { type: String, enum: ['web', 'ivr'], default: 'web' },
+    channel: { type: String, enum: ['web', 'ivr', 'walk_in'], default: 'web' },
 
     // Queue position bookkeeping. queuePosition is recalculated among
     // bookings in the same slot whenever the queue advances.

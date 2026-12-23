@@ -1,4 +1,5 @@
 const Complaint = require('../models/Complaint');
+const { logAudit } = require('../utils/audit');
 const { storeFile } = require('../lib/fileStore');
 
 // POST /api/complaints  { farmerId, centreId, bookingId?, category, message } + attachments[] (multipart)
@@ -91,6 +92,8 @@ async function updateComplaint(req, res) {
 
     const complaint = await Complaint.findByIdAndUpdate(req.params.id, update, { new: true });
     if (!complaint) return res.status(404).json({ message: 'Complaint not found' });
+    const changed = status ? `marked ${status.replace('_', ' ')}` : 'note updated';
+    await logAudit(req, { action: 'complaint.updated', entity: 'Complaint', entityId: complaint._id, summary: `Complaint ${changed}` });
     res.json(complaint);
   } catch (err) {
     res.status(500).json({ message: 'Could not update complaint', error: err.message });

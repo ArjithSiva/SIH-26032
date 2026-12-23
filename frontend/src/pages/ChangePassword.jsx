@@ -3,6 +3,7 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import api from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 export default function ChangePassword() {
   const { session, login } = useAuth();
@@ -36,7 +37,7 @@ export default function ChangePassword() {
 
   const field = (key, label, autoComplete) => (
     <div>
-      <label className="field-label" htmlFor={key}>{label}</label>
+      <label className="field-label" htmlFor={key}>{tx(label)}</label>
       <input
         id={key}
         type="password"
@@ -59,7 +60,7 @@ export default function ChangePassword() {
         {field('currentPassword', t('changePassword.current'), 'current-password')}
         {field('newPassword', t('changePassword.new'), 'new-password')}
         {field('confirm', t('changePassword.confirm'), 'new-password')}
-        {error && <p className="text-p2 text-danger">{error}</p>}
+        {error && <p className="text-p2 text-danger">{tx(error)}</p>}
         <button type="submit" disabled={busy} className="btn-primary w-full">
           {busy ? t('common.saving') : t('changePassword.submit')}
         </button>

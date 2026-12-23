@@ -16,6 +16,7 @@ const {
 } = require('../services/aiService');
 const { uploadBuffer } = require('../services/cloudinaryService');
 const { findNearestCentres } = require('../utils/nearestCentres');
+const { translate } = require('../services/bhashiniService');
 
 const router = express.Router();
 
@@ -374,6 +375,31 @@ router.get('/insights', requireAuth(), async (req, res) => {
 
 // 7) HarvQ Kisan Assistant (model picked from the registry)
 // Grounded with official crop catalog, farmer's nearest eligible centres, and active booking.
+// Bhashini first; an AI model when it is unavailable.
+const LANGUAGE_NAMES = new Intl.DisplayNames(['en'], { type: 'language' });
+
+router.post('/translate', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
+  const text = String(req.body?.text || '').slice(0, 3000);
+  const target = String(req.body?.target || '');
+  if (!text || !/^[a-z]{2,3}$/.test(target)) return res.status(400).json({ message: 'text and target are required' });
+  try {
+    if (text.length <= 2000) {
+      const first = await translate(text, target, target === 'en' ? 'ta' : 'en');
+      if (first.provider === 'bhashini') return res.json({ translatedText: first.translatedText });
+    }
+    const result = await runTask({
+      task: 'tamil',
+      systemPrompt: `Translate the user's message into ${LANGUAGE_NAMES.of(target)}. Keep the Markdown formatting and all numbers. Reply with the translation only.`,
+      messages: [{ role: 'user', content: text }],
+      temperature: 0.1,
+      maxTokens: 2048,
+    });
+    return res.json({ translatedText: result.text });
+  } catch (err) {
+    return res.status(err.status || 500).json({ message: err.status ? err.message : 'Translation failed' });
+  }
+});
+
 router.post('/assistant', requireAuth(['farmer', 'officer', 'admin']), async (req, res) => {
   try {
     const { message, lang = 'en', pincode } = req.body || {};

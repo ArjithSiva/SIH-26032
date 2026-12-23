@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import enDict from '../locales/en.json';
 import { interpolateTemplate } from '../utils/i18nInterpolate.js';
+import { onTranslations, setRuntimeLanguage, tx } from '../i18n/runtime.js';
 
 // English is bundled eagerly as the instant zero-flash fallback.
 // The 22 Eighth-Schedule locales are lazy-loaded on demand into separate
@@ -81,10 +82,18 @@ export function LanguageProvider({ children }) {
     }
   }, []);
 
+  // Re-render when the server sends translations for text seen on screen.
+  useEffect(() => onTranslations(() => setLoadedVersion((v) => v + 1)), []);
+
+  // Set during render so that tx() in the children below already sees the language.
+  setRuntimeLanguage(lang, DICTIONARIES[lang]);
+
   const t = useMemo(() => {
     const dict = DICTIONARIES[lang] || DICTIONARIES.en;
     return (key, params) => {
-      const template = dict[key] ?? DICTIONARIES.en[key] ?? key;
+      const english = DICTIONARIES.en[key];
+      // Not in the locale file yet: translate the English on the fly.
+      const template = lang !== 'en' && english && (!dict[key] || dict[key] === english) ? tx(english) : (dict[key] ?? english ?? key);
       return interpolateTemplate(template, params);
     };
     // loadedVersion triggers recompute once a lazy locale chunk resolves.

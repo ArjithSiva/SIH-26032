@@ -1,4 +1,5 @@
 const { Resend } = require('resend');
+const { noteError, noteOk } = require('../utils/serviceStatus');
 
 let resendClient = null;
 
@@ -63,11 +64,14 @@ async function sendEmail({ to, subject, html }) {
     });
     if (error) {
       console.warn('[mail] Resend error:', error.message);
+      await noteError('email', error);
       return { sent: false, reason: error.message };
     }
+    await noteOk('email');
     return { sent: true, id: data?.id || null };
   } catch (err) {
     console.warn('[mail] Send failed:', err.message);
+    await noteError('email', err);
     return { sent: false, reason: err.message };
   }
 }

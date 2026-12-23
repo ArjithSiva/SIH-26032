@@ -1,6 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import ThemedSelect from './ThemedSelect.jsx';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTHS = [
@@ -60,6 +62,7 @@ export default function ThemedDatePicker({
   name,
   ariaLabel,
 }) {
+  useLanguage();
   const selected = parseISO(value);
   const minDate = parseISO(min);
   const maxDate = parseISO(max);
@@ -176,7 +179,7 @@ export default function ThemedDatePicker({
         <button
           type="button"
           disabled={disabled}
-          aria-label="Toggle calendar"
+          aria-label={tx("Toggle calendar")}
           aria-expanded={open}
           onClick={() => !disabled && setOpen((v) => !v)}
           className="absolute right-2 rounded p-1.5 text-primary transition-colors hover:bg-primary-light"
@@ -195,7 +198,7 @@ export default function ThemedDatePicker({
               type="button"
               onClick={() => setViewDate(new Date(year, month - 1, 1))}
               className="rounded border border-border-strong bg-paper p-1.5 text-ink hover:border-primary hover:bg-primary-light hover:text-primary"
-              aria-label="Previous month"
+              aria-label={tx("Previous month")}
             >
               <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -221,7 +224,7 @@ export default function ThemedDatePicker({
               type="button"
               onClick={() => setViewDate(new Date(year, month + 1, 1))}
               className="rounded border border-border-strong bg-paper p-1.5 text-ink hover:border-primary hover:bg-primary-light hover:text-primary"
-              aria-label="Next month"
+              aria-label={tx("Next month")}
             >
               <ChevronRight className="h-4 w-4" aria-hidden="true" />
             </button>
@@ -267,7 +270,7 @@ export default function ThemedDatePicker({
             })}
           </div>
           <p className="mt-2 border-t border-border pt-2 text-[11px] text-muted">
-            Type <span className="font-mono font-semibold text-ink">DD/MM/YYYY</span> or pick from calendar.
+            {tx("Type")}{' '}<span className="font-mono font-semibold text-ink">{tx("DD/MM/YYYY")}</span>{' '}{tx("or pick from calendar.")}
           </p>
         </div>
       )}

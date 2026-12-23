@@ -18,11 +18,12 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { usePWA } from '../context/PWAContext.jsx';
 import ThemedSelect from '../components/ThemedSelect.jsx';
-import BackButton from '../components/BackButton.jsx';
 import ThemedNumberInput from '../components/ThemedNumberInput.jsx';
 import { TN_DISTRICTS, districtFromProfile } from '../utils/districts.js';
+import AiReply from '../components/AiReply.jsx';
 import KisanAssistantPanel from '../components/KisanAssistantPanel.jsx';
 import { MotionDiv, sectionMotion } from '../components/motion.js';
+import { tx } from '../i18n/runtime.js';
 
 const TABS = [
   { id: 'crops', labelKey: 'agriAi.tab.crops', icon: Sprout },
@@ -349,7 +350,6 @@ export default function AgriAI() {
 
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
-      <BackButton fallbackTo="/farmer/home" label={t('nav.dashboard')} className="mb-4" />
 
       <div className="flex flex-col justify-between gap-4 border-b border-border pb-5 md:flex-row md:items-end">
         <div>
@@ -360,7 +360,7 @@ export default function AgriAI() {
           <p className="mt-1 max-w-2xl text-p2 text-muted">{t('agriAi.subtitle')}</p>
         </div>
         <div className="w-full md:w-64">
-          <label className="mb-1 block text-small-strong text-muted">District</label>
+          <label className="mb-1 block text-small-strong text-muted">{tx("District")}</label>
           <ThemedSelect
             value={needsDistrict ? '' : district}
             searchable
@@ -369,11 +369,11 @@ export default function AgriAI() {
               setForecast(null);
             }}
             options={TN_DISTRICTS.map((d) => ({ value: d, label: d }))}
-            placeholder="Select district"
+            placeholder={tx("Select district")}
           />
           {needsDistrict && (
             <p className="mt-1 text-small text-accent">
-              Choose your district, or <Link to="/farmer/profile" className="font-bold">add it to your profile</Link>.
+              {tx("Choose your district, or")}{' '}<Link to="/farmer/profile" className="font-bold">{tx("add it to your profile")}</Link>.
             </p>
           )}
         </div>
@@ -382,7 +382,7 @@ export default function AgriAI() {
       {!online && (
         <div className="mt-4 flex items-center gap-2 rounded-lg border border-accent bg-accent-light px-4 py-2.5 text-small-strong text-accent">
           <WifiOff className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span>{t('pwa.needsInternet')} — AI and live weather tools require an internet connection.</span>
+          <span>{tx("{p0} — AI and live weather tools require an internet connection.", { p0: t('pwa.needsInternet') })}</span>
         </div>
       )}
 
@@ -397,7 +397,7 @@ export default function AgriAI() {
       </div>
 
       {/* Tab Strip */}
-      <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-3" role="tablist" aria-label="Agri AI tools">
+      <div className="mt-6 flex flex-wrap gap-2 border-b border-border pb-3" role="tablist" aria-label={tx("Agri AI tools")}>
         {TABS.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -421,21 +421,21 @@ export default function AgriAI() {
         })}
       </div>
 
-      <MotionDiv key={activeTab} className="mt-6" {...sectionMotion}>
+      <MotionDiv key={activeTab} className="animate-enter mt-6" {...sectionMotion}>
         {/* TAB 1: Crop & Variety Recommender */}
         {activeTab === 'crops' && (
           <div className="space-y-5">
-            <div className="card grid gap-4 md:grid-cols-4">
+            <div className="card grid grid-cols-1 gap-4 md:grid-cols-4">
               <div>
-                <label className="mb-1 block text-small-strong text-muted">Season</label>
+                <label className="mb-1 block text-small-strong text-muted">{tx("Season")}</label>
                 <ThemedSelect value={season} onChange={setSeason} options={SEASONS} />
               </div>
               <div>
-                <label className="mb-1 block text-small-strong text-muted">Soil Type</label>
+                <label className="mb-1 block text-small-strong text-muted">{tx("Soil Type")}</label>
                 <ThemedSelect value={soilType} onChange={setSoilType} options={SOILS} />
               </div>
               <div>
-                <label className="mb-1 block text-small-strong text-muted">Water Availability</label>
+                <label className="mb-1 block text-small-strong text-muted">{tx("Water Availability")}</label>
                 <ThemedSelect value={waterLevel} onChange={setWaterLevel} options={WATER} />
               </div>
               <div className="flex items-end">
@@ -446,7 +446,7 @@ export default function AgriAI() {
                   className="btn-primary w-full disabled:opacity-60"
                 >
                   <Sprout className="h-4 w-4" aria-hidden="true" />
-                  <span>{recLoading ? 'Analyzing...' : !online ? t('pwa.needsInternet') : 'Get Recommendations'}</span>
+                  <span>{recLoading ? tx("Analyzing...") : !online ? t('pwa.needsInternet') : tx("Get Recommendations")}</span>
                 </button>
               </div>
             </div>
@@ -455,7 +455,7 @@ export default function AgriAI() {
               <div className="card flex items-center justify-between gap-3 border-danger bg-danger-light text-danger">
                 <p className="text-p2 font-medium">{recError}</p>
                 <button type="button" onClick={runCropRecommender} className="btn-outline px-3 py-1.5 text-small">
-                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" /> Retry
+                  <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />{' '}{tx("Retry")}
                 </button>
               </div>
             )}
@@ -464,33 +464,29 @@ export default function AgriAI() {
               <div className="space-y-5">
                 <div className="card">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-h3">AI Agronomist Summary ({recResult.season?.name})</h2>
+                    <h2 className="text-h3">{tx("AI Agronomist Summary ({p0})", { p0: tx(recResult.season?.name) })}</h2>
                     <span className="badge bg-primary-light font-mono text-[11px] text-primary">
                       {recResult.meta?.provider} · {recResult.meta?.model}
                     </span>
                   </div>
-                  <p className="mt-3 whitespace-pre-line text-p2 text-ink">{recResult.aiSummary}</p>
+                  <div className="mt-3 text-p2 text-ink"><AiReply text={recResult.aiSummary || ''} /></div>
                 </div>
 
-                <div className="grid gap-4 md:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   {(recResult.recommendations || []).slice(0, 6).map((c) => (
                     <div key={c.crop} className="card card-hover">
                       <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-h3 text-ink">{c.crop}</h3>
-                        <span className="badge bg-accent-light font-mono text-accent">Score {c.score}</span>
+                        <h3 className="text-h3 text-ink">{tx(c.crop)}</h3>
+                        <span className="badge bg-accent-light font-mono text-accent">{tx("Score {p0}", { p0: c.score })}</span>
                       </div>
-                      <p className="mt-1 text-small text-muted">
-                        {c.category} · {c.durationDays} days · ~{c.avgBagsPerAcre} bags/acre
-                      </p>
+                      <p className="mt-1 text-small text-muted">{tx("{p0} · {p1} days · ~{p2} bags/acre", { p0: c.category, p1: c.durationDays, p2: c.avgBagsPerAcre })}</p>
                       <p className="mt-2 text-small font-semibold text-ink">
-                        Varieties: {c.varieties?.slice(0, 3).join(', ')}
+                        {tx("Varieties:")}{' '}{c.varieties?.slice(0, 3).join(', ')}
                       </p>
                       {c.officialMsp ? (
-                        <p className="mt-2 rounded bg-primary-light px-2.5 py-1.5 text-small-strong text-primary">
-                          Official MSP: ₹{c.officialMsp.ratePerUnit}/{c.officialMsp.unit} · {c.nearbyDpcCount} DPC(s) in {district}
-                        </p>
+                        <p className="mt-2 rounded bg-primary-light px-2.5 py-1.5 text-small-strong text-primary">{tx("Official MSP: ₹{p0}/{p1} · {p2} DPC(s) in {p3}", { p0: c.officialMsp.ratePerUnit, p1: c.officialMsp.unit, p2: c.nearbyDpcCount, p3: tx(district) })}</p>
                       ) : (
-                        <p className="mt-2 text-small text-muted">Not currently listed under Admin DPC MSP</p>
+                        <p className="mt-2 text-small text-muted">{tx("Not currently listed under Admin DPC MSP")}</p>
                       )}
                     </div>
                   ))}
@@ -504,10 +500,10 @@ export default function AgriAI() {
         {activeTab === 'weather' && (
           <div className="space-y-5">
             <div className="card">
-              <h2 className="text-h3">Yield &amp; Official MSP Payout Estimator</h2>
-              <div className="mt-4 grid gap-4 sm:grid-cols-3">
+              <h2 className="text-h3">{tx("Yield & Official MSP Payout Estimator")}</h2>
+              <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-small-strong text-muted">Crop</label>
+                  <label className="mb-1 block text-small-strong text-muted">{tx("Crop")}</label>
                   <ThemedSelect
                     value={estCrop}
                     onChange={setEstCrop}
@@ -515,7 +511,7 @@ export default function AgriAI() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-small-strong text-muted">Cultivated Area (Acres)</label>
+                  <label className="mb-1 block text-small-strong text-muted">{tx("Cultivated Area (Acres)")}</label>
                   <ThemedNumberInput
                     min={0.5}
                     step={0.5}
@@ -526,10 +522,10 @@ export default function AgriAI() {
                   />
                 </div>
                 <div className="rounded-lg border border-border bg-primary-light p-3">
-                  <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Estimated Yield &amp; Payout</p>
-                  <p className="mt-1 font-mono text-[22px] font-bold text-primary">{estBags} bags</p>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{tx("Estimated Yield & Payout")}</p>
+                  <p className="mt-1 font-mono text-[22px] font-bold text-primary">{tx("{p0} bags", { p0: estBags })}</p>
                   <p className="text-small text-muted">
-                    {estRate ? `≈ ₹${(estBags * estRate).toLocaleString('en-IN')} at ₹${estRate}/bag MSP` : 'No DPC MSP rate set'}
+                    {estRate ? tx("≈ ₹{p0} at ₹{p1}/bag MSP", { p0: (estBags * estRate).toLocaleString('en-IN'), p1: estRate }) : tx("No DPC MSP rate set")}
                   </p>
                 </div>
               </div>
@@ -538,11 +534,11 @@ export default function AgriAI() {
             <div className="card">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-h3">16-Day Rain Risk &amp; Harvest Drying Window ({district})</h2>
-                  <p className="text-small text-muted">Powered by live Open-Meteo forecast — align your HarvQ 30-day slot booking with dry days.</p>
+                  <h2 className="text-h3">{tx("16-Day Rain Risk & Harvest Drying Window ({p0})", { p0: tx(district) })}</h2>
+                  <p className="text-small text-muted">{tx("Powered by live Open-Meteo forecast — align your HarvQ 30-day slot booking with dry days.")}</p>
                 </div>
                 <button type="button" onClick={loadWeather} disabled={weatherLoading || !online} className="btn-outline px-3 py-1.5 text-small">
-                  <RefreshCw className={`h-3.5 w-3.5 ${weatherLoading ? 'animate-spin' : ''}`} aria-hidden="true" /> Refresh
+                  <RefreshCw className={`h-3.5 w-3.5 ${weatherLoading ? 'animate-spin' : ''}`} aria-hidden="true" />{' '}{tx("Refresh")}
                 </button>
               </div>
               {weatherError && <p className="mt-3 text-small text-danger">{weatherError}</p>}
@@ -561,14 +557,14 @@ export default function AgriAI() {
                     >
                       <p className="font-mono text-[11px] font-bold text-ink">{d.date.slice(5)}</p>
                       <p className="mt-1 font-mono text-small-strong text-ink">{Math.round(d.tempMax)}°C</p>
-                      <p className="text-[11px] text-muted">{d.rainMm.toFixed(1)} mm</p>
+                      <p className="text-[11px] text-muted">{tx("{p0} mm", { p0: d.rainMm.toFixed(1) })}</p>
                       <span className="mt-1 inline-block text-[10px] font-bold uppercase text-ink">{d.risk}</span>
                     </div>
                   ))}
                 </div>
               )}
               <div className="mt-4">
-                <Link to="/farmer/book" className="btn-primary">Book Dry-Day Slot in Calendar</Link>
+                <Link to="/farmer/book" className="btn-primary">{tx("Book Dry-Day Slot in Calendar")}</Link>
               </div>
             </div>
           </div>
@@ -576,12 +572,12 @@ export default function AgriAI() {
 
         {/* TAB 3: Crop Disease & Grain-Quality Vision Check */}
         {activeTab === 'vision' && (
-          <div className="grid gap-5 lg:grid-cols-[0.95fr_1.05fr]">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[0.95fr_1.05fr]">
             <div className="card space-y-4">
-              <h2 className="text-h3">Crop Photo &amp; Grain-Quality Check</h2>
-              <div className="grid gap-3 sm:grid-cols-2">
+              <h2 className="text-h3">{tx("Crop Photo & Grain-Quality Check")}</h2>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                 <div>
-                  <label className="mb-1 block text-small-strong text-muted">Inspection Mode</label>
+                  <label className="mb-1 block text-small-strong text-muted">{tx("Inspection Mode")}</label>
                   <ThemedSelect
                     value={visionMode}
                     onChange={setVisionMode}
@@ -592,7 +588,7 @@ export default function AgriAI() {
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-small-strong text-muted">Crop</label>
+                  <label className="mb-1 block text-small-strong text-muted">{tx("Crop")}</label>
                   <ThemedSelect
                     value={visionCrop}
                     onChange={setVisionCrop}
@@ -603,15 +599,15 @@ export default function AgriAI() {
 
               <label className="flex cursor-pointer flex-col items-center justify-center rounded-lg border-2 border-dashed border-border-strong bg-paper p-6 text-center hover:border-primary">
                 <Upload className="h-6 w-6 text-primary" aria-hidden="true" />
-                <span className="mt-2 text-p2-strong text-ink">Choose or capture a photo</span>
-                <span className="text-small text-muted">Automatically compressed to ≤ 1 MB JPEG before upload</span>
+                <span className="mt-2 text-p2-strong text-ink">{tx("Choose or capture a photo")}</span>
+                <span className="text-small text-muted">{tx("Automatically compressed to ≤ 1 MB JPEG before upload")}</span>
                 <input type="file" accept="image/*" capture="environment" onChange={handlePhotoSelected} className="sr-only" />
               </label>
 
               {visionImage && (
                 <img
                   src={visionImage.previewUrl}
-                  alt="Selected crop or grain sample"
+                  alt={tx("Selected crop or grain sample")}
                   className="max-h-64 w-full rounded-lg border border-border object-cover"
                 />
               )}
@@ -623,32 +619,30 @@ export default function AgriAI() {
                 className="btn-primary w-full disabled:opacity-60"
               >
                 <Camera className="h-4 w-4" aria-hidden="true" />
-                <span>{visionLoading ? 'Inspecting Photo...' : !online ? t('pwa.needsInternet') : 'Analyze Photo'}</span>
+                <span>{visionLoading ? tx("Inspecting Photo...") : !online ? t('pwa.needsInternet') : tx("Analyze Photo")}</span>
               </button>
 
               {visionError && <p className="text-small text-danger">{visionError}</p>}
             </div>
 
             <div className="card">
-              <h2 className="text-h3">Structured Inspection Report</h2>
+              <h2 className="text-h3">{tx("Structured Inspection Report")}</h2>
               {!visionResult ? (
                 <p className="mt-3 text-p2 text-muted">
-                  Upload a clear daylight photo of a leaf or harvested grain sample to receive a structured check.
+                  {tx("Upload a clear daylight photo of a leaf or harvested grain sample to receive a structured check.")}
                 </p>
               ) : (
                 <div className="mt-4 space-y-3 text-p2">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <p className="text-p1-strong text-ink">{visionResult.analysis?.likelyIssue}</p>
-                    <span className="badge bg-accent-light text-accent">
-                      Confidence: {visionResult.analysis?.confidence} · Severity: {visionResult.analysis?.severity}
-                    </span>
+                    <span className="badge bg-accent-light text-accent">{tx("Confidence: {p0} · Severity: {p1}", { p0: visionResult.analysis?.confidence, p1: visionResult.analysis?.severity })}</span>
                   </div>
                   <span className="badge bg-primary-light font-mono text-[11px] text-primary">
                     {visionResult.meta?.provider} · {visionResult.meta?.model}
                   </span>
                   {Array.isArray(visionResult.analysis?.observations) && (
                     <div>
-                      <h3 className="text-small-strong uppercase text-muted">Observations</h3>
+                      <h3 className="text-small-strong uppercase text-muted">{tx("Observations")}</h3>
                       <ul className="mt-1 list-disc space-y-1 pl-5">
                         {visionResult.analysis.observations.map((o, i) => <li key={i}>{o}</li>)}
                       </ul>
@@ -656,7 +650,7 @@ export default function AgriAI() {
                   )}
                   {Array.isArray(visionResult.analysis?.immediateSteps) && (
                     <div>
-                      <h3 className="text-small-strong uppercase text-muted">Recommended Steps</h3>
+                      <h3 className="text-small-strong uppercase text-muted">{tx("Recommended Steps")}</h3>
                       <ul className="mt-1 list-disc space-y-1 pl-5">
                         {visionResult.analysis.immediateSteps.map((s, i) => <li key={i}>{s}</li>)}
                       </ul>
@@ -664,7 +658,7 @@ export default function AgriAI() {
                   )}
                   {Array.isArray(visionResult.analysis?.procurementTips) && (
                     <div>
-                      <h3 className="text-small-strong uppercase text-muted">Pre-Procurement DPC Tips</h3>
+                      <h3 className="text-small-strong uppercase text-muted">{tx("Pre-Procurement DPC Tips")}</h3>
                       <ul className="mt-1 list-disc space-y-1 pl-5">
                         {visionResult.analysis.procurementTips.map((tip, i) => <li key={i}>{tip}</li>)}
                       </ul>
@@ -681,8 +675,8 @@ export default function AgriAI() {
           <div className="card space-y-4">
             <div className="flex items-center justify-between gap-2 border-b border-border pb-3">
               <div>
-                <h2 className="text-h3">Voice &amp; Chat Agri Assistant</h2>
-                <p className="text-small text-muted">Ask about moisture, drying, varieties, or your next HarvQ DPC slot in your selected language.</p>
+                <h2 className="text-h3">{tx("Voice & Chat Agri Assistant")}</h2>
+                <p className="text-small text-muted">{tx("Ask about moisture, drying, varieties, or your next HarvQ DPC slot in your selected language.")}</p>
               </div>
               <button
                 type="button"
@@ -691,14 +685,14 @@ export default function AgriAI() {
                 className={`btn ${recording ? 'bg-danger text-white' : 'btn-outline'} shrink-0`}
               >
                 {recording ? <MicOff className="h-4 w-4" aria-hidden="true" /> : <Mic className="h-4 w-4" aria-hidden="true" />}
-                <span>{recording ? 'Stop Recording' : 'Speak'}</span>
+                <span>{recording ? tx("Stop Recording") : tx("Speak")}</span>
               </button>
             </div>
 
             <div className="max-h-96 space-y-3 overflow-y-auto rounded-lg border border-border bg-paper p-4">
               {chatHistory.length === 0 && (
                 <p className="text-center text-p2 text-muted">
-                  Try asking: &quot;What moisture % should paddy have before bringing to a DPC?&quot;
+                  {tx("Try asking: \"What moisture % should paddy have before bringing to a DPC?\"")}
                 </p>
               )}
               {chatHistory.map((m, idx) => (
@@ -710,7 +704,7 @@ export default function AgriAI() {
                       : 'max-w-[90%] border border-border bg-surface text-ink'
                   }`}
                 >
-                  <p className="whitespace-pre-line">{m.content}</p>
+                  {m.role === 'user' ? <p className="whitespace-pre-line">{m.content}</p> : <AiReply text={m.content} />}
                   {m.meta && (
                     <p className="mt-1 font-mono text-[10px] text-muted">
                       {m.meta.provider} · {m.meta.model}
@@ -733,12 +727,12 @@ export default function AgriAI() {
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}
-                placeholder="Type your farming or booking question..."
+                placeholder={tx("Type your farming or booking question...")}
                 className="input flex-1"
               />
               <button type="submit" disabled={chatLoading || !online || !chatInput.trim()} className="btn-primary shrink-0 disabled:opacity-60">
                 <Send className="h-4 w-4" aria-hidden="true" />
-                <span>{chatLoading ? '...' : 'Send'}</span>
+                <span>{chatLoading ? '...' : tx("Send")}</span>
               </button>
             </form>
           </div>
@@ -749,41 +743,41 @@ export default function AgriAI() {
           <div className="space-y-5">
             {insightsError && <p className="text-small text-danger">{insightsError}</p>}
             {insightsLoading ? (
-              <div className="card text-p2 text-muted">Loading live procurement insights...</div>
+              <div className="card text-p2 text-muted">{tx("Loading live procurement insights...")}</div>
             ) : insights ? (
               <>
-                <div className="grid gap-4 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                   <div className="card">
-                    <p className="text-small-strong uppercase text-muted">Open DPC Centres ({district})</p>
+                    <p className="text-small-strong uppercase text-muted">{tx("Open DPC Centres ({p0})", { p0: tx(district) })}</p>
                     <p className="mt-1 text-[28px] font-bold text-primary">{insights.centreCount}</p>
                   </div>
                   <div className="card">
-                    <p className="text-small-strong uppercase text-muted">Active Queue Bookings</p>
+                    <p className="text-small-strong uppercase text-muted">{tx("Active Queue Bookings")}</p>
                     <p className="mt-1 text-[28px] font-bold text-ink">{insights.activeBookingsStatewide}</p>
                   </div>
                   <div className="card">
-                    <p className="text-small-strong uppercase text-muted">Avg. Processing Pace</p>
-                    <p className="mt-1 font-mono text-[24px] font-bold text-primary">~{insights.estMinutesPerFarmer} min/farmer</p>
+                    <p className="text-small-strong uppercase text-muted">{tx("Avg. Processing Pace")}</p>
+                    <p className="mt-1 font-mono text-[24px] font-bold text-primary">{tx("~{p0} min/farmer", { p0: insights.estMinutesPerFarmer })}</p>
                   </div>
                 </div>
 
                 <div className="card overflow-hidden p-0">
                   <div className="border-b border-border px-5 py-3">
-                    <h2 className="text-p1-strong text-ink">Official Admin MSP Baseline</h2>
+                    <h2 className="text-p1-strong text-ink">{tx("Official Admin MSP Baseline")}</h2>
                   </div>
                   <div className="overflow-x-auto">
                     <table className="w-full min-w-[460px] text-left text-p2">
                       <thead>
                         <tr className="border-b border-border bg-surface-alt/70 text-[12px] font-bold text-muted">
-                          <th className="px-4 py-2.5">Crop</th>
-                          <th className="px-4 py-2.5">Official MSP</th>
-                          <th className="px-4 py-2.5">Reference Note</th>
+                          <th className="px-4 py-2.5">{tx("Crop")}</th>
+                          <th className="px-4 py-2.5">{tx("Official MSP")}</th>
+                          <th className="px-4 py-2.5">{tx("Reference Note")}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-border">
                         {(insights.mspRates || []).map((r) => (
                           <tr key={r.crop}>
-                            <td className="px-4 py-3 font-semibold text-ink">{r.crop}</td>
+                            <td className="px-4 py-3 font-semibold text-ink">{tx(r.crop)}</td>
                             <td className="px-4 py-3 font-mono font-bold text-primary">₹{r.ratePerUnit}/{r.unit}</td>
                             <td className="px-4 py-3 text-small text-muted">{r.mandiReferenceNote}</td>
                           </tr>

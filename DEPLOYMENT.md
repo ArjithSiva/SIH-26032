@@ -286,3 +286,12 @@ built so each of these swaps is additive, not a rewrite —
 4. From `backend/` with the production `MONGODB_URI`: `npm run officers:credentials -- --confirm`. Hand out the CSV from `backend/credentials-export/`, then delete it.
 5. Refresh the AI model list once: `curl -H "Authorization: Bearer $CRON_SECRET" https://backend-pink-delta-50.vercel.app/api/cron/ai-models`
 6. To see the new app icon on a phone, remove the installed app and install it again.
+
+## Upgrading to the 2026-12-23 build
+
+1. Backend project env: check `BHASHINI_USER_ID` and `BHASHINI_API_KEY` are set. On-screen translation uses them; without them new text stays in English.
+2. Deploy the backend first (new `/api/i18n/translate`), then the frontend.
+3. Existing centres get capacity 5000 and minimum 1000 automatically. Change them in the admin System and Centre screens.
+4. Optional, to bake new interface text into the locale files: `npm run generate:translations` from `backend/`, then redeploy the frontend.
+5. Icons: remove and reinstall the installed app to see the plough logo.
+

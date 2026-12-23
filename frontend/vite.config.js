@@ -6,7 +6,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'prompt',
+      registerType: 'autoUpdate',
       strategies: 'generateSW',
       includeAssets: [
         'favicon.svg',
@@ -65,6 +65,11 @@ export default defineConfig({
         ],
       },
       workbox: {
+        cleanupOutdatedCaches: true,
+        skipWaiting: true,
+        clientsClaim: true,
+        // Reloads pages still running an older build when a new one activates.
+        importScripts: ['sw-force-reload.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
         globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js', '**/locale-*.js'],

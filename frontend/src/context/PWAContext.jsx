@@ -33,7 +33,15 @@ export function PWAProvider({ children }) {
   const {
     needRefresh: [needRefresh, setNeedRefresh],
     updateServiceWorker,
-  } = useRegisterSW();
+  } = useRegisterSW({
+    // An installed app can stay open for days, so look for a new build on return and hourly.
+    onRegisteredSW(_url, registration) {
+      if (!registration) return;
+      const check = () => { if (!document.hidden && navigator.onLine) registration.update().catch(() => {}); };
+      document.addEventListener('visibilitychange', check);
+      setInterval(check, 60 * 60 * 1000);
+    },
+  });
 
   useEffect(() => {
     const onOnline = () => setOnline(true);

@@ -1,5 +1,6 @@
 const Booking = require('../models/Booking');
 const CropRate = require('../models/CropRate');
+const { logAudit } = require('../utils/audit');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
 
@@ -33,6 +34,7 @@ async function updateStage(req, res) {
       });
     }
 
+    await logAudit(req, { action: 'procurement.stage', entity: 'Booking', entityId: booking._id, summary: `${booking.token} moved to ${stage.replace(/_/g, ' ')}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not update stage' });
@@ -66,6 +68,7 @@ async function recordQuantity(req, res) {
     booking.estimatedValue = Number((quantity * rate.ratePerUnit).toFixed(2));
     await booking.save();
 
+    await logAudit(req, { action: 'procurement.weighed', entity: 'Booking', entityId: booking._id, summary: `${booking.token}: ${booking.quantity} ${booking.unit} of ${booking.crop}` });
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not record quantity' });

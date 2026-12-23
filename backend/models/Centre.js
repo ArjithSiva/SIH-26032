@@ -36,6 +36,14 @@ const centreSchema = new mongoose.Schema(
       default: ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'],
     },
 
+    // Bags of produce the centre can hold. See utils/capacity.js.
+    inventoryCapacity: { type: Number, default: 5000, min: 0 },
+    stockDispatched: { type: Number, default: 0, min: 0 },
+    stockRevision: { type: Number, default: 0 },
+
+    // One-off dates the centre is shut (holiday, rain, stock full).
+    closures: [{ _id: false, date: { type: String, required: true }, reason: { type: String, trim: true, default: '' } }],
+
     // Bounds set by the Master/State admin that a centre's own officer
     // cannot exceed when editing their settings (openingTime/closingTime/
     // slotDurationMinutes/capacityPerSlot above). Enforced in
@@ -48,6 +56,7 @@ const centreSchema = new mongoose.Schema(
       maxSlotDurationMinutes: { type: Number, default: 120 },
       minCapacityPerSlot: { type: Number, default: 5 },
       maxCapacityPerSlot: { type: Number, default: 100 },
+      minInventoryCapacity: { type: Number, default: 1000, min: 0 },
     },
 
     // Procurement-season window, e.g. TNCSC's "DPC Opening/Closing Date" for

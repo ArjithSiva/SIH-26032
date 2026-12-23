@@ -1,5 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 function normalizeOption(opt) {
   if (typeof opt === 'string') return { value: opt, label: opt };
@@ -24,6 +26,7 @@ export default function ThemedSelect({
   name,
   ariaLabel,
 }) {
+  useLanguage();
   const normalized = useMemo(() => options.map(normalizeOption), [options]);
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -109,7 +112,7 @@ export default function ThemedSelect({
         className="field-input flex items-center justify-between gap-2 text-left"
       >
         <span className={selectedLabel ? 'truncate text-ink' : 'truncate text-muted'}>
-          {selectedLabel || placeholder}
+          {tx(selectedLabel) || placeholder}
         </span>
         <svg
           width="16"
@@ -133,7 +136,7 @@ export default function ThemedSelect({
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={allowCustom ? 'Search or type custom...' : 'Search...'}
+                placeholder={allowCustom ? tx("Search or type custom...") : tx("Search...")}
                 className="w-full rounded border border-border-strong bg-white px-2.5 py-1.5 text-p2 text-ink placeholder:text-muted focus:border-primary focus:outline-none"
               />
             </div>
@@ -164,7 +167,7 @@ export default function ThemedSelect({
                       : 'text-ink hover:bg-surface-alt'
                   }`}
                 >
-                  <span className="truncate">{opt.label}</span>
+                  <span className="truncate">{tx(opt.label)}</span>
                   {isSelected && <Check className="ml-2 h-4 w-4 shrink-0 text-primary" strokeWidth={2.5} aria-hidden="true" />}
                 </li>
               );
@@ -179,13 +182,11 @@ export default function ThemedSelect({
                   selectValue(query.trim());
                 }}
                 className="cursor-pointer border-t border-border bg-accent-light/50 px-3.5 py-2 text-p2 font-semibold text-accent hover:bg-accent-light"
-              >
-                Use "{query.trim()}"
-              </li>
+              >{tx("Use \"{p0}\"", { p0: query.trim() })}</li>
             )}
 
             {filtered.length === 0 && !(allowCustom && query.trim()) && (
-              <li className="px-3.5 py-3 text-center text-p2 text-muted">No matching options</li>
+              <li className="px-3.5 py-3 text-center text-p2 text-muted">{tx("No matching options")}</li>
             )}
           </ul>
         </div>

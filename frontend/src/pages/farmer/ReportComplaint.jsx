@@ -6,8 +6,8 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { MotionForm, MotionDiv, sectionMotion, cardMotion } from '../../components/motion.js';
+import { tx } from '../../i18n/runtime.js';
 
 const MAX_FILES = 3;
 const ALLOWED_TYPES = ['application/pdf', 'image/jpeg', 'image/jpg', 'image/png'];
@@ -106,17 +106,16 @@ export default function ReportComplaint() {
 
   return (
     <div className="mx-auto max-w-4xl px-5 py-8 md:py-10 animate-fade-in">
-      <BackToHomeButton to="/farmer/home" label={t('nav.home')} />
 
       <div className="border-b border-border pb-5">
-        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">Grievance Redressal</p>
+        <p className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("Grievance Redressal")}</p>
         <h1 className="mt-1 text-h1">{t('reportComplaint.title')}</h1>
         <p className="mt-1 text-p2 text-muted">{t('reportComplaint.subtitle')}</p>
       </div>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.2fr_0.8fr]">
         <MotionForm onSubmit={handleSubmit} className="card space-y-4" {...sectionMotion}>
-          {error && <p className="rounded border border-danger bg-danger-light px-3 py-2 text-p2 font-medium text-danger">{error}</p>}
+          {error && <p className="rounded border border-danger bg-danger-light px-3 py-2 text-p2 font-medium text-danger">{tx(error)}</p>}
           {submitted && <p className="rounded border border-primary bg-primary-light px-3 py-2 text-p2 font-medium text-primary">{t('reportComplaint.submittedNotice')}</p>}
 
           <SearchableSelect label={t('reportComplaint.centreLabel')} options={centreOptions} value={centreId} onChange={setCentreId} />
@@ -157,10 +156,10 @@ export default function ReportComplaint() {
             )}
 
             {files.length < MAX_FILES && (
-              <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <label className="btn-outline cursor-pointer text-small">
                   <Upload className="h-4 w-4" aria-hidden="true" />
-                  <span>Upload PDF / Photo</span>
+                  <span>{tx("Upload PDF / Photo")}</span>
                   <input
                     type="file"
                     accept="application/pdf,image/jpeg,image/png"
@@ -194,13 +193,13 @@ export default function ReportComplaint() {
           <h2 className="text-p2-strong uppercase tracking-wider text-muted">{t('reportComplaint.historyTitle')}</h2>
           {history.length === 0 ? (
             <div className="card border-2 border-dashed border-border-strong bg-surface-alt/40 p-6 text-center text-p2 text-muted">
-              No complaints filed yet.
+              {tx("No complaints filed yet.")}
             </div>
           ) : (
             history.map((c, i) => (
               <MotionDiv key={c._id} className="card space-y-2" {...cardMotion} transition={{ ...cardMotion.transition, delay: i * 0.05 }}>
                 <div className="flex items-start justify-between gap-2">
-                  <p className="font-semibold text-ink">{c.centre?.name}</p>
+                  <p className="font-semibold text-ink">{tx(c.centre?.name)}</p>
                   <span
                     className={`badge capitalize ${
                       c.status === 'resolved'

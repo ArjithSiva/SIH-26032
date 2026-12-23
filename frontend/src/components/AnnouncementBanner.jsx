@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Megaphone, X } from 'lucide-react';
 import api from '../api/api.js';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 /**
  * Admin broadcast banner. `audience` = 'farmer' | 'officer'. Fetches active
@@ -8,6 +10,7 @@ import api from '../api/api.js';
  * for the rest of the browser session. Renders nothing when there are none.
  */
 export default function AnnouncementBanner({ audience = 'farmer', district, className = '' }) {
+  useLanguage();
   const [items, setItems] = useState([]);
   const [dismissed, setDismissed] = useState(() => {
     try {
@@ -42,15 +45,15 @@ export default function AnnouncementBanner({ audience = 'farmer', district, clas
   };
 
   return (
-    <div className={`space-y-2 ${className}`} role="region" aria-label="Announcements">
+    <div className={`space-y-2 ${className}`} role="region" aria-label={tx("Announcements")}>
       {visible.map((a) => (
         <div key={a._id} className="flex items-start gap-3 rounded border border-border-strong bg-accent-light px-4 py-3 text-accent-dark">
           <Megaphone className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
           <div className="min-w-0 flex-1">
-            <p className="text-p2-strong">{a.title}</p>
-            {a.body && <p className="mt-0.5 text-p2">{a.body}</p>}
+            <p className="text-p2-strong">{tx(a.title)}</p>
+            {a.body && <p className="mt-0.5 text-p2">{tx(a.body)}</p>}
           </div>
-          <button type="button" onClick={() => dismiss(a._id)} aria-label="Dismiss announcement" className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/50">
+          <button type="button" onClick={() => dismiss(a._id)} aria-label={tx("Dismiss announcement")} className="grid h-8 w-8 shrink-0 place-items-center rounded hover:bg-white/50">
             <X className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>

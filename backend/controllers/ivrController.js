@@ -81,6 +81,12 @@ const PROMPTS = {
     hi: 'एक उपलब्ध समय स्लॉट चुनें।',
     te: 'అందుబాటులో ఉన్న సమయ స్లాట్‌ను ఎంచుకోండి.',
   },
+  enter_bags: {
+    en: 'Enter the number of bags, then press hash.',
+    ta: 'மூட்டைகளின் எண்ணிக்கையை உள்ளிட்டு, ஹாஷ் அழுத்தவும்.',
+    hi: 'बोरियों की संख्या दर्ज करें, फिर हैश दबाएं।',
+    te: 'బస్తాల సంఖ్యను నమోదు చేసి, హాష్ నొక్కండి.',
+  },
   booking_confirmed: {
     en: 'Your booking is confirmed. Your token number will be read out now.',
     ta: 'உங்கள் முன்பதிவு உறுதி செய்யப்பட்டது. உங்கள் டோக்கன் எண் இப்போது வாசிக்கப்படும்.',

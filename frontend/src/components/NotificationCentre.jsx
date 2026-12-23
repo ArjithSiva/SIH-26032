@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import api from '../api/api.js';
 import { useLiveNotifications } from '../hooks/useLiveNotifications.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 const DISMISSED_IDS_KEY = 'harvq-notif-centre-dismissed-ids';
 
@@ -102,7 +103,7 @@ export default function NotificationCentre({
         )}
       </div>
 
-      {error && <p className="mt-2 text-small text-danger">{error}</p>}
+      {error && <p className="mt-2 text-small text-danger">{tx(error)}</p>}
 
       {loading ? (
         <p className="mt-3 text-p2 text-muted">{t('common.loading')}</p>
@@ -117,7 +118,7 @@ export default function NotificationCentre({
                 <button
                   type="button"
                   onClick={() => handleDismissOne(n._id)}
-                  aria-label="Dismiss notification"
+                  aria-label={tx("Dismiss notification")}
                   className="rounded p-0.5 text-muted hover:bg-surface-alt hover:text-ink"
                 >
                   <X className="h-3.5 w-3.5" aria-hidden="true" />

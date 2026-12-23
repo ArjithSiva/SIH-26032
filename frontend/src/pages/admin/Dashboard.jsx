@@ -1,4 +1,11 @@
-import BackButton from '../../components/BackButton.jsx';
+import { BarChart3, Bell, Building2, CreditCard, Download, LayoutDashboard, Map as MapIcon, Megaphone, MessageSquareWarning, ScrollText, Server, Tag, Users, CalendarClock } from 'lucide-react';
+import PanelShell, { usePanelSection } from '../../components/panel/PanelShell.jsx';
+import { StatTile, TimeSelect, localISO } from '../../components/panel/ui.jsx';
+import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
+import Announcements from './Announcements.jsx';
+import AuditLog from './AuditLog.jsx';
+import Exports from './Exports.jsx';
+import System from './System.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import api from '../../api/api.js';
@@ -8,19 +15,10 @@ import SearchableSelect from '../../components/SearchableSelect.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { MotionDiv, MotionForm, MotionButton, cardMotion, cardMotionTap, sectionMotion } from '../../components/motion.js';
+import { tx } from '../../i18n/runtime.js';
 
 const AdminAnalytics = lazy(() => import('../../components/AdminAnalytics.jsx'));
 
-const TAB_KEYS = [
-  { key: 'Overview', label: 'adminDashboard.tab.overview' },
-  { key: 'Analytics', label: 'adminDashboard.tab.analytics' },
-  { key: 'Centres', label: 'adminDashboard.tab.centres' },
-  { key: 'Crop rates', label: 'adminDashboard.tab.cropRates' },
-  { key: 'Complaints', label: 'adminDashboard.tab.complaints' },
-  { key: 'Staff', label: 'adminDashboard.tab.staff' },
-  { key: 'Payment requests', label: 'adminDashboard.tab.paymentRequests' },
-  { key: 'Notifications', label: 'adminDashboard.tab.notifications' },
-];
 const ALL_DAYS = ['MO', 'TU', 'WE', 'TH', 'FR', 'SA', 'SU'];
 const DAY_KEYS = {
   MO: 'day.mon', TU: 'day.tue', WE: 'day.wed', TH: 'day.thu',
@@ -41,23 +39,24 @@ const STATUS_KEYS = {
   cancelled: 'status.cancelled',
 };
 
-function todayISO() {
-  return new Date().toISOString().slice(0, 10);
-}
-
 // ---------------- Overview ----------------
 
-function OverviewTab({ t }) {
+function OverviewTab({ t, onOpen }) {
+  useLanguage();
   const [districts, setDistricts] = useState([]);
   const [district, setDistrict] = useState('');
-  const [date, setDate] = useState(todayISO());
+  const [date, setDate] = useState(localISO());
   const [overview, setOverview] = useState(null);
   const [expandedCentre, setExpandedCentre] = useState(null);
   const [centreQueue, setCentreQueue] = useState(null);
   const [error, setError] = useState('');
+  const [shown, setShown] = useState(20);
+  const [todo, setTodo] = useState({ complaints: null, payments: null });
 
   useEffect(() => {
     api.get('/centres/districts').then(({ data }) => setDistricts(data));
+    api.get('/complaints').then(({ data }) => setTodo((v) => ({ ...v, complaints: data.filter((c) => c.status !== 'resolved').length }))).catch(() => {});
+    api.get('/payments/requests').then(({ data }) => setTodo((v) => ({ ...v, payments: data.length }))).catch(() => {});
   }, []);
 
   const load = () => {
@@ -83,6 +82,11 @@ function OverviewTab({ t }) {
 
   return (
     <div>
+      <div className="mb-4 grid grid-cols-2 gap-3">
+        <StatTile warn label={t('adminDashboard.overview.openComplaints')} value={todo.complaints} onClick={() => onOpen('complaints')} />
+        <StatTile warn label={t('adminDashboard.overview.paymentsWaiting')} value={todo.payments} onClick={() => onOpen('payments')} />
+      </div>
+
       <div className="flex flex-wrap items-end gap-3">
         <div className="w-64">
           <SearchableSelect
@@ -98,7 +102,7 @@ function OverviewTab({ t }) {
         </div>
       </div>
 
-      {error && <p className="mt-3 text-p2 text-danger">{error}</p>}
+      {error && <p className="mt-3 text-p2 text-danger">{tx(error)}</p>}
 
       {overview && (
         <>
@@ -112,7 +116,7 @@ function OverviewTab({ t }) {
           </div>
 
           <div className="mt-5 space-y-2">
-            {overview.centres.map((row) => (
+            {[...overview.centres].sort((x, y) => y.totalBooked - x.totalBooked).slice(0, shown).map((row) => (
               <MotionDiv key={row.centre._id} className="card" {...cardMotion}>
                 <button
                   type="button"
@@ -120,10 +124,10 @@ function OverviewTab({ t }) {
                   className="flex w-full flex-wrap items-center justify-between gap-2 text-left"
                 >
                   <div>
-                    <p className="font-semibold">{row.centre.name} <span className="text-small text-muted">({row.centre.codePrefix})</span></p>
-                    <p className="text-small text-muted">{row.centre.village}, {row.centre.taluk}, {row.centre.district}</p>
+                    <p className="font-semibold">{tx(row.centre.name)} <span className="text-small text-muted">({row.centre.codePrefix})</span></p>
+                    <p className="text-small text-muted">{tx(row.centre.village)}, {tx(row.centre.taluk)}, {tx(row.centre.district)}</p>
                   </div>
-                  <div className="flex gap-4 text-p2">
+                  <div className="flex flex-wrap gap-x-4 text-p2">
                     <span>{t('adminDashboard.overview.booked')} <strong>{row.totalBooked}</strong></span>
                     <span>{t('adminDashboard.overview.waitingLabel')} <strong>{row.waiting}</strong></span>
                     <span>{t('adminDashboard.overview.completedLabel')} <strong>{row.completed}</strong></span>
@@ -145,6 +149,9 @@ function OverviewTab({ t }) {
                 )}
               </MotionDiv>
             ))}
+            {overview.centres.length > shown && (
+              <button type="button" className="btn-outline w-full" onClick={() => setShown(shown + 20)}>{t('panel.showMore')}</button>
+            )}
             {overview.centres.length === 0 && <p className="text-p2 text-muted">{t('adminDashboard.overview.noCentresForFilter')}</p>}
           </div>
         </>
@@ -160,18 +167,19 @@ function emptyCentreForm() {
     name: '', district: '', taluk: '', village: '', address: '',
     latitude: '', longitude: '',
     openingTime: '08:00', closingTime: '17:00',
-    slotDurationMinutes: 60, capacityPerSlot: 20,
+    slotDurationMinutes: 60, capacityPerSlot: 20, inventoryCapacity: 5000,
     workingDays: [...ALL_DAYS],
     crops: [{ name: 'Paddy', maxQuantity: '' }],
     policyLimits: {
       earliestOpeningTime: '06:00', latestClosingTime: '20:00',
       minSlotDurationMinutes: 30, maxSlotDurationMinutes: 120,
-      minCapacityPerSlot: 5, maxCapacityPerSlot: 100,
+      minCapacityPerSlot: 5, maxCapacityPerSlot: 100, minInventoryCapacity: 1000,
     },
   };
 }
 
 function CentreForm({ initial, onSubmit, submitLabel, t }) {
+  useLanguage();
   const [form, setForm] = useState(initial);
   const [allDistricts, setAllDistricts] = useState([]);
   const [taluks, setTaluks] = useState([]);
@@ -215,6 +223,7 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
         location: form.latitude && form.longitude ? { latitude: Number(form.latitude), longitude: Number(form.longitude) } : undefined,
         slotDurationMinutes: Number(form.slotDurationMinutes),
         capacityPerSlot: Number(form.capacityPerSlot),
+        inventoryCapacity: Number(form.inventoryCapacity || 5000),
         crops: form.crops.filter((c) => c.name.trim()).map((c) => ({ name: c.name.trim(), maxQuantity: c.maxQuantity ? Number(c.maxQuantity) : null })),
         policyLimits: {
           earliestOpeningTime: form.policyLimits.earliestOpeningTime,
@@ -223,6 +232,7 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
           maxSlotDurationMinutes: Number(form.policyLimits.maxSlotDurationMinutes),
           minCapacityPerSlot: Number(form.policyLimits.minCapacityPerSlot),
           maxCapacityPerSlot: Number(form.policyLimits.maxCapacityPerSlot),
+          minInventoryCapacity: Number(form.policyLimits.minInventoryCapacity ?? 1000),
         },
       });
     } catch (err) {
@@ -241,18 +251,18 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
       <SearchableSelect label={t('register.location.village')} options={villages} value={form.village} onChange={(v) => set('village', v)} disabled={!form.taluk} allowCustom />
       <input placeholder={t('adminDashboard.centres.address')} className="field-input" value={form.address} onChange={(e) => set('address', e.target.value)} />
       <div className="grid grid-cols-2 gap-2">
-        <input placeholder={t('adminDashboard.centres.latitude')} type="number" step="any" className="field-input" value={form.latitude} onChange={(e) => set('latitude', e.target.value)} />
-        <input placeholder={t('adminDashboard.centres.longitude')} type="number" step="any" className="field-input" value={form.longitude} onChange={(e) => set('longitude', e.target.value)} />
+        <input placeholder={t('adminDashboard.centres.latitude')} inputMode="decimal" className="field-input" value={form.latitude} onChange={(e) => set('latitude', e.target.value)} />
+        <input placeholder={t('adminDashboard.centres.longitude')} inputMode="decimal" className="field-input" value={form.longitude} onChange={(e) => set('longitude', e.target.value)} />
       </div>
 
       <p className="field-label mt-2">{t('adminDashboard.centres.operatingSettings')}</p>
       <div className="grid grid-cols-2 gap-2">
-        <input type="time" className="field-input" value={form.openingTime} onChange={(e) => set('openingTime', e.target.value)} />
-        <input type="time" className="field-input" value={form.closingTime} onChange={(e) => set('closingTime', e.target.value)} />
+        <TimeSelect label={tx("openingTime")} value={form.openingTime} onChange={(v) => set('openingTime', v)} />
+        <TimeSelect label={tx("closingTime")} value={form.closingTime} onChange={(v) => set('closingTime', v)} />
       </div>
       <div className="grid grid-cols-2 gap-2">
-        <input type="number" placeholder={t('adminDashboard.centres.slotMinutes')} className="field-input" value={form.slotDurationMinutes} onChange={(e) => set('slotDurationMinutes', e.target.value)} />
-        <input type="number" placeholder={t('adminDashboard.centres.capacityPerSlot')} className="field-input" value={form.capacityPerSlot} onChange={(e) => set('capacityPerSlot', e.target.value)} />
+        <ThemedNumberInput label={t('adminDashboard.centres.slotMinutes')} min={1} value={form.slotDurationMinutes} onChange={(v) => set('slotDurationMinutes', v)} />
+        <ThemedNumberInput label={t('adminDashboard.centres.capacityPerSlot')} min={1} value={form.capacityPerSlot} onChange={(v) => set('capacityPerSlot', v)} />
       </div>
       <div className="flex flex-wrap gap-2">
         {ALL_DAYS.map((d) => (
@@ -262,49 +272,55 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
         ))}
       </div>
 
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+        <ThemedNumberInput label={t('stock.capacityLabel')} min={0} step={100} value={String(form.inventoryCapacity ?? 5000)} onChange={(v) => set('inventoryCapacity', v)} />
+        <ThemedNumberInput label={t('stock.minimumLabel')} min={0} step={100} value={String(form.policyLimits.minInventoryCapacity ?? 1000)} onChange={(v) => setLimit('minInventoryCapacity', v)} />
+      </div>
+
       <p className="field-label mt-2">{t('adminDashboard.centres.cropsHeading')}</p>
       {form.crops.map((c, i) => (
         <div key={i} className="flex gap-2">
-          <input className="field-input flex-1" placeholder={t('adminDashboard.centres.crop')} value={c.name} onChange={(e) => updateCrop(i, 'name', e.target.value)} />
-          <input type="number" className="field-input w-28" placeholder={t('officerDashboard.settings.maxQtyPlaceholder')} value={c.maxQuantity ?? ''} onChange={(e) => updateCrop(i, 'maxQuantity', e.target.value)} />
+          <input className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.centres.crop')} value={c.name} onChange={(e) => updateCrop(i, 'name', e.target.value)} />
+          <input inputMode="numeric" className="field-input w-24" placeholder={t('officerDashboard.settings.maxQtyPlaceholder')} value={c.maxQuantity ?? ''} onChange={(e) => updateCrop(i, 'maxQuantity', e.target.value.replace(/\D/g, ''))} />
           <button type="button" onClick={() => removeCrop(i)} className="btn-outline px-3 text-danger">×</button>
         </div>
       ))}
       <button type="button" onClick={addCrop} className="text-p2 text-primary font-semibold no-underline hover:opacity-80">+ {t('officerDashboard.settings.addCrop')}</button>
 
       <p className="field-label mt-2">{t('adminDashboard.centres.policyLimitsHeading')}</p>
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
         <div>
           <label className="text-small text-muted">{t('adminDashboard.centres.earliestOpening')}</label>
-          <input type="time" className="field-input" value={form.policyLimits.earliestOpeningTime} onChange={(e) => setLimit('earliestOpeningTime', e.target.value)} />
+          <TimeSelect label={tx("earliestOpeningTime")} value={form.policyLimits.earliestOpeningTime} onChange={(v) => setLimit('earliestOpeningTime', v)} />
         </div>
         <div>
           <label className="text-small text-muted">{t('adminDashboard.centres.latestClosing')}</label>
-          <input type="time" className="field-input" value={form.policyLimits.latestClosingTime} onChange={(e) => setLimit('latestClosingTime', e.target.value)} />
+          <TimeSelect label={tx("latestClosingTime")} value={form.policyLimits.latestClosingTime} onChange={(v) => setLimit('latestClosingTime', v)} />
         </div>
         <div>
           <label className="text-small text-muted">{t('adminDashboard.centres.minMaxSlotMinutes')}</label>
-          <div className="flex gap-2">
-            <input type="number" className="field-input" value={form.policyLimits.minSlotDurationMinutes} onChange={(e) => setLimit('minSlotDurationMinutes', e.target.value)} />
-            <input type="number" className="field-input" value={form.policyLimits.maxSlotDurationMinutes} onChange={(e) => setLimit('maxSlotDurationMinutes', e.target.value)} />
+          <div className="space-y-2">
+            <ThemedNumberInput aria-label={tx("minSlotDurationMinutes")} min={1} value={form.policyLimits.minSlotDurationMinutes} onChange={(v) => setLimit('minSlotDurationMinutes', v)} />
+            <ThemedNumberInput aria-label={tx("maxSlotDurationMinutes")} min={1} value={form.policyLimits.maxSlotDurationMinutes} onChange={(v) => setLimit('maxSlotDurationMinutes', v)} />
           </div>
         </div>
         <div>
           <label className="text-small text-muted">{t('adminDashboard.centres.minMaxQueue')}</label>
-          <div className="flex gap-2">
-            <input type="number" className="field-input" value={form.policyLimits.minCapacityPerSlot} onChange={(e) => setLimit('minCapacityPerSlot', e.target.value)} />
-            <input type="number" className="field-input" value={form.policyLimits.maxCapacityPerSlot} onChange={(e) => setLimit('maxCapacityPerSlot', e.target.value)} />
+          <div className="space-y-2">
+            <ThemedNumberInput aria-label={tx("minCapacityPerSlot")} min={1} value={form.policyLimits.minCapacityPerSlot} onChange={(v) => setLimit('minCapacityPerSlot', v)} />
+            <ThemedNumberInput aria-label={tx("maxCapacityPerSlot")} min={1} value={form.policyLimits.maxCapacityPerSlot} onChange={(v) => setLimit('maxCapacityPerSlot', v)} />
           </div>
         </div>
       </div>
 
-      {error && <p className="text-p2 text-danger">{error}</p>}
+      {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       <button type="submit" disabled={saving} className="btn-primary w-full">{saving ? t('common.saving') : submitLabel}</button>
     </MotionForm>
   );
 }
 
 function ResetOfficerPasswordPanel({ centreId, t }) {
+  useLanguage();
   const [newPassword, setNewPassword] = useState('');
   const [result, setResult] = useState(null);
   const [error, setError] = useState('');
@@ -330,7 +346,7 @@ function ResetOfficerPasswordPanel({ centreId, t }) {
     <MotionForm onSubmit={handleSubmit} className="card mt-4 space-y-3" {...sectionMotion}>
       <h2 className="text-p2 font-semibold text-muted">{t('adminDashboard.centres.resetPasswordHeading')}</h2>
       <p className="text-small text-muted">{t('adminDashboard.centres.resetPasswordNote')}</p>
-      {error && <p className="text-p2 text-danger">{error}</p>}
+      {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       {result && (
         <p className="rounded bg-accent-light px-3 py-2 text-p2 text-accent-dark">
           {t('adminDashboard.centres.newPasswordSet')}: <strong>{result}</strong> - {t('adminDashboard.centres.noteItDown')}
@@ -345,6 +361,7 @@ function ResetOfficerPasswordPanel({ centreId, t }) {
 }
 
 function CentresTab({ t }) {
+  useLanguage();
   const [centres, setCentres] = useState([]);
   const [districts, setDistricts] = useState([]);
   const [districtFilter, setDistrictFilter] = useState('');
@@ -381,7 +398,7 @@ function CentresTab({ t }) {
   if (creating) {
     return (
       <div>
-        <BackButton onClick={() => setCreating(false)} label={t('adminDashboard.centres.backToList')} className="mb-3" />
+        <button type="button" onClick={() => setCreating(false)} className="btn-outline mb-3">{t('common.cancel')}</button>
         <CentreForm initial={emptyCentreForm()} onSubmit={handleCreate} submitLabel={t('adminDashboard.centres.createCentre')} t={t} />
       </div>
     );
@@ -389,7 +406,7 @@ function CentresTab({ t }) {
   if (editing) {
     return (
       <div>
-        <BackButton onClick={() => setEditing(null)} label={t('adminDashboard.centres.backToList')} className="mb-3" />
+        <button type="button" onClick={() => setEditing(null)} className="btn-outline mb-3">{t('common.cancel')}</button>
         <CentreForm
           initial={{
             ...editing,
@@ -411,7 +428,7 @@ function CentresTab({ t }) {
     <div>
       {createdPasswordNotice && (
         <p className="mb-3 rounded bg-accent-light px-3 py-2 text-p2 text-accent-dark">
-          {t('adminDashboard.centres.centreCreated')} "{createdPasswordNotice.name}". {t('adminDashboard.centres.officerLoginPassword')}: <strong>{createdPasswordNotice.password}</strong> - {t('adminDashboard.centres.noteItDown')}
+          {t('adminDashboard.centres.centreCreated')} "{tx(createdPasswordNotice.name)}". {t('adminDashboard.centres.officerLoginPassword')}: <strong>{createdPasswordNotice.password}</strong> - {t('adminDashboard.centres.noteItDown')}
         </p>
       )}
       <div className="flex flex-wrap items-end gap-3">
@@ -430,8 +447,8 @@ function CentresTab({ t }) {
       <div className="mt-3 space-y-2">
         {filtered.map((c) => (
           <MotionButton key={c._id} onClick={() => setEditing(c)} className="card block w-full text-left hover:border-primary" {...cardMotionTap}>
-            <p className="font-semibold">{c.name} <span className="text-small text-muted">({c.codePrefix})</span></p>
-            <p className="text-p2 text-muted">{c.village}, {c.taluk}, {c.district} · {c.openingTime}–{c.closingTime} · {c.capacityPerSlot}/{t('common.slot')}</p>
+            <p className="font-semibold">{tx(c.name)} <span className="text-small text-muted">({c.codePrefix})</span></p>
+            <p className="text-p2 text-muted">{tx(c.village)}, {tx(c.taluk)}, {tx(c.district)} · {c.openingTime}–{c.closingTime} · {c.capacityPerSlot}/{t('common.slot')}</p>
             <p className="text-small text-muted">{t('centreSchedules.cropsAccepted')}: {c.supportedCrops?.join(', ') || '—'}</p>
           </MotionButton>
         ))}
@@ -451,6 +468,7 @@ function isBrokenRate(value) {
 }
 
 function CropRatesTab({ t }) {
+  useLanguage();
   const [rates, setRates] = useState([]);
   const [crop, setCrop] = useState('');
   const [unit, setUnit] = useState('bag');
@@ -496,7 +514,7 @@ function CropRatesTab({ t }) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div>
         <h2 className="mb-3 text-p2 font-semibold text-muted">{t('adminDashboard.cropRates.heading')}</h2>
         <div className="space-y-2">
@@ -505,12 +523,12 @@ function CropRatesTab({ t }) {
               <CropRateEditRow key={r._id} rate={r} onCancel={() => setEditingId(null)} onSave={(values) => saveEdit(r._id, values)} t={t} />
             ) : (
               <MotionDiv key={r._id} className="card flex items-center justify-between gap-3" {...cardMotion}>
-                <span>{r.crop}</span>
+                <span>{tx(r.crop)}</span>
                 <div className="flex items-center gap-3">
                   {isBrokenRate(r.ratePerUnit) ? (
                     <span className="rounded bg-danger/10 px-2 py-1 text-small font-medium text-danger">{t('adminDashboard.cropRates.notSet')}</span>
                   ) : (
-                    <span className="font-semibold text-primary">₹{r.ratePerUnit}/{r.unit}{r.unitWeightKg ? ` (${r.unitWeightKg}kg)` : ''}</span>
+                    <span className="font-semibold text-primary">₹{r.ratePerUnit}/{r.unit}{r.unitWeightKg ? tx(" ({p0}kg)", { p0: r.unitWeightKg }) : ''}</span>
                   )}
                   <button type="button" onClick={() => startEdit(r)} className="btn-outline text-small">{t('common.edit')}</button>
                 </div>
@@ -518,7 +536,7 @@ function CropRatesTab({ t }) {
             )
           )}
         </div>
-        {error && <p className="mt-3 text-p2 text-danger">{error}</p>}
+        {error && <p className="mt-3 text-p2 text-danger">{tx(error)}</p>}
       </div>
       <div>
         <h2 className="mb-3 text-p2 font-semibold text-muted">{t('adminDashboard.cropRates.addNewCrop')}</h2>
@@ -526,9 +544,9 @@ function CropRatesTab({ t }) {
           <input required placeholder={t('adminDashboard.centres.crop')} className="field-input" value={crop} onChange={(e) => setCrop(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
             <input required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
-            <input type="number" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value)} />
+            <input inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
           </div>
-          <input required type="number" step="0.01" min="0.01" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value)} />
+          <input required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
           <button type="submit" className="btn-primary w-full">{t('adminDashboard.cropRates.saveRate')}</button>
         </MotionForm>
       </div>
@@ -541,6 +559,7 @@ function CropRatesTab({ t }) {
 // the input) so fixing a rate no longer means retyping the crop name into
 // the add form and hoping it upserts the right document.
 function CropRateEditRow({ rate, onCancel, onSave, t }) {
+  useLanguage();
   const [unit, setUnit] = useState(rate.unit || 'bag');
   const [ratePerUnit, setRatePerUnit] = useState(isBrokenRate(rate.ratePerUnit) ? '' : String(rate.ratePerUnit));
   const [unitWeightKg, setUnitWeightKg] = useState(rate.unitWeightKg ?? '');
@@ -556,12 +575,12 @@ function CropRateEditRow({ rate, onCancel, onSave, t }) {
 
   return (
     <MotionForm onSubmit={submit} className="card space-y-2" {...sectionMotion}>
-      <p className="font-semibold">{rate.crop}</p>
+      <p className="font-semibold">{tx(rate.crop)}</p>
       <div className="grid grid-cols-2 gap-2">
         <input required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        <input type="number" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value)} />
+        <input inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
       </div>
-      <input required type="number" step="0.01" min="0.01" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value)} />
+      <input required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
       <div className="flex gap-2">
         <button type="submit" className="btn-primary text-small">{t('common.save')}</button>
         <button type="button" onClick={onCancel} className="btn-outline text-small">{t('common.cancel')}</button>
@@ -573,6 +592,7 @@ function CropRateEditRow({ rate, onCancel, onSave, t }) {
 // ---------------- Staff (admin accounts only - officers log in by centre + shared password) ----------------
 
 function StaffTab({ t }) {
+  useLanguage();
   const [staff, setStaff] = useState([]);
   const [form, setForm] = useState({ name: '', username: '', password: '' });
   const [error, setError] = useState('');
@@ -593,7 +613,7 @@ function StaffTab({ t }) {
   }
 
   return (
-    <div className="grid gap-6 md:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <div>
         <h2 className="mb-3 text-p2 font-semibold text-muted">{t('adminDashboard.staff.adminAccounts')}</h2>
         <p className="mb-2 text-small text-muted">{t('adminDashboard.staff.officerNote')}</p>
@@ -613,7 +633,7 @@ function StaffTab({ t }) {
           <input required placeholder={t('adminDashboard.staff.fullName')} className="field-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
           <input required placeholder={t('adminDashboard.staff.username')} className="field-input" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
           <input required type="password" placeholder={t('adminDashboard.staff.password')} className="field-input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
-          {error && <p className="text-p2 text-danger">{error}</p>}
+          {error && <p className="text-p2 text-danger">{tx(error)}</p>}
           <button type="submit" className="btn-primary w-full">{t('adminDashboard.staff.createAccount')}</button>
         </MotionForm>
       </div>
@@ -622,6 +642,7 @@ function StaffTab({ t }) {
 }
 
 function ChangeAdminPasswordPanel({ t }) {
+  useLanguage();
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -652,7 +673,7 @@ function ChangeAdminPasswordPanel({ t }) {
   return (
     <MotionForm onSubmit={handleSubmit} className="card mt-4 space-y-3" {...sectionMotion}>
       <h2 className="text-p2 font-semibold text-muted">{t('adminDashboard.staff.changeYourPassword')}</h2>
-      {error && <p className="text-p2 text-danger">{error}</p>}
+      {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       {success && <p className="text-p2 text-primary">{t('officerDashboard.password.updated')}</p>}
       <input type="password" required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
       <input type="password" required minLength={8} placeholder={t('adminDashboard.staff.newPasswordMin8')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
@@ -678,10 +699,35 @@ const COMPLAINT_STATUS_KEYS = {
   resolved: 'reportComplaint.status.resolved',
 };
 
+const ageInDays = (c) => Math.floor((Date.now() - new Date(c.createdAt).getTime()) / 86400000);
+const AGE_BUCKETS = [
+  { key: 'fresh', test: (d) => d <= 2 },
+  { key: 'week', test: (d) => d > 2 && d <= 7 },
+  { key: 'late', test: (d) => d > 7 },
+];
+
+function ComplaintNote({ complaint, t, onSaved }) {
+  useLanguage();
+  const [note, setNote] = useState(complaint.adminNote || '');
+  const [error, setError] = useState('');
+  const save = () =>
+    api.put(`/complaints/${complaint._id}`, { adminNote: note }).then(() => { setError(''); onSaved(); }).catch(() => setError(t('panel.saveFailed')));
+  return (
+    <div className="mt-3">
+      <div className="flex gap-2">
+        <input className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.complaints.note')} value={note} onChange={(e) => setNote(e.target.value)} />
+        <button type="button" className="btn-outline text-small" disabled={note === (complaint.adminNote || '')} onClick={save}>{t('common.save')}</button>
+      </div>
+      {error && <p className="mt-1 text-small text-danger">{tx(error)}</p>}
+    </div>
+  );
+}
+
 // Admin's queue for the "officer requests -> admin accepts & processes ->
 // admin completes" payment flow (see paymentController.js). Spans every
 // centre, since centralising this decision at admin is the whole point.
 function PaymentRequestsTab({ t }) {
+  useLanguage();
   const [bookings, setBookings] = useState([]);
   const [error, setError] = useState('');
   const [busyId, setBusyId] = useState(null);
@@ -714,7 +760,7 @@ function PaymentRequestsTab({ t }) {
 
   return (
     <div>
-      {error && <p className="text-p2 text-danger">{error}</p>}
+      {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       <p className="mt-1 text-small text-muted">{bookings.length} {t('adminDashboard.paymentRequests.countLabel')}</p>
       <div className="mt-4 space-y-3">
         {bookings.length === 0 && <p className="text-p2 text-muted">{t('adminDashboard.paymentRequests.none')}</p>}
@@ -725,7 +771,7 @@ function PaymentRequestsTab({ t }) {
                 <p className="font-semibold text-primary">{b.token}</p>
                 <p className="text-p2 text-muted">{b.farmer?.name} · {b.farmer?.mobileNumber}</p>
                 <p className="text-small text-muted">
-                  {b.centre?.name} ({b.centre?.code}){b.crop ? ` · ${b.crop}` : ''}{b.quantity ? ` · ${b.quantity} ${b.unit || ''}` : ''}
+                  {tx(b.centre?.name)} ({b.centre?.code}){b.crop ? ` · ${b.crop}` : ''}{b.quantity ? ` · ${b.quantity} ${b.unit || ''}` : ''}
                 </p>
               </div>
               <StatusBadge status={b.paymentStatus} />
@@ -743,7 +789,7 @@ function PaymentRequestsTab({ t }) {
                   <div>
                     <label className="field-label">{t('officerDashboard.amountToPay')} (₹)</label>
                     <input
-                      type="number"
+                      inputMode="decimal"
                       className="field-input w-32"
                       value={paidAmounts[b._id] ?? b.estimatedValue ?? ''}
                       onChange={(e) => setPaidAmounts((prev) => ({ ...prev, [b._id]: e.target.value }))}
@@ -767,6 +813,7 @@ function PaymentRequestsTab({ t }) {
 }
 
 function ComplaintsTab({ t }) {
+  useLanguage();
   const [complaints, setComplaints] = useState([]);
   const [centres, setCentres] = useState([]);
   const [statusFilter, setStatusFilter] = useState('');
@@ -790,7 +837,14 @@ function ComplaintsTab({ t }) {
 
   // Category isn't a backend query param today (only status/centreId are) -
   // filtered client-side here so it doesn't need a backend change.
-  const visible = categoryFilter ? complaints.filter((c) => c.category === categoryFilter) : complaints;
+  const [ageFilter, setAgeFilter] = useState('');
+  const inCategory = categoryFilter ? complaints.filter((c) => c.category === categoryFilter) : complaints;
+  const pending = inCategory.filter((c) => c.status !== 'resolved');
+  const bucket = AGE_BUCKETS.find((b) => b.key === ageFilter);
+  // Unresolved first, oldest at the top; resolved after, newest first.
+  const visible = bucket
+    ? pending.filter((c) => bucket.test(ageInDays(c))).reverse()
+    : [...[...pending].reverse(), ...inCategory.filter((c) => c.status === 'resolved')];
 
   async function updateStatus(id, status) {
     await api.put(`/complaints/${id}`, { status });
@@ -802,6 +856,20 @@ function ComplaintsTab({ t }) {
 
   return (
     <div>
+      <div className="mb-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        {AGE_BUCKETS.map((b) => (
+          <button
+            key={b.key}
+            type="button"
+            aria-pressed={ageFilter === b.key}
+            onClick={() => setAgeFilter(ageFilter === b.key ? '' : b.key)}
+            className={`card min-w-0 !p-3 text-left ${ageFilter === b.key ? '!border-primary !bg-primary-light' : ''}`}
+          >
+            <p className={`font-mono text-h2 ${b.key === 'late' ? 'text-danger' : 'text-primary'}`}>{pending.filter((c) => b.test(ageInDays(c))).length}</p>
+            <p className="break-words text-small text-muted">{t(`adminDashboard.complaints.age.${b.key}`)}</p>
+          </button>
+        ))}
+      </div>
       <div className="flex flex-wrap gap-3">
         <div className="w-48">
           <SearchableSelect
@@ -828,7 +896,7 @@ function ComplaintsTab({ t }) {
           />
         </div>
       </div>
-      {error && <p className="mt-3 text-p2 text-danger">{error}</p>}
+      {error && <p className="mt-3 text-p2 text-danger">{tx(error)}</p>}
       <p className="mt-3 text-small text-muted">{visible.length} {t('adminDashboard.complaints.matchFilter')}</p>
       <div className="mt-4 space-y-3">
         {visible.length === 0 && <p className="text-p2 text-muted">{t('adminDashboard.complaints.noneMatch')}</p>}
@@ -838,7 +906,7 @@ function ComplaintsTab({ t }) {
               <div>
                 <p className="font-semibold">{c.farmer?.name} <span className="text-small text-muted">({c.farmer?.mobileNumber})</span></p>
                 <p className="text-small text-muted">
-                  {t('adminDashboard.complaints.about')} {c.centre?.name} · {COMPLAINT_CATEGORY_KEYS[c.category] ? t(COMPLAINT_CATEGORY_KEYS[c.category]) : c.category.replace(/_/g, ' ')} · {new Date(c.createdAt).toLocaleDateString()}
+                  {t('adminDashboard.complaints.about')} {tx(c.centre?.name)} · {COMPLAINT_CATEGORY_KEYS[c.category] ? t(COMPLAINT_CATEGORY_KEYS[c.category]) : c.category.replace(/_/g, ' ')} · {new Date(c.createdAt).toLocaleDateString()}
                 </p>
               </div>
               <span className={`rounded px-2 py-1 text-small capitalize ${
@@ -847,6 +915,7 @@ function ComplaintsTab({ t }) {
                 {t(COMPLAINT_STATUS_KEYS[c.status] || '') || c.status.replace('_', ' ')}
               </span>
             </div>
+            {c.status !== 'resolved' && <p className="mt-1 text-small-strong text-accent">{t('adminDashboard.complaints.daysOpen', { n: ageInDays(c) })}</p>}
             <p className="mt-2 text-p2">{c.message}</p>
             {c.attachments?.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
@@ -863,7 +932,8 @@ function ComplaintsTab({ t }) {
                 ))}
               </div>
             )}
-            <div className="mt-3 flex gap-2">
+            <ComplaintNote complaint={c} t={t} onSaved={load} />
+            <div className="mt-3 flex flex-wrap gap-2">
               {c.status !== 'in_progress' && (
                 <button onClick={() => updateStatus(c._id, 'in_progress')} className="btn-outline text-small">{t('adminDashboard.complaints.markInProgress')}</button>
               )}
@@ -880,40 +950,50 @@ function ComplaintsTab({ t }) {
 
 export default function AdminDashboard() {
   const { t } = useLanguage();
-  const [tab, setTab] = useState('Overview');
+  const section = (key, icon, label, extra = {}) => ({ key, icon, label: t(label), ...extra });
+  const sections = [
+    section('overview', LayoutDashboard, 'adminDashboard.tab.overview'),
+    section('centres', Building2, 'adminDashboard.tab.centres'),
+    section('complaints', MessageSquareWarning, 'adminDashboard.tab.complaints'),
+    section('payments', CreditCard, 'adminDashboard.tab.paymentRequests', { short: t('panel.payments') }),
+    section('analytics', BarChart3, 'adminDashboard.tab.analytics'),
+    section('rates', Tag, 'adminDashboard.tab.cropRates'),
+    section('announcements', Megaphone, 'announce.heading'),
+    section('exports', Download, 'exports.heading'),
+    section('audit', ScrollText, 'audit.heading'),
+    section('staff', Users, 'adminDashboard.tab.staff'),
+    section('system', Server, 'system.heading'),
+    section('notifications', Bell, 'adminDashboard.tab.notifications'),
+  ];
+  const [active, select] = usePanelSection(sections);
 
   return (
-    <div className="mx-auto max-w-4xl px-5 py-10">
-      <h1 className="text-h1">{t('adminDashboard.title')}</h1>
-
-      <div className="mt-4 flex gap-2 border-b border-border">
-        {TAB_KEYS.map(({ key, label }) => (
-          <button
-            key={key}
-            onClick={() => setTab(key)}
-            className={`px-3 py-2 text-p2 font-medium ${
-              tab === key ? 'border-b-2 border-primary text-primary' : 'text-muted hover:text-ink'
-            }`}
-          >
-            {t(label)}
-          </button>
-        ))}
-      </div>
-
-      <div className="mt-6">
-        {tab === 'Overview' && <OverviewTab t={t} />}
-        {tab === 'Analytics' && (
-          <Suspense fallback={<div className="card text-p2 text-muted">{t('common.loading')}</div>}>
-            <AdminAnalytics t={t} />
-          </Suspense>
-        )}
-        {tab === 'Centres' && <CentresTab t={t} />}
-        {tab === 'Crop rates' && <CropRatesTab t={t} />}
-        {tab === 'Complaints' && <ComplaintsTab t={t} />}
-        {tab === 'Staff' && <StaffTab t={t} />}
-        {tab === 'Payment requests' && <PaymentRequestsTab t={t} />}
-        {tab === 'Notifications' && <NotificationCentre fetchUrl="/notifications/admin" clearUrl="/notifications/admin" titleKey="adminDashboard.tab.notifications" />}
-      </div>
-    </div>
+    <PanelShell
+      title={t('adminDashboard.title')}
+      sections={sections}
+      active={active}
+      onSelect={select}
+      links={[
+        { to: '/centres/schedules', label: t('nav.centres'), icon: CalendarClock },
+        { to: '/centres/map', label: t('panel.map'), icon: MapIcon },
+      ]}
+    >
+      {active === 'overview' && <OverviewTab t={t} onOpen={select} />}
+      {active === 'analytics' && (
+        <Suspense fallback={<div className="card text-p2 text-muted">{t('common.loading')}</div>}>
+          <AdminAnalytics t={t} />
+        </Suspense>
+      )}
+      {active === 'centres' && <CentresTab t={t} />}
+      {active === 'rates' && <CropRatesTab t={t} />}
+      {active === 'complaints' && <ComplaintsTab t={t} />}
+      {active === 'staff' && <StaffTab t={t} />}
+      {active === 'payments' && <PaymentRequestsTab t={t} />}
+      {active === 'announcements' && <Announcements t={t} />}
+      {active === 'exports' && <Exports t={t} />}
+      {active === 'audit' && <AuditLog t={t} />}
+      {active === 'system' && <System t={t} />}
+      {active === 'notifications' && <NotificationCentre fetchUrl="/notifications/admin" clearUrl="/notifications/admin" titleKey="adminDashboard.tab.notifications" />}
+    </PanelShell>
   );
 }

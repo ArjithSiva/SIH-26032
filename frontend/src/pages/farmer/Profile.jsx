@@ -1,6 +1,9 @@
 import StateSelect from '../../components/StateSelect.jsx';
 import { useEffect, useState } from 'react';
-import { CheckCircle2, FileText, Landmark, MapPin, ShieldCheck, User } from 'lucide-react';
+import { useNavigate } from 'react-router-dom';
+import useAppMode from '../../hooks/useAppMode.js';
+import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
+import { CheckCircle2, FileText, Landmark, LogOut, MapPin, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import api from '../../api/api.js';
@@ -8,12 +11,13 @@ import { resolveFileUrl } from '../../utils/fileUrl.js';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import { SkeletonGrid } from '../../components/Skeleton.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
+import { tx } from '../../i18n/runtime.js';
 
 function Section({ title, icon: Icon, children, delayIndex = 0 }) {
+  useLanguage();
   return (
     <MotionDiv
       className="card h-full"
@@ -26,7 +30,7 @@ function Section({ title, icon: Icon, children, delayIndex = 0 }) {
             <Icon className="h-4 w-4 text-primary" aria-hidden="true" />
           </span>
         )}
-        <h2 className="text-h3">{title}</h2>
+        <h2 className="text-h3">{tx(title)}</h2>
       </div>
       <div className="mt-4 space-y-3 text-p2">{children}</div>
     </MotionDiv>
@@ -34,8 +38,11 @@ function Section({ title, icon: Icon, children, delayIndex = 0 }) {
 }
 
 export default function FarmerProfile() {
-  const { session } = useAuth();
+  const { session, logout, updateProfile } = useAuth();
   const { t } = useLanguage();
+  const navigate = useNavigate();
+  const appMode = useAppMode();
+  const [allCentres, setAllCentres] = useState([]);
   const farmerId = session?.profile?._id;
   const [farmer, setFarmer] = useState(null);
   const [message, setMessage] = useState('');
@@ -51,6 +58,25 @@ export default function FarmerProfile() {
     setTimeout(() => { setMessage(''); setError(''); }, 3000);
   }
 
+  useEffect(() => {
+    api.get('/centres').then(({ data }) => setAllCentres(data)).catch(() => {});
+  }, []);
+
+  async function savePreferred(centreIds) {
+    try {
+      const { data } = await api.put(`/farmers/${farmerId}/preferred-centres`, { centreIds });
+      setFarmer(data);
+      updateProfile({ preferredCentres: data.preferredCentres });
+    } catch (err) {
+      flash(err.response?.data?.message || t('profile.error.saveFailed'), true);
+    }
+  }
+
+  function logOut() {
+    logout();
+    navigate(appMode ? '/farmer/login' : '/');
+  }
+
   async function reload() {
     const { data } = await api.get(`/farmers/${farmerId}`);
     setFarmer(data);
@@ -59,7 +85,7 @@ export default function FarmerProfile() {
   if (!farmer) {
     return (
       <div className="mx-auto max-w-5xl px-5 py-10">
-        <SkeletonGrid count={4} className="grid gap-4 md:grid-cols-2" />
+        <SkeletonGrid count={4} className="grid grid-cols-1 gap-4 md:grid-cols-2" />
       </div>
     );
   }
@@ -68,7 +94,6 @@ export default function FarmerProfile() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:py-10">
-      <BackToHomeButton to="/farmer/home" label={t('nav.home')} />
 
       {/* Profile Header Summary */}
       <div className="card mb-6 flex flex-wrap items-center justify-between gap-4 bg-surface">
@@ -82,7 +107,7 @@ export default function FarmerProfile() {
               {farmer.aadharVerified && (
                 <span className="inline-flex items-center gap-1 rounded-full bg-primary-light px-2.5 py-0.5 text-[11px] font-bold text-primary">
                   <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  Verified
+                  {tx("Verified")}
                 </span>
               )}
             </div>
@@ -92,11 +117,11 @@ export default function FarmerProfile() {
 
         <div className="flex flex-wrap gap-3">
           <div className="rounded-lg border border-border bg-paper px-4 py-2 text-center">
-            <p className="text-[11px] font-bold uppercase text-muted">District</p>
+            <p className="text-[11px] font-bold uppercase text-muted">{tx("District")}</p>
             <p className="text-p2-strong text-ink">{farmer.district || '—'}</p>
           </div>
           <div className="rounded-lg border border-border bg-paper px-4 py-2 text-center">
-            <p className="text-[11px] font-bold uppercase text-muted">Preferred DPCs</p>
+            <p className="text-[11px] font-bold uppercase text-muted">{tx("Preferred DPCs")}</p>
             <p className="font-mono text-p2-strong text-primary">{(farmer.preferredCentres || []).length}</p>
           </div>
         </div>
@@ -104,43 +129,51 @@ export default function FarmerProfile() {
 
       {message && (
         <div className="mb-4 rounded border border-primary bg-primary-light px-4 py-2.5 text-p2 font-semibold text-primary">
-          {message}
+          {tx(message)}
         </div>
       )}
       {error && (
         <div className="mb-4 rounded border border-danger bg-danger-light px-4 py-2.5 text-p2 font-semibold text-danger">
-          {error}
+          {tx(error)}
         </div>
       )}
 
-      <div className="grid gap-5 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
         <PersonalDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={0} />
         <LocationSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={1} />
         <LandDetailsSection farmer={farmer} t={t} delayIndex={2} />
         <BankDetailsSection farmer={farmer} farmerId={farmerId} onSaved={reload} onFlash={flash} t={t} delayIndex={3} />
       </div>
 
-      {preferredCentres.length > 0 && (
-        <div className="card mt-6">
-          <h2 className="text-h3">Preferred Procurement Centres</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+      <div className="card mt-6">
+          <h2 className="text-h3">{t('preferred.heading')}</h2>
+          <p className="mt-1 text-small text-muted">{t('preferred.note')}</p>
+          <div className="mt-3">
+            <CentreMultiSelect optional centres={allCentres} selectedIds={preferredCentres.map((c) => c._id)} onChange={savePreferred} />
+          </div>
+          <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
             {preferredCentres.map((c) => (
               <div key={c._id} className="flex items-center justify-between gap-3 rounded border border-border bg-paper p-3">
                 <div className="min-w-0">
-                  <p className="truncate font-semibold text-ink">{c.name}</p>
-                  <p className="truncate text-small text-muted">{c.taluk}, {c.district}</p>
+                  <p className="truncate font-semibold text-ink">{tx(c.name)}</p>
+                  <p className="truncate text-small text-muted">{tx(c.taluk)}, {tx(c.district)}</p>
                 </div>
                 <MapButton centre={c} label={t('common.viewOnMap')} />
               </div>
             ))}
           </div>
-        </div>
-      )}
+      </div>
+
+      <button type="button" onClick={logOut} className="btn-outline mt-6 w-full text-danger lg:hidden">
+        <LogOut className="h-4 w-4" aria-hidden="true" />
+        <span>{t('panel.logout')}</span>
+      </button>
     </div>
   );
 }
 
 function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) {
+  useLanguage();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(farmer.name || '');
   const [email, setEmail] = useState(farmer.email || '');
@@ -166,8 +199,8 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
           <dl className="space-y-2">
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.name')}</dt><dd className="font-semibold text-ink">{farmer.name}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.mobile')}</dt><dd className="font-mono font-semibold text-ink">{farmer.mobileNumber}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-muted">Email (Receipts)</dt><dd className="truncate font-medium text-ink">{farmer.email || '—'}</dd></div>
-            <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.gender')}</dt><dd className="capitalize text-ink">{farmer.gender || '—'}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted">{tx("Email (Receipts)")}</dt><dd className="truncate font-medium text-ink">{farmer.email || '—'}</dd></div>
+            <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.gender')}</dt><dd className="capitalize text-ink">{tx(farmer.gender) || '—'}</dd></div>
             <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.personal.dob')}</dt><dd className="font-mono text-ink">{farmer.dateOfBirth ? farmer.dateOfBirth.slice(0, 10) : '—'}</dd></div>
           </dl>
           <button type="button" onClick={() => setEditing(true)} className="btn-outline px-3.5 py-1.5 text-small">{t('common.edit')}</button>
@@ -176,13 +209,13 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
         <form onSubmit={save} className="space-y-3">
           <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('profile.personal.name')} required />
           <div>
-            <label className="field-label text-small">Email for Receipts &amp; Gate Pass (optional)</label>
+            <label className="field-label text-small">{tx("Email for Receipts & Gate Pass (optional)")}</label>
             <input
               type="email"
               className="field-input"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="farmer@example.com"
+              placeholder={tx("farmer@example.com")}
             />
           </div>
           <ThemedSelect
@@ -200,7 +233,7 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
             value={dateOfBirth}
             onChange={setDateOfBirth}
             max={new Date().toISOString().slice(0, 10)}
-            placeholder="DD/MM/YYYY"
+            placeholder={tx("DD/MM/YYYY")}
           />
           <div className="flex gap-2">
             <button type="submit" className="btn-primary px-4 py-1.5 text-small">{t('common.save')}</button>
@@ -243,7 +276,7 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
     <Section title={t('profile.location.heading')} icon={MapPin} delayIndex={delayIndex}>
       {!editing ? (
         <>
-          <p className="font-semibold text-ink">{[farmer.village, farmer.taluk, farmer.district].filter(Boolean).join(', ') || t('profile.notSet')}</p>
+          <p className="font-semibold text-ink">{[farmer.village, farmer.taluk, farmer.district].filter(Boolean).map((x) => tx(x)).join(', ') || t('profile.notSet')}</p>
           <p className="text-muted">{t('profile.location.pincode')}: <span className="font-mono font-semibold text-ink">{farmer.pincode || '—'}</span></p>
           <button type="button" onClick={() => setEditing(true)} className="btn-outline px-3.5 py-1.5 text-small">{t('common.edit')}</button>
         </>
@@ -265,13 +298,14 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
 }
 
 function LandDetailsSection({ farmer, t, delayIndex }) {
+  useLanguage();
   return (
     <Section title={t('profile.land.heading')} icon={ShieldCheck} delayIndex={delayIndex}>
-      <p className="font-semibold text-ink">{[farmer.landVillage, farmer.landTaluk, farmer.landDistrict].filter(Boolean).join(', ') || t('profile.notSet')}</p>
+      <p className="font-semibold text-ink">{[farmer.landVillage, farmer.landTaluk, farmer.landDistrict].filter(Boolean).map((x) => tx(x)).join(', ') || t('profile.notSet')}</p>
       <dl className="space-y-1.5">
         <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.land.patta')}</dt><dd className="font-mono text-ink">{farmer.pattaNumber || '—'}</dd></div>
         <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.land.surveyChitta')}</dt><dd className="font-mono text-ink">{farmer.chittaNumber || '—'}</dd></div>
-        <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.land.tenure')}</dt><dd className="badge bg-accent-light capitalize text-accent">{farmer.landTenure || 'owned'}</dd></div>
+        <div className="flex justify-between gap-2"><dt className="text-muted">{t('profile.land.tenure')}</dt><dd className="badge bg-accent-light capitalize text-accent">{farmer.landTenure || tx("owned")}</dd></div>
       </dl>
       {farmer.leaseDocumentPath && (
         <a

@@ -1,5 +1,6 @@
 const { v2: cloudinary } = require('cloudinary');
 const { isCloudinaryConfigured, detectMagicMime, storeFile } = require('../lib/fileStore');
+const { noteError, noteOk } = require('../utils/serviceStatus');
 
 function configure() {
   cloudinary.config({
@@ -43,7 +44,11 @@ async function uploadBuffer({ buffer, originalname = 'upload', folder = 'documen
         (err, res) => (err ? reject(err) : resolve(res))
       );
       stream.end(buffer);
+    }).catch(async (err) => {
+      await noteError('cloudinary', err);
+      throw err;
     });
+    await noteOk('cloudinary');
 
     return {
       url: result.secure_url,

@@ -3,6 +3,7 @@ import { Accessibility, RotateCcw, X } from 'lucide-react';
 import { AnimatePresence, motion } from './motionShim.jsx';
 import { useA11y } from '../context/A11yContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 export default function AccessibilityMenu({ triggerClassName }) {
   const { t } = useLanguage();
@@ -35,7 +36,7 @@ export default function AccessibilityMenu({ triggerClassName }) {
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls="harvq-a11y-panel"
-        aria-label="Accessibility settings"
+        aria-label={tx("Accessibility settings")}
         onClick={() => setOpen((v) => !v)}
         className={`${triggerClassName} ${hasCustom ? 'ring-2 ring-accent-bright' : ''}`}
         title={t('a11y.button')}
@@ -48,7 +49,7 @@ export default function AccessibilityMenu({ triggerClassName }) {
           <motion.div
             id="harvq-a11y-panel"
             role="dialog"
-            aria-label="Accessibility options"
+            aria-label={tx("Accessibility options")}
             initial={{ opacity: 0, y: -6, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6, scale: 0.97 }}
@@ -60,7 +61,7 @@ export default function AccessibilityMenu({ triggerClassName }) {
               <button
                 type="button"
                 onClick={() => setOpen(false)}
-                aria-label="Close accessibility menu"
+                aria-label={tx("Close accessibility menu")}
                 className="rounded p-1 text-muted hover:bg-surface-alt hover:text-ink"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
@@ -79,7 +80,7 @@ export default function AccessibilityMenu({ triggerClassName }) {
                     <button
                       key={opt.key}
                       type="button"
-                      title={opt.title}
+                      title={tx(opt.title)}
                       onClick={() => setPrefs((p) => ({ ...p, textSize: opt.key }))}
                       className={`rounded border-[1.5px] py-1.5 font-bold transition-colors ${
                         prefs.textSize === opt.key
@@ -87,7 +88,7 @@ export default function AccessibilityMenu({ triggerClassName }) {
                           : 'border-border-strong bg-paper text-ink hover:bg-primary-light'
                       }`}
                     >
-                      {opt.label}
+                      {tx(opt.label)}
                     </button>
                   ))}
                 </div>

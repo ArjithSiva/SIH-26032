@@ -20,7 +20,7 @@ const WEEKDAY_CODES = ['SU', 'MO', 'TU', 'WE', 'TH', 'FR', 'SA']; // Date#getDay
  * missing ones are created. This is what lets a centre's hours/capacity be
  * configured once in the admin panel rather than hardcoded.
  *
- * If the date falls on a day the centre doesn't work (see Centre.workingDays),
+ * If the date is marked closed, or falls on a day the centre doesn't work (see Centre.workingDays),
  * no slots are generated at all - the centre simply isn't bookable that day.
  */
 async function ensureSlotsForDate(centre, date) {
@@ -28,6 +28,8 @@ async function ensureSlotsForDate(centre, date) {
     const weekday = WEEKDAY_CODES[new Date(`${date}T00:00:00`).getDay()];
     if (!centre.workingDays.includes(weekday)) return [];
   }
+
+  if ((centre.closures || []).some((c) => c.date === date)) return [];
 
   const start = toMinutes(centre.openingTime);
   const end = toMinutes(centre.closingTime);

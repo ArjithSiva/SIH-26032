@@ -1,4 +1,5 @@
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 const STYLES = {
   waiting: 'bg-accent-light text-accent-dark',
@@ -41,5 +42,5 @@ export default function StatusBadge({ status }) {
   const style = STYLES[status] || 'bg-border text-muted';
   const key = STATUS_KEYS[status];
   const label = key ? t(key) : fallbackLabel(status);
-  return <span className={`badge ${style}`}>{label}</span>;
+  return <span className={`badge ${style}`}>{tx(label)}</span>;
 }

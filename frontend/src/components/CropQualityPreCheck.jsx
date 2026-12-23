@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Camera, CheckCircle2, Loader2, ShieldAlert } from 'lucide-react';
 import api from '../api/api.js';
+import { tx } from '../i18n/runtime.js';
+import { useLanguage } from '../context/LanguageContext.jsx';
 
 const READINESS_STYLES = {
   ready: 'bg-primary-light text-primary',
@@ -22,6 +24,7 @@ const READINESS_LABELS = {
  * analyzes readiness via Gemini multimodal `/api/ai/crop-check`.
  */
 export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
+  useLanguage();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [result, setResult] = useState(null);
@@ -51,11 +54,9 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
     <div className="card space-y-3 bg-surface p-4">
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
-          <p className="text-small-strong uppercase tracking-wider text-accent">Optional Tool</p>
-          <h3 className="text-p2-strong text-ink">Pre-Check Crop Quality</h3>
-          <p className="mt-0.5 text-small text-muted">
-            Upload a grain photo for {crop || 'your crop'} to check moisture risk and prep steps before your slot.
-          </p>
+          <p className="text-small-strong uppercase tracking-wider text-accent">{tx("Optional Tool")}</p>
+          <h3 className="text-p2-strong text-ink">{tx("Pre-Check Crop Quality")}</h3>
+          <p className="mt-0.5 text-small text-muted">{tx("Upload a grain photo for {p0} to check moisture risk and prep steps before your slot.", { p0: tx(crop) || tx("your crop") })}</p>
         </div>
         <Camera className="h-5 w-5 shrink-0 text-primary" aria-hidden="true" />
       </div>
@@ -66,7 +67,7 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
         }`}
       >
         {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <Camera className="h-4 w-4" aria-hidden="true" />}
-        <span>{busy ? 'Analyzing photo...' : 'Upload / Capture Grain Photo'}</span>
+        <span>{busy ? tx("Analyzing photo...") : tx("Upload / Capture Grain Photo")}</span>
         <input
           type="file"
           accept="image/jpeg,image/png,image/webp"
@@ -79,7 +80,7 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
 
       {error && (
         <p className="rounded border border-danger/30 bg-danger-light px-3 py-2 text-small font-semibold text-danger">
-          {error}
+          {tx(error)}
         </p>
       )}
 
@@ -93,9 +94,7 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
             >
               {READINESS_LABELS[result.readinessStatus] || result.readinessStatus}
             </span>
-            <span className="font-mono text-[11px] font-semibold text-muted">
-              Moisture risk: {result.moistureRisk || 'unknown'}
-            </span>
+            <span className="font-mono text-[11px] font-semibold text-muted">{tx("Moisture risk: {p0}", { p0: result.moistureRisk || tx("unknown") })}</span>
           </div>
 
           {result.observations?.length > 0 && (
@@ -111,7 +110,7 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
 
           {result.prepChecklist?.length > 0 && (
             <div className="border-t border-border pt-2">
-              <p className="mb-1 font-bold text-ink">Prep Checklist</p>
+              <p className="mb-1 font-bold text-ink">{tx("Prep Checklist")}</p>
               <ul className="space-y-1 text-muted">
                 {result.prepChecklist.map((item, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
@@ -124,7 +123,7 @@ export default function CropQualityPreCheck({ crop = 'Paddy', online = true }) {
           )}
 
           <p className="text-[11px] text-muted">
-            AI-assisted guidance — verify final moisture and grade with your local DPC officer.
+            {tx("AI-assisted guidance — verify final moisture and grade with your local DPC officer.")}
           </p>
         </div>
       )}

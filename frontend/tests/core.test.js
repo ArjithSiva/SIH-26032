@@ -281,7 +281,7 @@ describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () 
 
   it('returns role-aware mobile bottom navigation tabs and hides on kiosk screens', () => {
     const farmerTabs = getBottomNavTabs('farmer').map((t) => t.label);
-    expect(farmerTabs).toEqual(['Home', 'Book Slot', 'DPC Map', 'Kisan AI', 'Profile']);
+    expect(farmerTabs).toEqual(['Home', 'Book Slot', 'Payments', 'Kisan AI', 'Profile']);
 
     const guestTabs = getBottomNavTabs(null).map((t) => t.label);
     expect(guestTabs).toEqual(['Overview', 'About', 'Centres', 'Map', 'IVR', 'Login']);

@@ -5,6 +5,7 @@ import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { saveOfflineGatePass, loadOfflineGatePass } from '../utils/offlineCache.js';
 import { MotionDiv } from './motion.js';
+import { tx } from '../i18n/runtime.js';
 
 /**
  * The QR encodes a URL back to this booking's live tracking page (rather
@@ -96,7 +97,7 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
               </span>
             )}
           </div>
-          <p className="text-[11px] text-white/80">HarvQ · TNCSC Direct Procurement Centre</p>
+          <p className="text-[11px] text-white/80">{tx("HarvQ · TNCSC Direct Procurement Centre")}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
           <button
@@ -104,10 +105,10 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
             onClick={handleListen}
             disabled={speaking}
             className="btn inline-flex items-center gap-1.5 border border-white/50 bg-white/10 px-3 py-1.5 text-small text-white hover:bg-white/20"
-            aria-label="Listen to gate pass"
+            aria-label={tx("Listen to gate pass")}
           >
             <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{speaking ? 'Playing...' : 'Listen'}</span>
+            <span>{speaking ? tx("Playing...") : tx("Listen")}</span>
           </button>
           <a
             href={whatsappUrl}
@@ -147,9 +148,9 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
 
           <div className="w-full space-y-1.5 text-p2">
             <p><span className="font-semibold text-muted">{t('qrGatePass.farmer')}:</span> <strong className="text-ink">{booking.farmer?.name}</strong></p>
-            <p><span className="font-semibold text-muted">{t('qrGatePass.centre')}:</span> <strong className="text-ink">{booking.centre?.name}</strong></p>
+            <p><span className="font-semibold text-muted">{t('qrGatePass.centre')}:</span> <strong className="text-ink">{tx(booking.centre?.name)}</strong></p>
             <p><span className="font-semibold text-muted">{t('qrGatePass.dateAndSlot')}:</span> <span className="font-mono font-semibold text-ink">{booking.date} · {booking.startTime}–{booking.endTime}</span></p>
-            <p><span className="font-semibold text-muted">{t('qrGatePass.crop')}:</span> {booking.crop || '—'}</p>
+            <p><span className="font-semibold text-muted">{t('qrGatePass.crop')}:</span> {tx(booking.crop) || '—'}</p>
             <p>
               <span className="font-semibold text-muted">{t('qrGatePass.plannedQuantity')}:</span>{' '}
               {booking.plannedQuantity ? `${booking.plannedQuantity} ${booking.unit || t('qrGatePass.unitFallback')}${booking.plannedQuantity === 1 ? '' : 's'}` : '—'}

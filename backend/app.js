@@ -110,6 +110,7 @@ app.use('/api/procurement', procurementRoutes);
 app.use('/api/payments', paymentRoutes);
 app.use('/api/notifications', notificationRoutes);
 app.use('/api/ivr', ivrLimiter, ivrRoutes);
+app.use('/api/admin/export', require('./routes/exportRoutes'));
 app.use('/api/admin', adminRoutes);
 app.use('/api/geo', geoRoutes);
 app.use('/api/farmers', farmerRoutes);
@@ -122,6 +123,7 @@ app.use('/api/system', require('./routes/systemRoutes'));
 app.use('/api/audit', require('./routes/auditRoutes'));
 app.use('/api/announcements', require('./routes/announcementRoutes'));
 app.use('/api/officer', require('./routes/officerRoutes'));
+app.use('/api/i18n', require('./routes/i18nRoutes'));
 
 // Optional single-port local-demo mode: serve the frontend's built dist/ folder.
 if (process.env.SERVE_FRONTEND === 'true') {
@@ -142,7 +144,7 @@ app.use((err, req, res, next) => {
     return res.status(403).json({ message: err.message });
   }
   console.error(err);
-  res.status(err.status || 500).json({ message: err.status ? err.message : 'Unexpected server error' });
+  res.status(err.status || 500).json({ message: err.status ? err.message : 'Unexpected server error', ...err.extra });
 });
 
 module.exports = app;

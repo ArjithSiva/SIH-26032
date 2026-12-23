@@ -5,9 +5,11 @@ import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
+import AnnouncementBanner from '../../components/AnnouncementBanner.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import { SkeletonGrid, SkeletonCard } from '../../components/Skeleton.jsx';
 import { AnimatedContent, CountUp } from '../../components/reactbits/index.js';
+import { tx } from '../../i18n/runtime.js';
 
 const ACTIVE_STATUSES = ['waiting', 'processing'];
 
@@ -70,6 +72,16 @@ const QUICK_ACTIONS = [
   { to: '/centres/schedules', title: 'DPC Schedules', subtitle: 'Pincode nearest & crop filter', icon: 'wallet' },
 ];
 
+// Phones: DPC map and My bookings live inside Book slot.
+const PHONE_ACTIONS = [
+  { to: '/farmer/book', title: 'Book Slot', icon: 'calendar' },
+  { to: '/farmer/payments', title: 'Payments', icon: 'wallet' },
+  { to: '/farmer/ai', title: 'Kisan AI', icon: 'map' },
+  { to: '/centres/schedules', title: 'Centres', icon: 'ticket' },
+  { to: '/farmer/complaint', title: 'Report Issue', icon: 'alert' },
+  { to: '/farmer/profile', title: 'Profile', icon: 'profile' },
+];
+
 export default function FarmerHome() {
   const { session } = useAuth();
   const { t } = useLanguage();
@@ -116,95 +128,10 @@ export default function FarmerHome() {
   }, [bookings]);
 
   const preferredCount = session?.profile?.preferredCentres?.length || 0;
-  const locationText = [session?.profile?.village, session?.profile?.district].filter(Boolean).join(', ');
+  const locationText = [session?.profile?.village, session?.profile?.district].filter(Boolean).map((x) => tx(x)).join(', ');
 
-  return (
-    <div className="mx-auto max-w-6xl px-4 py-8 sm:px-5 md:py-10">
-      {/* Header Band */}
-      <div className="flex flex-col justify-between gap-4 border-b border-border pb-6 sm:flex-row sm:items-end">
-        <div>
-          <p className="text-[12px] font-bold uppercase tracking-wider text-accent">
-            {t('farmerHome.kicker')}{locationText ? ` · ${locationText}` : ''}
-          </p>
-          <h1 className="mt-1 text-h1">
-            {t('farmerHome.welcome', { name: session?.profile?.name || '' })}
-          </h1>
-          <p className="mt-1 text-p2 text-muted">
-            Manage your procurement slots, live queue tokens, and MSP payments in one place.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2.5">
-          <Link to="/farmer/book" className="btn-primary">
-            + {t('farmerHome.bookSlot')}
-          </Link>
-          {!appMode && (
-            <Link to="/ivr" className="btn-outline">
-              {t('nav.ivrDemo')}
-            </Link>
-          )}
-        </div>
-      </div>
-
-      {/* Live 4-Column KPI Strip */}
-      <section className="mt-6" aria-label="Account summary metrics">
-        {loading ? (
-          <SkeletonGrid count={4} className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4" />
-        ) : (
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <AnimatedContent delay={0} className="min-w-0">
-              <div className="card h-full min-w-0">
-                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.activeBookings')}</p>
-                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-primary sm:text-[26px]">
-                  <CountUp to={activeBookings.length} />
-                </p>
-                <p className="mt-1.5 text-small text-muted">{bookings.length} total recorded</p>
-              </div>
-            </AnimatedContent>
-
-            <AnimatedContent delay={0.05} className="min-w-0">
-              <div className="card h-full min-w-0">
-                <p className="text-small-strong uppercase tracking-wide text-muted">Next Slot</p>
-                <p className="mt-2 break-words font-mono text-[17px] font-bold leading-tight tabular-nums text-ink sm:text-[18px]">
-                  {nextBooking ? nextBooking.date : 'None scheduled'}
-                </p>
-                <p className="mt-1.5 text-small text-muted">
-                  {nextBooking ? `${nextBooking.startTime}–${nextBooking.endTime}` : 'Book up to 30 days ahead'}
-                </p>
-              </div>
-            </AnimatedContent>
-
-            <AnimatedContent delay={0.1} className="min-w-0">
-              <div className="card h-full min-w-0">
-                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.estMsp')}</p>
-                <p className="mt-2 break-words font-mono text-[20px] font-bold leading-tight tabular-nums text-primary sm:text-[22px]">
-                  <CountUp to={pendingMspValue} prefix="₹" />
-                </p>
-                <p className="mt-1.5 text-small text-muted">
-                  ₹{totalPaid.toLocaleString('en-IN')} paid to date
-                </p>
-              </div>
-            </AnimatedContent>
-
-            <AnimatedContent delay={0.15} className="min-w-0">
-              <div className="card h-full min-w-0">
-                <p className="text-small-strong uppercase tracking-wide text-muted">Preferred Centres</p>
-                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-ink sm:text-[26px]">
-                  <CountUp to={preferredCount} />
-                </p>
-                <Link to="/centres/schedules" className="mt-1.5 inline-block text-small-strong text-primary no-underline transition-colors hover:text-primary-dark">
-                  Browse schedules →
-                </Link>
-              </div>
-            </AnimatedContent>
-          </div>
-        )}
-      </section>
-
-      {/* Main 2-Column Workspace */}
-      <div className="mt-7 grid gap-6 lg:grid-cols-[1.35fr_0.95fr]">
-        {/* Left: Active Gate Pass Spotlight + Recent Bookings */}
-        <div className="min-w-0 space-y-6">
-          {loading ? (
+  const gatePass = (
+    loading ? (
             <SkeletonCard lines={4} />
           ) : nextBooking ? (
             <AnimatedContent>
@@ -214,7 +141,7 @@ export default function FarmerHome() {
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent-light">
                       {t('farmerHome.activePass')}
                     </p>
-                    <p className="text-p2-strong text-white">{nextBooking.centre?.name || 'TNCSC DPC'}</p>
+                    <p className="text-p2-strong text-white">{tx(nextBooking.centre?.name) || tx("TNCSC DPC")}</p>
                   </div>
                   <StatusBadge status={nextBooking.queueStatus} />
                 </div>
@@ -225,19 +152,19 @@ export default function FarmerHome() {
                   <div className="my-4 -mx-5 border-t-2 border-dashed border-border-strong" />
                   <dl className="grid grid-cols-2 gap-y-2.5 text-p2 sm:grid-cols-3">
                     <div>
-                      <dt className="text-small text-muted">Date &amp; Slot</dt>
+                      <dt className="text-small text-muted">{tx("Date & Slot")}</dt>
                       <dd className="font-mono font-semibold text-ink">
                         {nextBooking.date} · {nextBooking.startTime}
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-small text-muted">Crop &amp; Qty</dt>
+                      <dt className="text-small text-muted">{tx("Crop & Qty")}</dt>
                       <dd className="font-semibold text-ink">
-                        {nextBooking.crop || '—'} ({nextBooking.plannedQuantity ?? '—'} {nextBooking.unit || 'bags'})
+                        {tx(nextBooking.crop) || '—'} ({nextBooking.plannedQuantity ?? '—'} {nextBooking.unit || tx("bags")})
                       </dd>
                     </div>
                     <div>
-                      <dt className="text-small text-muted">Est. MSP</dt>
+                      <dt className="text-small text-muted">{tx("Est. MSP")}</dt>
                       <dd className="font-mono font-bold text-primary">
                         {nextBooking.estimatedValue ? `₹${Number(nextBooking.estimatedValue).toLocaleString('en-IN')}` : '—'}
                       </dd>
@@ -257,17 +184,107 @@ export default function FarmerHome() {
           ) : (
             <div className="card flex flex-col items-start justify-between gap-4 border-2 border-dashed border-border-strong bg-surface-alt/40 p-7 sm:flex-row sm:items-center">
               <div>
-                <p className="text-[12px] font-bold uppercase tracking-wider text-accent">No Active Token</p>
-                <h2 className="mt-1 text-h3">Ready to schedule your next harvest delivery?</h2>
+                <p className="text-[12px] font-bold uppercase tracking-wider text-accent">{tx("No Active Token")}</p>
+                <h2 className="mt-1 text-h3">{tx("Ready to schedule your next harvest delivery?")}</h2>
                 <p className="mt-1 text-p2 text-muted">
-                  Pick a date up to 30 days ahead, see live official MSP rates, and get your QR gate pass instantly.
+                  {tx("Pick a date up to 30 days ahead, see live official MSP rates, and get your QR gate pass instantly.")}
                 </p>
               </div>
               <Link to="/farmer/book" className="btn-primary shrink-0">
-                Book Your First Slot
+                {tx("Book Your First Slot")}
               </Link>
             </div>
+          )
+  );
+
+  return (
+    <div className="mx-auto max-w-6xl px-4 py-5 sm:px-5 md:py-10">
+      <AnnouncementBanner audience="farmer" district={session?.profile?.district} />
+      {/* Header Band */}
+      <div className="flex flex-col justify-between gap-4 border-b border-border pb-4 sm:flex-row sm:items-end md:pb-6">
+        <div>
+          <p className="text-[12px] font-bold uppercase tracking-wider text-accent">
+            {t('farmerHome.kicker')}{locationText ? ` · ${locationText}` : ''}
+          </p>
+          <h1 className="mt-1 text-h1">
+            {t('farmerHome.welcome', { name: session?.profile?.name || '' })}
+          </h1>
+          <p className="mt-1 hidden text-p2 text-muted md:block">
+            {tx("Manage your procurement slots, live queue tokens, and MSP payments in one place.")}
+          </p>
+        </div>
+        <div className="hidden flex-wrap gap-2.5 md:flex">
+          <Link to="/farmer/book" className="btn-primary">
+            + {t('farmerHome.bookSlot')}
+          </Link>
+          {!appMode && (
+            <Link to="/ivr" className="btn-outline">
+              {t('nav.ivrDemo')}
+            </Link>
           )}
+        </div>
+      </div>
+
+      <div className="mt-4 md:hidden">{gatePass}</div>
+
+      {/* Live 4-Column KPI Strip */}
+      <section className="mt-4 md:mt-6" aria-label={tx("Account summary metrics")}>
+        {loading ? (
+          <SkeletonGrid count={4} className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4" />
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5 md:gap-4 lg:grid-cols-4">
+            <AnimatedContent delay={0} className="min-w-0">
+              <div className="card h-full min-w-0 !p-3 md:!p-5">
+                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.activeBookings')}</p>
+                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-primary sm:text-[26px]">
+                  <CountUp to={activeBookings.length} />
+                </p>
+                <p className="mt-1.5 text-small text-muted">{tx("{p0} total recorded", { p0: bookings.length })}</p>
+              </div>
+            </AnimatedContent>
+
+            <AnimatedContent delay={0.05} className="min-w-0">
+              <div className="card h-full min-w-0 !p-3 md:!p-5">
+                <p className="text-small-strong uppercase tracking-wide text-muted">{tx("Next Slot")}</p>
+                <p className="mt-2 break-words font-mono text-[17px] font-bold leading-tight tabular-nums text-ink sm:text-[18px]">
+                  {nextBooking ? nextBooking.date : tx("None scheduled")}
+                </p>
+                <p className="mt-1.5 text-small text-muted">
+                  {nextBooking ? `${nextBooking.startTime}–${nextBooking.endTime}` : tx("Book up to 30 days ahead")}
+                </p>
+              </div>
+            </AnimatedContent>
+
+            <AnimatedContent delay={0.1} className="min-w-0">
+              <div className="card h-full min-w-0 !p-3 md:!p-5">
+                <p className="text-small-strong uppercase tracking-wide text-muted">{t('farmerHome.estMsp')}</p>
+                <p className="mt-2 break-words font-mono text-[20px] font-bold leading-tight tabular-nums text-primary sm:text-[22px]">
+                  <CountUp to={pendingMspValue} prefix="₹" />
+                </p>
+                <p className="mt-1.5 text-small text-muted">{tx("₹{p0} paid to date", { p0: totalPaid.toLocaleString('en-IN') })}</p>
+              </div>
+            </AnimatedContent>
+
+            <AnimatedContent delay={0.15} className="min-w-0">
+              <div className="card h-full min-w-0 !p-3 md:!p-5">
+                <p className="text-small-strong uppercase tracking-wide text-muted">{tx("Preferred Centres")}</p>
+                <p className="mt-2 font-mono text-[24px] font-bold leading-tight tabular-nums text-ink sm:text-[26px]">
+                  <CountUp to={preferredCount} />
+                </p>
+                <Link to="/centres/schedules" className="mt-1.5 inline-block text-small-strong text-primary no-underline transition-colors hover:text-primary-dark">
+                  {tx("Browse schedules →")}
+                </Link>
+              </div>
+            </AnimatedContent>
+          </div>
+        )}
+      </section>
+
+      {/* Main 2-Column Workspace */}
+      <div className="mt-7 grid grid-cols-1 gap-6 lg:grid-cols-[1.35fr_0.95fr]">
+        {/* Left: Active Gate Pass Spotlight + Recent Bookings */}
+        <div className="min-w-0 space-y-6">
+          <div className="hidden md:block">{gatePass}</div>
 
           {/* Recent Bookings Table */}
           {bookings.length > 0 && (
@@ -282,10 +299,10 @@ export default function FarmerHome() {
                 <table className="w-full min-w-[460px] text-left text-p2">
                   <thead>
                     <tr className="border-b border-border bg-surface-alt/70 text-[12px] font-bold text-muted">
-                      <th className="px-4 py-2.5">Token</th>
-                      <th className="px-4 py-2.5">Centre</th>
-                      <th className="px-4 py-2.5">Date</th>
-                      <th className="px-4 py-2.5 text-right">Status</th>
+                      <th className="px-4 py-2.5">{tx("Token")}</th>
+                      <th className="px-4 py-2.5">{tx("Centre")}</th>
+                      <th className="px-4 py-2.5">{tx("Date")}</th>
+                      <th className="px-4 py-2.5 text-right">{tx("Status")}</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
@@ -296,7 +313,7 @@ export default function FarmerHome() {
                             {b.token}
                           </Link>
                         </td>
-                        <td className="px-4 py-3 text-ink">{b.centre?.name || '—'}</td>
+                        <td className="px-4 py-3 text-ink">{tx(b.centre?.name) || '—'}</td>
                         <td className="px-4 py-3 font-mono text-small text-muted">{b.date}</td>
                         <td className="px-4 py-3 text-right">
                           <StatusBadge status={b.queueStatus} />
@@ -312,7 +329,19 @@ export default function FarmerHome() {
 
         {/* Right: 2x2 Quick Actions + Support Links */}
         <div className="space-y-5">
-          <div>
+          <div className="md:hidden">
+            <h2 className="mb-2 text-p2-strong uppercase tracking-wider text-muted">{t('farmerHome.quickActions')}</h2>
+            <div className="grid grid-cols-3 gap-2">
+              {PHONE_ACTIONS.map((action) => (
+                <Link key={action.to} to={action.to} className="card card-hover flex min-h-[76px] min-w-0 flex-col items-center justify-center gap-1.5 !p-2 text-center no-underline">
+                  <ActionIcon name={action.icon} />
+                  <span className="max-w-full break-words text-[12px] font-bold leading-tight text-ink">{t(`tabs.${action.title}`)}</span>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          <div className="hidden md:block">
             <h2 className="mb-3 text-p2-strong uppercase tracking-wider text-muted">{t('farmerHome.quickActions')}</h2>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               {QUICK_ACTIONS.map((action) => (
@@ -325,22 +354,22 @@ export default function FarmerHome() {
                     <ActionIcon name={action.icon} />
                   </div>
                   <div>
-                    <p className="text-p2-strong text-ink">{action.title}</p>
-                    <p className="text-small text-muted">{action.subtitle}</p>
+                    <p className="text-p2-strong text-ink">{tx(action.title)}</p>
+                    <p className="text-small text-muted">{tx(action.subtitle)}</p>
                   </div>
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="hidden gap-3 sm:grid-cols-2 md:grid">
             <Link to="/farmer/complaint" className="card card-hover flex items-center gap-3 p-4">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-accent-light">
                 <ActionIcon name="alert" />
               </div>
               <div>
-                <p className="text-p2-strong text-ink">Report Issue</p>
-                <p className="text-[11px] text-muted">File a complaint with photo</p>
+                <p className="text-p2-strong text-ink">{tx("Report Issue")}</p>
+                <p className="text-[11px] text-muted">{tx("File a complaint with photo")}</p>
               </div>
             </Link>
             <Link to="/farmer/profile" className="card card-hover flex items-center gap-3 p-4">
@@ -348,8 +377,8 @@ export default function FarmerHome() {
                 <ActionIcon name="profile" />
               </div>
               <div>
-                <p className="text-p2-strong text-ink">My Profile</p>
-                <p className="text-[11px] text-muted">Personal, land &amp; bank details</p>
+                <p className="text-p2-strong text-ink">{tx("My Profile")}</p>
+                <p className="text-[11px] text-muted">{tx("Personal, land & bank details")}</p>
               </div>
             </Link>
           </div>

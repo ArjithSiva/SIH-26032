@@ -17,10 +17,10 @@ import { usePWA } from '../../context/PWAContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
-import BackToHomeButton from '../../components/BackToHomeButton.jsx';
 import { SkeletonCard } from '../../components/Skeleton.jsx';
 import { loadOfflineGatePass } from '../../utils/offlineCache.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
+import { tx } from '../../i18n/runtime.js';
 
 const PIPELINE = [
   'booked',
@@ -174,8 +174,7 @@ export default function TrackBooking() {
   if (error) {
     return (
       <div className="mx-auto max-w-4xl px-5 py-10">
-        <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
-        <div className="card border-danger bg-danger-light text-p2 font-semibold text-danger">{error}</div>
+        <div className="card border-danger bg-danger-light text-p2 font-semibold text-danger">{tx(error)}</div>
       </div>
     );
   }
@@ -194,13 +193,12 @@ export default function TrackBooking() {
 
   return (
     <div className="mx-auto max-w-5xl px-5 py-8 md:py-10">
-      <BackToHomeButton to="/farmer/bookings" label={t('trackBooking.backToBookings')} />
 
       {/* Tactile Option A Header Card */}
       <MotionDiv className="overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card" {...sectionMotion}>
         <div className="flex flex-wrap items-center justify-between gap-3 bg-primary px-6 py-4 text-white">
           <div>
-            <p className="text-[11px] font-bold uppercase tracking-widest text-accent-light">Live Procurement Token</p>
+            <p className="text-[11px] font-bold uppercase tracking-widest text-accent-light">{tx("Live Procurement Token")}</p>
             <h1 className="mt-0.5 font-mono text-[22px] font-bold tracking-wide text-white sm:text-[26px]">
               {booking.token}
             </h1>
@@ -211,7 +209,7 @@ export default function TrackBooking() {
         <div className="p-6">
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-4">
             <div>
-              <p className="text-p1-strong text-ink">{booking.centre?.name}</p>
+              <p className="text-p1-strong text-ink">{tx(booking.centre?.name)}</p>
               <p className="font-mono text-small text-muted">
                 {booking.date} · {booking.startTime}–{booking.endTime}
               </p>
@@ -221,9 +219,9 @@ export default function TrackBooking() {
 
           {/* Live Queue Position Spotlight */}
           {booking.queueStatus === 'waiting' && (
-            <div className="mt-5 grid gap-3 sm:grid-cols-3" aria-live="polite">
+            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-live="polite">
               <div className="rounded-lg border border-border bg-primary-light/70 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">Farmers Ahead</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{tx("Farmers Ahead")}</p>
                 <p className="mt-1 font-mono text-[28px] font-bold leading-none text-primary">
                   {queue.aheadCount}
                 </p>
@@ -232,18 +230,18 @@ export default function TrackBooking() {
                 </p>
               </div>
               <div className="rounded-lg border border-border bg-accent-light/70 p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-accent">Estimated Wait</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-accent">{tx("Estimated Wait")}</p>
                 <p className="mt-1 font-mono text-[28px] font-bold leading-none text-accent">
                   ~{queue.estimatedWaitMinutes}m
                 </p>
                 <p className="mt-1 text-small text-ink">{t('common.minutes')}</p>
               </div>
               <div className="rounded-lg border border-border bg-paper p-4">
-                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">Now Serving</p>
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{tx("Now Serving")}</p>
                 <p className="mt-1 truncate font-mono text-[15px] font-bold text-ink">
-                  {queue.currentlyProcessing || 'Starting soon'}
+                  {queue.currentlyProcessing || tx("Starting soon")}
                 </p>
-                <p className="mt-1 text-small text-muted">Auto-refreshes every 10s</p>
+                <p className="mt-1 text-small text-muted">{tx("Auto-refreshes every 10s")}</p>
               </div>
             </div>
           )}
@@ -291,7 +289,7 @@ export default function TrackBooking() {
       </MotionDiv>
 
       {/* 2-Column Body: Timeline + Value/Payment Cards */}
-      <div className="mt-6 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1.1fr_0.9fr]">
         {/* Left: Procurement Stage Stepper */}
         <div className="card">
           <h2 className="text-h3">{t('trackBooking.progressHeading')}</h2>
@@ -344,7 +342,7 @@ export default function TrackBooking() {
               <h2 className="text-small-strong uppercase tracking-wider text-muted">{t('trackBooking.valueHeading')}</h2>
               <p className="mt-2 text-p2 text-ink">
                 <strong>{booking.quantity ?? booking.plannedQuantity ?? '—'} {booking.unit || ''}{(booking.quantity ?? booking.plannedQuantity) === 1 ? '' : 's'}</strong>{' '}
-                {t('common.of')} <strong>{booking.crop}</strong> ×{' '}
+                {t('common.of')} <strong>{tx(booking.crop)}</strong> ×{' '}
                 <span className="font-mono">₹{booking.officialRatePerUnit ?? '—'}/{booking.unit || t('qrGatePass.unitFallback')}</span>
               </p>
               <p className="mt-2 font-mono text-[28px] font-bold leading-none text-primary">

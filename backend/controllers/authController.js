@@ -3,6 +3,7 @@ const bcrypt = require('bcryptjs');
 const Farmer = require('../models/Farmer');
 const Staff = require('../models/Staff');
 const Centre = require('../models/Centre');
+const { logAudit } = require('../utils/audit');
 const { passwordProblem } = require('../utils/passwords');
 const { issueOTP, verifyOTP } = require('../utils/otpSimulator');
 
@@ -97,7 +98,12 @@ async function staffLogin(req, res) {
     if (!staff) return res.status(401).json({ message: 'Invalid credentials' });
 
     const match = await bcrypt.compare(password, staff.passwordHash);
-    if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+    const actor = { id: staff._id, role: staff.role, name: staff.name, centre: staff.centre };
+    if (!match) {
+      await logAudit(req, { actor, action: 'auth.login_failed', summary: `Wrong password for ${staff.username}` });
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    await logAudit(req, { actor, action: 'auth.login', summary: `${staff.name} signed in` });
 
     const token = signToken({
       id: staff._id,
@@ -141,6 +147,7 @@ async function changePassword(req, res) {
     await account.save();
 
     const { id, role, centre, name } = req.user;
+    await logAudit(req, { action: 'auth.password_changed', summary: `${name} changed their password` });
     res.json({ message: 'Password updated', token: signToken({ id, role, centre, name }), mustChangePassword: false });
   } catch (err) {
     res.status(500).json({ message: 'Could not change password', error: err.message });
@@ -166,7 +173,12 @@ async function officerLogin(req, res) {
     }
 
     const match = await bcrypt.compare(password, centre.officerPasswordHash);
-    if (!match) return res.status(401).json({ message: 'Invalid credentials' });
+    const actor = { id: centre._id, role: 'officer', name: centre.name, centre: centre._id };
+    if (!match) {
+      await logAudit(req, { actor, action: 'auth.login_failed', summary: `Wrong password at ${centre.name}` });
+      return res.status(401).json({ message: 'Invalid credentials' });
+    }
+    await logAudit(req, { actor, action: 'auth.login', summary: `${centre.name} signed in` });
 
     const token = signToken({
       id: centre._id,

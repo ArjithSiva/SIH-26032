@@ -197,8 +197,8 @@ async function updatePreferredCentres(req, res) {
   try {
     if (!canAct(req, req.params.id)) return res.status(403).json({ message: 'Not authorised' });
     const { centreIds } = req.body;
-    if (!Array.isArray(centreIds) || centreIds.length === 0) {
-      return res.status(400).json({ message: 'centreIds must be a non-empty array' });
+    if (!Array.isArray(centreIds) || centreIds.length > 25 || new Set(centreIds).size !== centreIds.length) {
+      return res.status(400).json({ message: 'Choose up to 25 different centres' });
     }
 
     const validCount = await Centre.countDocuments({ _id: { $in: centreIds }, isActive: true });

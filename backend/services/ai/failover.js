@@ -4,6 +4,7 @@
  */
 const { getKeys } = require('./keys');
 const registry = require('./registry');
+const { noteError, noteOk } = require('../../utils/serviceStatus');
 
 const RETIRED = /decommission|deprecat|no longer (available|supported)|not found|does not exist|not supported for/i;
 
@@ -21,9 +22,14 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
   let lastError = 'no attempt made';
   for (const model of usable.slice(0, 5)) {
     for (let i = 0; i < keys.length; i += 1) {
-      if (Date.now() - started > deadlineMs) throw new Error(`${provider}: timed out (${lastError})`);
+      if (Date.now() - started > deadlineMs) {
+        await noteError(provider, `timed out (${lastError})`);
+        throw new Error(`${provider}: timed out (${lastError})`);
+      }
       try {
-        return await attempt(model.modelId, keys[i]);
+        const result = await attempt(model.modelId, keys[i]);
+        await noteOk(provider);
+        return result;
       } catch (err) {
         const status = err.response?.status;
         const detail = err.response?.data?.error?.message || err.message;
@@ -36,6 +42,7 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
       }
     }
   }
+  await noteError(provider, lastError);
   throw new Error(`${provider}: ${lastError}`);
 }
 

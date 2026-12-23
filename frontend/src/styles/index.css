@@ -224,3 +224,9 @@
 }
 .a11y-reduce-motion .animate-enter, .a11y-reduce-motion .marquee-track { animation: none; }
 .a11y-reduce-motion .marquee { overflow-x: auto; }
+
+/* Printing a centre's day sheet: only the sheet itself. */
+@media print {
+  html:has(#day-sheet) :is(header, nav, aside, footer, .no-print),
+  html:has(#day-sheet) section > div:first-child { display: none !important; }
+}

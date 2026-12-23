@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import { tx } from '../i18n/runtime.js';
 
 /**
  * A text-input-driven dropdown: typing filters the option list, clicking (or
@@ -32,10 +33,10 @@ export default function SearchableSelect({
   const resolvedEmptyMessage = emptyMessage ?? t('common.searchableSelect.noMatches');
   const resolvedCustomHint = customHint ?? t('common.searchableSelect.customHint');
 
-  const normalized = useMemo(
-    () => options.map((o) => (typeof o === 'string' ? { value: o, label: o } : o)),
-    [options]
-  );
+  // Labels are translated for display; `value` stays as stored. Not memoised, so new translations show.
+  const normalized = options
+    .map((o) => (typeof o === 'string' ? { value: o, label: o } : o))
+    .map((o) => ({ ...o, label: tx(o.label) }));
   const selected = normalized.find((o) => o.value === value) || null;
   // For a creatable field, a value that isn't in the known options is still
   // shown (it's what the person typed) rather than looking "unselected".
@@ -79,8 +80,8 @@ export default function SearchableSelect({
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return normalized;
-    return normalized.filter((o) => o.label.toLowerCase().includes(q));
-  }, [normalized, query]);
+    return normalized.filter((o) => o.label.toLowerCase().includes(q) || String(o.value).toLowerCase().includes(q));
+  }, [options, query]); // eslint-disable-line react-hooks/exhaustive-deps
 
   function select(option) {
     onChange(option.value);
@@ -112,7 +113,7 @@ export default function SearchableSelect({
 
   return (
     <div ref={containerRef} className="relative">
-      {label && <label className="field-label">{label}</label>}
+      {label && <label className="field-label">{tx(label)}</label>}
       <input
         type="text"
         className="field-input"
