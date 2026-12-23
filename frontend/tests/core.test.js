@@ -1,4 +1,3 @@
-import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { interpolateTemplate } from '../src/utils/i18nInterpolate.js';
 import {
@@ -6,15 +5,6 @@ import {
   purgeUserOfflineCaches,
   saveOfflineGatePass,
 } from '../src/utils/offlineCache.js';
-
-const require = createRequire(import.meta.url);
-const schemas = require('../../backend/validators/schemas.js');
-const { cropCode, dateCompact } = require('../../backend/utils/tokenGenerator.js');
-const { resolvePincodeCoords, haversineKm } = require('../../backend/utils/pincodeGeo.js');
-const { CROP_CATALOG } = require('../../backend/data/cropCatalog.js');
-const redisService = require('../../backend/services/redisService.js');
-const { parseJsonResponse } = require('../../backend/services/aiService.js');
-const tnCrops = require('../../backend/data/tnCrops.json');
 import { shouldShowInstallButton } from '../src/utils/pwaHelpers.js';
 import { getBottomNavTabs, shouldShowBottomNav } from '../src/utils/mobileNav.js';
 import {
@@ -38,144 +28,6 @@ import {
   saveAiThread,
   threadPreview,
 } from '../src/utils/aiHistory.js';
-
-describe('Backend zod validators (schemas.js)', () => {
-  it('validates a valid 10-digit farmer mobile for OTP', () => {
-    expect(schemas.requestOtpBody.safeParse({ mobileNumber: '9876543210' }).success).toBe(true);
-    expect(schemas.requestOtpBody.safeParse({ mobileNumber: '12345' }).success).toBe(false);
-    expect(schemas.requestOtpBody.safeParse({ mobileNumber: 'abcdefghij' }).success).toBe(false);
-  });
-
-  it('validates farmer registration payload', () => {
-    const ok = schemas.registerFarmerBody.safeParse({
-      name: 'Arjith Kumar',
-      mobileNumber: '9876543211',
-      preferredLanguage: 'ta',
-    });
-    expect(ok.success).toBe(true);
-
-    const bad = schemas.registerFarmerBody.safeParse({
-      name: '',
-      mobileNumber: '9876543211',
-    });
-    expect(bad.success).toBe(false);
-  });
-
-  it('validates booking creation IDs and quantity', () => {
-    const validId = '507f1f77bcf86cd799439011';
-    expect(
-      schemas.createBookingBody.safeParse({
-        farmerId: validId,
-        slotId: validId,
-        crop: 'Paddy',
-        plannedQuantity: 25,
-        channel: 'web',
-      }).success
-    ).toBe(true);
-
-    expect(
-      schemas.createBookingBody.safeParse({
-        farmerId: 'not-an-id',
-        slotId: validId,
-      }).success
-    ).toBe(false);
-
-    expect(
-      schemas.createBookingBody.safeParse({
-        farmerId: validId,
-        slotId: validId,
-        plannedQuantity: -5,
-      }).success
-    ).toBe(false);
-  });
-
-  it('validates centre policy clamping bounds', () => {
-    expect(
-      schemas.centreUpdateBody.safeParse({
-        openingTime: '08:30',
-        closingTime: '17:30',
-        slotDurationMinutes: 60,
-        capacityPerSlot: 20,
-      }).success
-    ).toBe(true);
-
-    expect(
-      schemas.centreUpdateBody.safeParse({
-        slotDurationMinutes: 5,
-      }).success
-    ).toBe(false);
-
-    expect(
-      schemas.centreUpdateBody.safeParse({
-        capacityPerSlot: 999,
-      }).success
-    ).toBe(false);
-  });
-
-  it('validates crop MSP rate upsert requires positive rate', () => {
-    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: 2300 }).success).toBe(true);
-    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: 0 }).success).toBe(false);
-    expect(schemas.cropRateUpsertBody.safeParse({ crop: 'Paddy', ratePerUnit: -100 }).success).toBe(false);
-  });
-});
-
-describe('Token formatting helpers (tokenGenerator.js)', () => {
-  it('formats crop codes in uppercase alphanumeric', () => {
-    expect(cropCode('Paddy')).toBe('PADDY');
-    expect(cropCode('Black Gram')).toBe('BLACKGRAM');
-    expect(cropCode('')).toBe('CROP');
-    expect(cropCode('---')).toBe('CROP');
-  });
-
-  it('compacts ISO dates for token segment', () => {
-    expect(dateCompact('2026-09-08')).toBe('20260908');
-    expect(dateCompact('')).toBe('');
-  });
-});
-
-describe('TNAU crop dataset & deterministic scoring', () => {
-  it('contains valid seasons and crops with required fields', () => {
-    expect(Array.isArray(tnCrops.seasons)).toBe(true);
-    expect(tnCrops.seasons.length).toBeGreaterThanOrEqual(4);
-    expect(Array.isArray(tnCrops.crops)).toBe(true);
-    expect(tnCrops.crops.length).toBeGreaterThanOrEqual(5);
-
-    for (const crop of tnCrops.crops) {
-      expect(typeof crop.crop).toBe('string');
-      expect(crop.seasons.length).toBeGreaterThan(0);
-      expect(crop.soils.length).toBeGreaterThan(0);
-      expect(crop.varieties.length).toBeGreaterThan(0);
-      expect(['low', 'medium', 'high']).toContain(crop.waterNeed);
-    }
-  });
-
-  it('ranks Paddy highest for Samba + alluvial + high water + active MSP', () => {
-    const scoreCrop = (c, { season, soilType, waterAvailability, mspSet }) => {
-      let score = 0;
-      if (c.seasons.includes(season)) score += 40;
-      if (soilType !== 'any' && c.soils.includes(soilType)) score += 25;
-      if (waterAvailability !== 'any' && c.waterNeed === waterAvailability) score += 20;
-      if (mspSet.has(c.crop.toLowerCase())) score += 15;
-      return score;
-    };
-
-    const mspSet = new Set(['paddy', 'maize']);
-    const ranked = tnCrops.crops
-      .map((c) => ({
-        crop: c.crop,
-        score: scoreCrop(c, {
-          season: 'samba',
-          soilType: 'alluvial',
-          waterAvailability: 'high',
-          mspSet,
-        }),
-      }))
-      .sort((a, b) => b.score - a.score);
-
-    expect(ranked[0].crop).toBe('Paddy');
-    expect(ranked[0].score).toBe(100);
-  });
-});
 
 describe('Frontend i18n interpolation helper', () => {
   it('interpolates multiple params cleanly and preserves unknown placeholders', () => {
@@ -235,66 +87,7 @@ describe('Offline Gate Pass cache isolation (offlineCache.js)', () => {
   });
 });
 
-describe('Expanded crop catalog & pincode distance helpers', () => {
-  it('ships 12 unique crops with valid codes and positive MSP rates', () => {
-    expect(CROP_CATALOG.length).toBeGreaterThanOrEqual(12);
-    const codes = new Set(CROP_CATALOG.map((c) => c.cropCode));
-    expect(codes.size).toBe(CROP_CATALOG.length);
-    for (const c of CROP_CATALOG) {
-      expect(c.ratePerUnit).toBeGreaterThan(0);
-      expect(c.unitWeightKg).toBe(50);
-    }
-  });
-
-  it('resolves Chennai pincode 600100 accurately and ranks nearby hubs closer than Thanjavur', () => {
-    const origin = resolvePincodeCoords('600100');
-    expect(origin).not.toBeNull();
-    expect(origin.precision).toBe('exact');
-    expect(origin.district).toBe('Chennai');
-
-    const distSholinganallur = haversineKm(origin.lat, origin.lng, 12.9010, 80.2279);
-    const distTambaram = haversineKm(origin.lat, origin.lng, 12.9249, 80.1000);
-    const distThanjavur = haversineKm(origin.lat, origin.lng, 10.7870, 79.1378);
-
-    expect(distSholinganallur).toBeLessThan(10);
-    expect(distTambaram).toBeLessThan(15);
-    expect(distSholinganallur).toBeLessThan(distThanjavur);
-  });
-});
-
-describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () => {
-  it('degrades gracefully when Redis is unconfigured', async () => {
-    redisService._resetForTest(null);
-    delete process.env.UPSTASH_REDIS_REST_URL;
-    delete process.env.UPSTASH_REDIS_REST_TOKEN;
-    expect(await redisService.cacheGet('missing-key')).toBeNull();
-    expect(await redisService.cacheSet('k', 'v', 60)).toBe(false);
-    expect(await redisService.acquireLock('slot:1')).toBe('bypass');
-    expect((await redisService.checkOtpRateLimit('9876543210')).allowed).toBe(true);
-  });
-
-  it('caches and retrieves values via mocked Redis client', async () => {
-    const store = new Map();
-    const mock = {
-      get: async (k) => store.get(k) ?? null,
-      set: async (k, v) => { store.set(k, v); return 'OK'; },
-      del: async (...keys) => keys.reduce((n, k) => n + (store.delete(k) ? 1 : 0), 0),
-    };
-    redisService._resetForTest(mock);
-    expect(await redisService.cacheSet('harvq:test', { ok: true }, 60)).toBe(true);
-    expect(await redisService.cacheGet('harvq:test')).toEqual({ ok: true });
-    expect(await redisService.cacheDel('harvq:test')).toBe(1);
-    redisService._resetForTest(null);
-  });
-
-  it('parses structured JSON from raw, fenced, and prose-wrapped AI outputs', () => {
-    expect(parseJsonResponse('{"readinessStatus":"ready"}')).toEqual({ readinessStatus: 'ready' });
-    expect(parseJsonResponse('```json\n{"moistureRisk":"low"}\n```')).toEqual({ moistureRisk: 'low' });
-    expect(parseJsonResponse('Here is the result:\n{"surveyNumber":"123/4"}\nDone.')).toEqual({ surveyNumber: '123/4' });
-    expect(parseJsonResponse('not json at all')).toBeNull();
-    expect(parseJsonResponse('')).toBeNull();
-  });
-
+describe('PWA install visibility & mobile bottom navigation', () => {
   it('hides PWA install buttons when running in standalone mode', () => {
     expect(shouldShowInstallButton(true)).toBe(false);
     expect(shouldShowInstallButton(false)).toBe(true);

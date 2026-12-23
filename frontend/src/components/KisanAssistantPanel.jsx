@@ -256,24 +256,24 @@ export default function KisanAssistantPanel({ pincode = '' }) {
               role="tab"
               aria-selected={panelTab === 'chat'}
               onClick={() => switchTab('chat')}
-              className={`relative z-10 flex h-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+              className={`relative z-10 flex h-full !min-h-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-0 text-sm font-semibold leading-none transition-colors duration-200 motion-reduce:transition-none ${
                 panelTab === 'chat' ? 'text-white' : 'text-ink hover:text-primary'
               }`}
             >
               <MessageSquareText className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{tx('Chat')}</span>
+              <span className="leading-none">{tx('Chat')}</span>
             </button>
             <button
               type="button"
               role="tab"
               aria-selected={panelTab === 'history'}
               onClick={() => switchTab('history')}
-              className={`relative z-10 flex h-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm font-semibold transition-colors duration-200 motion-reduce:transition-none ${
+              className={`relative z-10 flex h-full !min-h-0 items-center justify-center gap-1.5 whitespace-nowrap px-3 py-0 text-sm font-semibold leading-none transition-colors duration-200 motion-reduce:transition-none ${
                 panelTab === 'history' ? 'text-white' : 'text-ink hover:text-primary'
               }`}
             >
               <History className="h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{tx('History')}</span>
+              <span className="leading-none">{tx('History')}</span>
               {threads.length > 0 && (
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[10px] leading-none transition-colors duration-200 ${
@@ -288,10 +288,10 @@ export default function KisanAssistantPanel({ pincode = '' }) {
           <button
             type="button"
             onClick={startNewChat}
-            className="inline-flex h-11 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border-strong bg-paper px-3.5 text-sm font-semibold text-primary transition-colors hover:bg-primary-light"
+            className="inline-flex h-11 !min-h-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-border-strong bg-paper px-3.5 py-0 text-sm font-semibold leading-none text-primary transition-colors hover:bg-primary-light"
           >
             <MessageSquarePlus className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>{tx('New chat')}</span>
+            <span className="leading-none">{tx('New chat')}</span>
           </button>
         </div>
       </div>
