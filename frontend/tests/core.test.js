@@ -17,6 +17,12 @@ const { parseJsonResponse } = require('../../backend/services/aiService.js');
 const tnCrops = require('../../backend/data/tnCrops.json');
 import { shouldShowInstallButton } from '../src/utils/pwaHelpers.js';
 import { getBottomNavTabs, shouldShowBottomNav } from '../src/utils/mobileNav.js';
+import {
+  markSetupDone,
+  mergeServerPrefs,
+  sanitizeUserPrefs,
+  shouldShowFirstRunSetup,
+} from '../src/utils/preferences.js';
 
 describe('Backend zod validators (schemas.js)', () => {
   it('validates a valid 10-digit farmer mobile for OTP', () => {
@@ -297,5 +303,74 @@ describe('Redis fallback/caching, AI JSON parsing & PWA install visibility', () 
     expect(shouldShowBottomNav('/farmer/home')).toBe(true);
     expect(shouldShowBottomNav('/centres/map')).toBe(true);
     expect(shouldShowBottomNav('/kiosk/ARY-001')).toBe(false);
+  });
+});
+
+describe('First-run setup & farmer preference helpers (preferences.js)', () => {
+  function memStorage() {
+    const map = new Map();
+    return {
+      getItem: (k) => (map.has(k) ? map.get(k) : null),
+      setItem: (k, v) => map.set(k, String(v)),
+    };
+  }
+
+  it('shows setup only once on entry routes and skips deep links', () => {
+    const storage = memStorage();
+    expect(shouldShowFirstRunSetup('/', storage)).toBe(true);
+    expect(shouldShowFirstRunSetup('/farmer/login', storage)).toBe(true);
+    expect(shouldShowFirstRunSetup('/admin', storage)).toBe(false);
+    expect(shouldShowFirstRunSetup('/farmer/track/TNJ-001', storage)).toBe(false);
+    expect(shouldShowFirstRunSetup('/kiosk/ARY-001', storage)).toBe(false);
+
+    markSetupDone(storage);
+    expect(shouldShowFirstRunSetup('/', storage)).toBe(false);
+  });
+
+  it('sanitizes audio and notification preferences to valid bounds', () => {
+    const clean = sanitizeUserPrefs({
+      autoReadAi: 1,
+      speechRate: 9.9,
+      voicePreference: 'invalid',
+      reminderHoursBefore: 99,
+      notifyEmail: true,
+    });
+    expect(clean.autoReadAi).toBe(true);
+    expect(clean.speechRate).toBe(1.5);
+    expect(clean.voicePreference).toBe('default');
+    expect(clean.reminderHoursBefore).toBe(2);
+    expect(clean.notifyEmail).toBe(true);
+    expect(clean.notifySms).toBe(true);
+  });
+
+  it('applies server preferences on fresh browser without overwriting explicit local setup', () => {
+    const serverFarmer = {
+      preferredLanguage: 'ta',
+      preferences: { textSize: 'large', highContrast: true, autoReadAi: true, speechRate: 1.2 },
+    };
+    const fresh = mergeServerPrefs({
+      localUserPrefs: { autoReadAi: false, speechRate: 1.0 },
+      localA11yPrefs: { textSize: 'normal', highContrast: false },
+      localLang: 'en',
+      serverFarmer,
+      hasLocalSetup: false,
+    });
+    expect(fresh.lang).toBe('ta');
+    expect(fresh.a11y.textSize).toBe('large');
+    expect(fresh.a11y.highContrast).toBe(true);
+    expect(fresh.user.autoReadAi).toBe(true);
+    expect(fresh.user.speechRate).toBe(1.2);
+
+    const existing = mergeServerPrefs({
+      localUserPrefs: { autoReadAi: false, speechRate: 0.8 },
+      localA11yPrefs: { textSize: 'normal', highContrast: false },
+      localLang: 'ml',
+      serverFarmer,
+      hasLocalSetup: true,
+    });
+    expect(existing.lang).toBe('ml');
+    expect(existing.a11y.textSize).toBe('normal');
+    expect(existing.user.autoReadAi).toBe(false);
+    expect(existing.user.speechRate).toBe(0.8);
   });
 });

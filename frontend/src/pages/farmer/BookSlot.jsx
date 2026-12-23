@@ -17,6 +17,7 @@ import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import ThemedSelect from '../../components/ThemedSelect.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
+import { tapHaptic } from '../../utils/haptics.js';
 
 const STAGES = ['crop', 'date', 'centre', 'bank', 'confirm'];
 const STAGE_LABELS = ['Crop & Qty', 'Date', 'Centre & Slot', 'Bank Details', 'Confirm'];
@@ -147,6 +148,7 @@ export default function BookSlot() {
       centreName: alt.centre.name,
       slotTime: `${alt.bestSlot.startTime}–${alt.bestSlot.endTime}`,
     });
+    tapHaptic(10);
   }
 
   async function handleConfirm() {
@@ -167,6 +169,7 @@ export default function BookSlot() {
         bankDetails,
         channel: 'web',
       });
+      tapHaptic(16);
       navigate(`/farmer/track/${booking.token}`);
     } catch (err) {
       setError(err.response?.data?.message || t('bookSlot.error.bookingFailed'));

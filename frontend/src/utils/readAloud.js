@@ -1,4 +1,5 @@
 import api from '../api/api.js';
+import { loadUserPrefs } from './preferences.js';
 
 const VOICE = { en: 'en-IN', ta: 'ta-IN', hi: 'hi-IN', te: 'te-IN', ml: 'ml-IN', kn: 'kn-IN', mr: 'mr-IN', bn: 'bn-IN', gu: 'gu-IN', pa: 'pa-IN', ur: 'ur-IN' };
 
@@ -22,14 +23,17 @@ let active = null;
  * Reads `text` aloud. Returns { pause, resume, stop }; `onState` receives
  * 'loading' | 'playing' | 'paused' | 'idle'. Starting a new reading stops the old one.
  */
-export function readAloud(text, lang, onState) {
+export function readAloud(text, lang, onState, options = {}) {
   active?.stop();
+  const saved = loadUserPrefs();
+  const rate = Number.isFinite(Number(options.rate)) ? Number(options.rate) : saved.speechRate;
+  const voicePreference = options.voicePreference || saved.voicePreference || 'default';
   const chunks = toChunks(text);
   let index = 0;
   let audio = null;
   let paused = false;
   let stopped = false;
-  let useServer = true;
+  let useServer = voicePreference !== 'device';
   let run = 0;
 
   const finish = () => {
@@ -51,6 +55,7 @@ export function readAloud(text, lang, onState) {
         if (!current()) return undefined;
         if (data?.audioBase64) {
           audio = new Audio(`data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`);
+          audio.playbackRate = rate;
           audio.onended = next;
           audio.onerror = next;
           await audio.play();
@@ -67,6 +72,7 @@ export function readAloud(text, lang, onState) {
     if (!window.speechSynthesis) return finish();
     const utterance = new SpeechSynthesisUtterance(chunks[index]);
     utterance.lang = VOICE[lang] || 'en-IN';
+    utterance.rate = rate;
     utterance.onend = next;
     utterance.onerror = next;
     window.speechSynthesis.cancel();

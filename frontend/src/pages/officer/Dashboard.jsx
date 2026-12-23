@@ -449,6 +449,8 @@ export default function OfficerDashboard() {
     <PanelShell
       title={session.profile.centreName || session.profile.name}
       subtitle={kioskCode}
+      translateTitle={Boolean(session.profile.centreName)}
+      translateSubtitle={false}
       sections={sections}
       active={tab}
       onSelect={select}

@@ -20,7 +20,7 @@ export function usePanelSection(sections) {
 const PHONE_TABS = 4;
 
 /** Staff panel layout: sidebar on desktop, bottom tabs on phones. */
-export default function PanelShell({ title, subtitle, sections, active, onSelect, links = [], actions, banner, children }) {
+export default function PanelShell({ title, subtitle, translateTitle = true, translateSubtitle = true, sections, active, onSelect, links = [], actions, banner, children }) {
   const { t } = useLanguage();
   const { logout } = useAuth();
   const logoutRow = (
@@ -87,12 +87,14 @@ export default function PanelShell({ title, subtitle, sections, active, onSelect
     </button>
   );
 
+  const titleText = translateTitle ? tx(title) : title;
+  const subtitleText = subtitle ? (translateSubtitle ? tx(subtitle) : subtitle) : '';
   return (
     <div className="mx-auto w-full max-w-6xl px-4 py-5 md:grid md:grid-cols-[232px_minmax(0,1fr)] md:gap-6 md:px-5 md:py-8">
       <aside className="hidden md:block">
-        <nav aria-label={tx(title)} className="card sticky top-4 !p-3">
-          <p className="px-3 pt-1 text-p2-strong text-primary">{tx(title)}</p>
-          {subtitle && <p className="px-3 pb-2 text-small text-muted">{tx(subtitle)}</p>}
+        <nav aria-label={titleText} className="card sticky top-4 !p-3">
+          <p className="px-3 pt-1 text-p2-strong text-primary">{titleText}</p>
+          {subtitle && <p className="px-3 pb-2 text-small text-muted">{subtitleText}</p>}
           <div className="mt-2 space-y-1">{sections.map(row)}</div>
           {links.length > 0 && <div className="mt-3 space-y-1 border-t border-border pt-3">{links.map(linkRow)}</div>}
           {logoutRow}
@@ -102,7 +104,7 @@ export default function PanelShell({ title, subtitle, sections, active, onSelect
       <section className="min-w-0">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="text-small-strong text-muted md:hidden">{subtitle ? `${tx(title)} · ${tx(subtitle)}` : tx(title)}</p>
+            <p className="text-small-strong text-muted md:hidden">{subtitle ? `${titleText} · ${subtitleText}` : titleText}</p>
             <h1 className="text-h2">{tx(current?.heading) || tx(current?.label)}</h1>
           </div>
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
@@ -128,7 +130,7 @@ export default function PanelShell({ title, subtitle, sections, active, onSelect
         </div>
       )}
 
-      <nav aria-label={tx(title)} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="fixed inset-x-0 bottom-0 z-50 select-none border-t border-border bg-surface md:hidden">
+      <nav aria-label={titleText} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="fixed inset-x-0 bottom-0 z-50 select-none border-t border-border bg-surface md:hidden">
         <div className="mx-auto flex h-16 max-w-lg items-stretch px-1">
           {primary.map((s) => tab(s.key, s.short || s.label, s.icon, s.key === active && !moreOpen, () => choose(s.key)))}
           {tab('more', t('panel.more'), MoreHorizontal, moreOpen || rest.some((s) => s.key === active), () => setMoreOpen((v) => !v), { 'aria-expanded': moreOpen })}

@@ -263,6 +263,72 @@ async function updatePersonalDetails(req, res) {
   }
 }
 
+const SUPPORTED_LANG_CODES = new Set([
+  'en', 'as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'ks', 'kok', 'mai',
+  'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur',
+]);
+const TEXT_SIZES = new Set(['normal', 'large', 'xlarge']);
+const VOICE_PREFS = new Set(['default', 'server', 'device']);
+const REMINDER_HOURS = new Set([1, 2, 4, 12, 24]);
+
+// PUT /api/farmers/:id/preferences
+// Strictly own-profile only; only allowlisted preference fields are accepted.
+async function updatePreferences(req, res) {
+  try {
+    if (!req.user || req.user.role !== 'farmer' || String(req.user.id) !== String(req.params.id)) {
+      return res.status(403).json({ message: 'Not authorised' });
+    }
+    const body = req.body || {};
+    const update = {};
+
+    if (body.preferredLanguage !== undefined) {
+      if (!SUPPORTED_LANG_CODES.has(body.preferredLanguage)) {
+        return res.status(400).json({ message: 'Unsupported language code' });
+      }
+      update.preferredLanguage = body.preferredLanguage;
+    }
+
+    const p = body.preferences || body;
+    if (p.textSize !== undefined) {
+      if (!TEXT_SIZES.has(p.textSize)) return res.status(400).json({ message: 'Invalid textSize' });
+      update['preferences.textSize'] = p.textSize;
+    }
+    for (const flag of ['highContrast', 'readableSpacing', 'reduceMotion', 'autoReadAi', 'notifySms', 'notifyEmail', 'notifyWhatsapp']) {
+      if (p[flag] !== undefined) update[`preferences.${flag}`] = Boolean(p[flag]);
+    }
+    if (p.speechRate !== undefined) {
+      const rate = Number(p.speechRate);
+      if (!Number.isFinite(rate) || rate < 0.7 || rate > 1.5) {
+        return res.status(400).json({ message: 'speechRate must be between 0.7 and 1.5' });
+      }
+      update['preferences.speechRate'] = Math.round(rate * 10) / 10;
+    }
+    if (p.voicePreference !== undefined) {
+      if (!VOICE_PREFS.has(p.voicePreference)) return res.status(400).json({ message: 'Invalid voicePreference' });
+      update['preferences.voicePreference'] = p.voicePreference;
+    }
+    if (p.reminderHoursBefore !== undefined) {
+      const hrs = Number(p.reminderHoursBefore);
+      if (!REMINDER_HOURS.has(hrs)) return res.status(400).json({ message: 'Invalid reminderHoursBefore' });
+      update['preferences.reminderHoursBefore'] = hrs;
+    }
+
+    if (Object.keys(update).length === 0) {
+      return res.status(400).json({ message: 'No valid preference fields provided' });
+    }
+
+    const farmer = await Farmer.findByIdAndUpdate(
+      req.params.id,
+      { $set: update },
+      { new: true, runValidators: true }
+    ).select('preferredLanguage preferences');
+    if (!farmer) return res.status(404).json({ message: 'Farmer not found' });
+    res.json({ preferredLanguage: farmer.preferredLanguage, preferences: farmer.preferences });
+  } catch (err) {
+    res.status(400).json({ message: 'Could not save preferences', error: err.message });
+  }
+}
+
 module.exports = {
   getFarmer,
   updateLocation,
@@ -274,4 +340,5 @@ module.exports = {
   acceptPolicy,
   updatePreferredCentres,
   updateBankDetails,
+  updatePreferences,
 };

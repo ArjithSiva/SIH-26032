@@ -3,6 +3,7 @@ import { Languages, Pause, Play, Square, Volume2 } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage, SUPPORTED_LANGS } from '../context/LanguageContext.jsx';
 import { readAloud } from '../utils/readAloud.js';
+import { loadUserPrefs } from '../utils/preferences.js';
 import RichText from './RichText.jsx';
 import { tx } from '../i18n/runtime.js';
 
@@ -29,7 +30,15 @@ export default function AiReply({ text }) {
   const shown = showTranslation && translation?.target === target ? translation.text : text;
   const shownLang = looksEnglish(shown) ? 'en' : showTranslation ? target : lang;
 
+  const autoPlayed = useRef(false);
   useEffect(() => () => player.current?.stop(), []);
+  useEffect(() => {
+    if (autoPlayed.current || !text) return;
+    if (loadUserPrefs().autoReadAi) {
+      autoPlayed.current = true;
+      player.current = readAloud(text, looksEnglish(text) ? 'en' : lang, setState);
+    }
+  }, [text, lang]);
 
   const listen = () => {
     if (state === 'playing') return player.current.pause();

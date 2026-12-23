@@ -10,6 +10,7 @@ const {
   acceptPolicy,
   updatePreferredCentres,
   updateBankDetails,
+  updatePreferences,
 } = require('../controllers/farmerController');
 const { requireAuth } = require('../middleware/auth');
 const { handleLeaseDocumentUpload } = require('../middleware/upload');
@@ -26,5 +27,6 @@ router.post('/:id/kyc/verify-otp', requireAuth(['farmer', 'officer', 'admin']), 
 router.put('/:id/policy', requireAuth(['farmer', 'officer', 'admin']), acceptPolicy);
 router.put('/:id/preferred-centres', requireAuth(['farmer', 'officer', 'admin']), updatePreferredCentres);
 router.put('/:id/bank-details', requireAuth(['farmer', 'officer', 'admin']), updateBankDetails);
+router.put('/:id/preferences', requireAuth(['farmer']), updatePreferences);
 
 module.exports = router;

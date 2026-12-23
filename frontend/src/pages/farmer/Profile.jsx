@@ -1,9 +1,9 @@
 import StateSelect from '../../components/StateSelect.jsx';
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import useAppMode from '../../hooks/useAppMode.js';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
-import { CheckCircle2, FileText, Landmark, LogOut, MapPin, ShieldCheck, User } from 'lucide-react';
+import { CheckCircle2, FileText, Landmark, LogOut, MapPin, Settings, ShieldCheck, User } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import api from '../../api/api.js';
@@ -124,6 +124,13 @@ export default function FarmerProfile() {
             <p className="text-[11px] font-bold uppercase text-muted">{tx("Preferred DPCs")}</p>
             <p className="font-mono text-p2-strong text-primary">{(farmer.preferredCentres || []).length}</p>
           </div>
+          <Link
+            to="/farmer/settings"
+            className="btn-outline min-h-[44px] px-4 py-2 text-small no-underline"
+          >
+            <Settings className="h-4 w-4" aria-hidden="true" />
+            <span>{tx('Settings')}</span>
+          </Link>
         </div>
       </div>
 

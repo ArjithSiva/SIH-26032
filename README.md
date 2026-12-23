@@ -27,7 +27,7 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 - **Keypad IVR Simulator (`/ivr`):** Browser-based feature-phone simulator in Tamil, English, Hindi, and Telugu hitting the exact same booking APIs with Bhashini TTS + `speechSynthesis` fallback.
 - **Officer Portal (`/officer/login`):** Per-centre passwords, policy-clamped Centre Settings, **Camera QR Scanner** (`Html5Qrcode` + manual fallback + cross-page token resolution), live ETag-polled queue management, and 1-tap **Yard Kiosk** link.
 - **State Admin Portal (`/staff/login`):** Overview, Centres (add/edit/policy clamping/password reset), Crop MSP rates, Complaints filters, Staff management, Payment requests, and **Recharts Analytics** tab.
-- **Installable Cross-Platform PWA:** `vite-plugin-pwa` (Workbox `generateSW`, `registerType: 'autoUpdate'`), offline QR Gate Pass snapshots (`Saved offline copy`), read-only cache isolation cleared on logout/user switch, slim offline banner, and auto-opening **Install HarvQ** modal (7-day snooze).
+- **Installable Cross-Platform PWA:** `vite-plugin-pwa` (Workbox `generateSW`, `registerType: 'autoUpdate'`), offline QR Gate Pass snapshots (`Saved offline copy`), read-only cache isolation cleared on logout/user switch, slim offline banner, and user-initiated **Install HarvQ** modal (shown strictly when not already installed, never auto-opened).
 - **22-Language Bhashini i18n:** Locale files for English + all 22 Eighth Schedule languages (`as`, `bn`, `brx`, `doi`, `gu`, `hi`, `kn`, `kok`→`gom`, `ks`, `mai`, `ml`, `mni`, `mr`, `ne`, `or`, `pa`, `sa`, `sat`, `sd`, `ta`, `te`, `ur`).
 - **Hybrid AI Suite (`/farmer/ai`):** Dynamic model discovery (`GET /api/ai/models`, zero hardcoded model IDs) with Gemini ↔ Groq automatic failover, TNAU crop/season dataset + live Open-Meteo 16-day rain risk, **Photo Check** (Groq `qwen/qwen3.8-27b` vision JSON failover / Gemini primary), voice assistant (`MediaRecorder` → Groq Whisper), and Wait/MSP insights.
 - **Interactive Statewide DPC Map (`/centres/map`):** Leaflet + OpenStreetMap Canvas layer plotting all 873 centres with District/Crop filters.
@@ -37,7 +37,7 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 ```text
 SIH-26032-main/
 ├── backend/       Node.js + Express + Mongoose (Vercel Functions ready + local dev)
-├── frontend/      React + Vite + Tailwind CSS + Framer Motion + PWA
+├── frontend/      React + Vite + Tailwind CSS + PWA (CSS + IntersectionObserver motion)
 ├── scripts/       Bhashini translation generator (`generateTranslations.js`) & test
 ├── HARVQ_PLAN.md  Audit, locked decisions & phase plan
 └── HANDOFF.md     Current status, env var checklist, deploy runbook & demo script
@@ -56,7 +56,7 @@ npm run dev                    # http://localhost:5000
 **Frontend (second terminal):**
 ```bash
 cd frontend
-cp .env.example .env           # optional: VITE_API_URL, VITE_DEMO_MODE=true for judge switcher
+cp .env.example .env           # optional: VITE_API_URL
 npm install
 npm run dev                    # http://localhost:5173
 ```
@@ -69,7 +69,7 @@ npm run dev                    # http://localhost:5173
 
 ## Environment Variable Names
 - **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
-- **Frontend (`frontend/.env` / Vercel frontend project):** `VITE_API_URL`, `VITE_DEMO_MODE`.
+- **Frontend (`frontend/.env` / Vercel frontend project):** `VITE_API_URL`.
 
 ## Translation & Verification Commands
 ```bash

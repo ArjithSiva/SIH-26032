@@ -21,8 +21,21 @@ const farmerSchema = new mongoose.Schema(
     pin: { type: String, select: false }, // hashed, optional extra auth
     preferredLanguage: {
       type: String,
-      enum: ['en', 'ta', 'hi', 'te'],
+      enum: ['en', 'as', 'bn', 'brx', 'doi', 'gu', 'hi', 'kn', 'ks', 'kok', 'mai', 'ml', 'mni', 'mr', 'ne', 'or', 'pa', 'sa', 'sat', 'sd', 'ta', 'te', 'ur'],
       default: 'ta',
+    },
+    preferences: {
+      textSize: { type: String, enum: ['normal', 'large', 'xlarge'], default: 'normal' },
+      highContrast: { type: Boolean, default: false },
+      readableSpacing: { type: Boolean, default: false },
+      reduceMotion: { type: Boolean, default: false },
+      autoReadAi: { type: Boolean, default: false },
+      speechRate: { type: Number, min: 0.7, max: 1.5, default: 1.0 },
+      voicePreference: { type: String, enum: ['default', 'server', 'device'], default: 'default' },
+      notifySms: { type: Boolean, default: true },
+      notifyEmail: { type: Boolean, default: false },
+      notifyWhatsapp: { type: Boolean, default: true },
+      reminderHoursBefore: { type: Number, enum: [1, 2, 4, 12, 24], default: 2 },
     },
     village: { type: String, trim: true },
     taluk: { type: String, trim: true },
