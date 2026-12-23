@@ -7,9 +7,12 @@ const ServiceStatus = require('../models/ServiceStatus');
 const { invalidateCentreCaches } = require('../services/redisService');
 const { getKeys } = require('../services/ai/keys');
 const { refreshRegistry } = require('../services/ai/router');
+const geminiAdapter = require('../services/ai/gemini');
+const groqAdapter = require('../services/ai/groq');
 const { purgeStorage } = require('../services/storagePurge');
 const { logAudit } = require('../utils/audit');
 const { isCloudinaryConfigured } = require('../lib/fileStore');
+const { getKeyFingerprint, noteError, noteOk } = require('../utils/serviceStatus');
 
 const router = express.Router();
 router.use(requireAuth(['admin']));
@@ -18,12 +21,22 @@ const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 
 router.get('/health', wrap(async (req, res) => {
   const statuses = await ServiceStatus.find().lean();
-  res.json({
-    errors: Object.fromEntries(statuses.filter((s) => s.lastErrorAt).map((s) => [s.service, {
+  const errors = {};
+  for (const s of statuses) {
+    if (!s.lastErrorAt) continue;
+    // Automatically hide stale AI errors written under a previous API key pool.
+    if (s.service === 'gemini' || s.service === 'groq') {
+      const currentFp = getKeyFingerprint(s.service);
+      if (s.keyFingerprint && currentFp && s.keyFingerprint !== currentFp) continue;
+    }
+    errors[s.service] = {
       message: s.lastError,
       at: s.lastErrorAt,
       resolved: Boolean(s.lastOkAt && s.lastOkAt > s.lastErrorAt),
-    }])),
+    };
+  }
+  res.json({
+    errors,
     database: mongoose.connection.readyState === 1,
     aiKeys: { groq: getKeys('groq').length, gemini: getKeys('gemini').length },
     cloudinary: isCloudinaryConfigured(),
@@ -32,6 +45,32 @@ router.get('/health', wrap(async (req, res) => {
     bhashini: Boolean(process.env.BHASHINI_API_KEY),
     cron: Boolean(process.env.CRON_SECRET),
   });
+}));
+
+// Admin-only live probe for Gemini or Groq: sends one tiny prompt through the
+// active key pool and immediately updates ServiceStatus (never returns raw keys).
+router.post('/health/test/:service', wrap(async (req, res) => {
+  const service = String(req.params.service || '').toLowerCase();
+  if (service !== 'gemini' && service !== 'groq') {
+    return res.status(400).json({ message: 'Only gemini and groq can be tested here' });
+  }
+  const adapter = service === 'gemini' ? geminiAdapter : groqAdapter;
+  try {
+    const result = await adapter.generate({
+      capability: 'chat',
+      systemPrompt: 'Reply with the single word OK.',
+      messages: [{ role: 'user', content: 'OK' }],
+      maxOutputTokens: 16,
+      maxTokens: 16,
+      temperature: 0,
+    });
+    await noteOk(service, true);
+    await logAudit(req, { action: `system.${service}_tested`, summary: `Live ${service} check passed (${result.model})` });
+    return res.json({ ok: true, service, model: result.model });
+  } catch (err) {
+    await noteError(service, err);
+    return res.status(502).json({ ok: false, service, message: err.message });
+  }
 }));
 
 router.get('/ai-models', wrap(async (req, res) => {

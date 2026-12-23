@@ -20,9 +20,10 @@ export default function System({ t }) {
   const [expandedErrors, setExpandedErrors] = useState({});
 
   const failed = () => setError(t('panel.loadFailed'));
+  const loadHealth = () => api.get('/system/health').then(({ data }) => setHealth(data)).catch(failed);
   const loadModels = () => api.get('/system/ai-models').then(({ data }) => setModels(data.models)).catch(failed);
   useEffect(() => {
-    api.get('/system/health').then(({ data }) => setHealth(data)).catch(failed);
+    loadHealth();
     loadModels();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -41,6 +42,13 @@ export default function System({ t }) {
   const refresh = () => run('models', async () => {
     await api.post('/system/ai-models/refresh');
     await loadModels();
+  });
+  const testService = (name) => run(`test:${name}`, async () => {
+    try {
+      await api.post(`/system/health/test/${name}`);
+    } finally {
+      await loadHealth();
+    }
   });
   const checkStorage = () => run('storage', async () => setStorage((await api.get('/system/storage')).data));
   const purge = () => run('storage', async () => {
@@ -90,6 +98,16 @@ export default function System({ t }) {
                     <span className={`shrink-0 text-right text-small ${!up ? 'text-danger' : activeError ? 'font-semibold text-accent' : 'text-muted'}`}>
                       {statusText}
                     </span>
+                    {(name === 'gemini' || name === 'groq') && up && (
+                      <button
+                        type="button"
+                        disabled={busy === `test:${name}`}
+                        onClick={() => testService(name)}
+                        className="shrink-0 rounded border border-border-strong bg-paper px-2 py-0.5 text-[11px] font-bold text-primary hover:bg-primary-light disabled:opacity-60"
+                      >
+                        {busy === `test:${name}` ? t('common.loading') : tx('Re-check')}
+                      </button>
+                    )}
                   </div>
                   {errInfo && (
                     <div className="ml-6 mt-0.5 min-w-0">
