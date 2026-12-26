@@ -13,10 +13,13 @@ const response = () => ({
   json(body) { this.body = body; return this; },
 });
 
-test('in production only listed numbers are demo numbers', () => {
+test('simulated OTP allows any number with SIMULATE_OTP=true or *, otherwise only listed demo numbers', () => {
   assert.equal(isDemoNumber('9876543210', { VERCEL: '1' }), false);
+  assert.equal(isDemoNumber('9111111111', { VERCEL: '1', SIMULATE_OTP: 'true' }), true);
+  assert.equal(isDemoNumber('9111111111', { VERCEL: '1', DEMO_OTP_NUMBERS: '*' }), true);
   assert.equal(isDemoNumber('9876543210', { VERCEL: '1', DEMO_OTP_NUMBERS: '9876543210, 9000000000' }), true);
   assert.equal(isDemoNumber('9111111111', { DEMO_OTP_NUMBERS: '9876543210' }), false);
+  assert.equal(isDemoNumber('9111111111', { VERCEL: '1', SIMULATE_OTP: 'true', DEMO_OTP_NUMBERS: '9876543210' }), false);
 });
 
 test('farmer lookup refuses a query object instead of a number', async () => {

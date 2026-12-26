@@ -34,6 +34,9 @@ export default function FarmerLogin() {
       setNoSms(Boolean(data.smsUnavailable));
       setStage('otp');
     } catch (err) {
+      setDevCode(null);
+      setNoSms(false);
+      setStage('mobile');
       setError(err.response?.data?.message || t('farmerLogin.error.otpRequestFailed'));
     } finally {
       setSubmitting(false);
@@ -111,7 +114,7 @@ export default function FarmerLogin() {
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? t('farmerLogin.verifying') : t('farmerLogin.verifyAndContinue')}
             </button>
-            <button type="button" onClick={() => setStage('mobile')} className="btn-outline w-full">
+            <button type="button" onClick={() => { setStage('mobile'); setError(''); }} className="btn-outline w-full">
               {t('farmerLogin.changeMobile')}
             </button>
           </form>
