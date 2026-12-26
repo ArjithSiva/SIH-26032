@@ -92,7 +92,7 @@ export default function ThemedNumberInput({
           placeholder={placeholder}
           disabled={disabled}
           required={required}
-          className={`min-w-0 flex-1 bg-transparent px-3 text-center font-mono text-p1 font-semibold text-ink placeholder:font-sans placeholder:font-normal placeholder:text-muted focus:outline-none disabled:text-muted ${inputClassName}`}
+          className={`h-11 min-w-0 flex-1 bg-transparent px-3 py-0 text-center font-mono text-p1 font-semibold leading-[2.75rem] text-ink placeholder:font-sans placeholder:font-normal placeholder:leading-[2.75rem] placeholder:text-muted focus:outline-none disabled:text-muted ${inputClassName}`}
         />
         {unit && <span className="grid place-items-center border-l border-border bg-surface-alt px-2.5 text-small-strong text-muted">{tx(unit)}</span>}
         <button type="button" className={`${stepBtn} border-l border-border-strong`} onClick={() => bump(1)} disabled={disabled || atMax} aria-label={tx("Increase")} tabIndex={-1}>
