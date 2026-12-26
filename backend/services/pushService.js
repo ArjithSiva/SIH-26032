@@ -2,8 +2,26 @@
  * Web push (free, sent through the browser vendor's own service). Off until the
  * VAPID keys are set. A failed push never fails the action that caused it.
  */
-const webpush = require('web-push');
 const PushSubscription = require('../models/PushSubscription');
+
+let webpushPromise = null;
+let configuredVapidKey = null;
+
+async function getWebPush() {
+  if (!webpushPromise) {
+    webpushPromise = import('web-push').then((mod) => mod.default || mod);
+  }
+  const webpush = await webpushPromise;
+  if (isPushConfigured()) {
+    const subject = process.env.VAPID_SUBJECT || 'mailto:admin@example.com';
+    const key = `${subject}|${process.env.VAPID_PUBLIC_KEY}|${process.env.VAPID_PRIVATE_KEY}`;
+    if (configuredVapidKey !== key) {
+      webpush.setVapidDetails(subject, process.env.VAPID_PUBLIC_KEY, process.env.VAPID_PRIVATE_KEY);
+      configuredVapidKey = key;
+    }
+  }
+  return webpush;
+}
 
 // The server posts to the address the browser gives it, so only real push services.
 const PUSH_HOSTS = [/^fcm\.googleapis\.com$/, /\.push\.services\.mozilla\.com$/, /\.push\.apple\.com$/, /\.notify\.windows\.com$/];
@@ -22,6 +40,8 @@ const isPushConfigured = () => Boolean(process.env.VAPID_PUBLIC_KEY && process.e
 async function sendPush(farmerId, message) {
   if (!isPushConfigured()) return 0;
   const rows = await PushSubscription.find({ farmer: farmerId }).lean();
+  if (!rows.length) return 0;
+  const webpush = await getWebPush();
   const options = {
     TTL: 6 * 60 * 60,
     timeout: 5000,
