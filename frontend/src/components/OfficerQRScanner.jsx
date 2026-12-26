@@ -4,6 +4,7 @@ import { Camera, CheckCircle2, Keyboard, X } from 'lucide-react';
 import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from './AppInput.jsx';
 
 function extractTokenFromScan(rawText) {
   const s = String(rawText || '').trim();
@@ -184,7 +185,7 @@ export default function OfficerQRScanner({ bookings = [], onCheckInBooking, onCl
               <Keyboard className="h-3.5 w-3.5" aria-hidden="true" />
               <span>{t('officerScanner.manualLabel')}</span>
             </label>
-            <input
+            <AppInput
               type="text"
               value={scannedToken || manualToken}
               onChange={(e) => {

@@ -3,6 +3,7 @@ import api from '../../api/api.js';
 import { Empty } from '../../components/panel/ui.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import AppInput from '../../components/AppInput.jsx';
 
 export default function Handover({ t }) {
   useLanguage();
@@ -30,7 +31,7 @@ export default function Handover({ t }) {
     <div className="max-w-xl space-y-3">
       <form onSubmit={add} className="card space-y-3">
         <textarea required rows={3} maxLength={500} className="field-input" placeholder={t('handover.placeholder')} value={text} onChange={(e) => setText(e.target.value)} />
-        <input maxLength={60} className="field-input" placeholder={t('handover.author')} value={author} onChange={(e) => setAuthor(e.target.value)} />
+        <AppInput maxLength={60} className="field-input" placeholder={t('handover.author')} value={author} onChange={(e) => setAuthor(e.target.value)} />
         {error && <p className="text-p2 text-danger">{tx(error)}</p>}
         <button type="submit" disabled={!text.trim()} className="btn-primary w-full">{t('handover.add')}</button>
       </form>

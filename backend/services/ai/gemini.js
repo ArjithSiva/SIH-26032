@@ -42,7 +42,15 @@ async function listModels(key) {
   return found;
 }
 
-const adapter = { listModels };
+async function probe(model, key) {
+  await axios.post(
+    `${BASE_URL}/models/${model}:generateContent`,
+    { contents: [{ role: 'user', parts: [{ text: 'Reply OK' }] }], generationConfig: { maxOutputTokens: 16 } },
+    { headers: { 'x-goog-api-key': key }, timeout: 8000 }
+  );
+}
+
+const adapter = { listModels, probe };
 
 async function discoverModels({ forceRefresh = false } = {}) {
   if (!isConfigured()) return [];
@@ -79,6 +87,7 @@ async function generate({
   imageMimeType = 'image/jpeg',
   temperature = 0.4,
   maxOutputTokens = 1024,
+  deadlineMs,
 }) {
   const body = {
     contents: buildContents({ messages, imageBase64, imageMimeType }),
@@ -96,10 +105,11 @@ async function generate({
     adapter,
     capability,
     preferred: process.env.GEMINI_MODEL,
-    attempt: async (model, key) => {
+    deadlineMs,
+    attempt: async (model, key, timeout) => {
       const { data } = await axios.post(`${BASE_URL}/models/${model}:generateContent`, body, {
         headers: { 'x-goog-api-key': key },
-        timeout: 25000,
+        timeout,
       });
       const text = (data?.candidates?.[0]?.content?.parts || [])
         .filter((p) => !p.thought)

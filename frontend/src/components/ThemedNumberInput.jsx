@@ -2,6 +2,7 @@ import { useId } from 'react';
 import { Minus, Plus } from 'lucide-react';
 import { tx } from '../i18n/runtime.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import AppInput from './AppInput.jsx';
 
 /**
  * HarvQ-themed number stepper - replaces every native <input type="number">
@@ -78,7 +79,7 @@ export default function ThemedNumberInput({
         <button type="button" className={`${stepBtn} border-r border-border-strong`} onClick={() => bump(-1)} disabled={disabled || atMin} aria-label={tx("Decrease")} tabIndex={-1}>
           <Minus className="h-4 w-4" aria-hidden="true" />
         </button>
-        <input
+        <AppInput
           {...rest}
           id={inputId}
           type="text"

@@ -76,6 +76,8 @@ const app = express();
 // Trust first proxy (Vercel edge / reverse proxy) so express-rate-limit
 // tracks real client IPs instead of lumping proxied users together.
 app.set('trust proxy', 1);
+// Query values stay plain strings, so ?field[$ne]=x can never reach a database filter.
+app.set('query parser', 'simple');
 
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
 app.use(cors(corsOptions));
@@ -118,6 +120,8 @@ app.use('/api/complaints', complaintRoutes);
 app.use('/api/ai', aiLimiter, aiRoutes);
 app.use('/api/uploads', uploadRoutes);
 app.use('/api/voice', voiceRoutes);
+app.use('/api/push', require('./routes/pushRoutes'));
+app.use('/api/calls', require('./routes/callRoutes'));
 app.use('/api/cron', require('./routes/cronRoutes'));
 app.use('/api/system', require('./routes/systemRoutes'));
 app.use('/api/audit', require('./routes/auditRoutes'));

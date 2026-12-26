@@ -1,0 +1,6 @@
+{
+  "name": "harvq-e2e",
+  "private": true,
+  "scripts": { "test": "node ui.js" },
+  "devDependencies": { "playwright": "1.66.1" }
+}

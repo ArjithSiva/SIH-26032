@@ -23,7 +23,8 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
   const all = await registry.getModels(provider, adapter);
   const usable = all.filter((m) => m.capabilities.includes(capability));
   // GROQ_MODEL / GEMINI_MODEL only reorder the list; a stale value is ignored.
-  usable.sort((a, b) => Number(b.modelId === preferred) - Number(a.modelId === preferred));
+  // Otherwise the model that passed its test call leads.
+  usable.sort((a, b) => Number(b.modelId === preferred) - Number(a.modelId === preferred) || registry.rank(a) - registry.rank(b));
   if (!usable.length) throw new Error(`${provider}: no ${capability} model available to these keys`);
 
   const started = Date.now();
@@ -37,7 +38,8 @@ async function withFailover({ provider, adapter, capability, attempt, preferred,
         throw new Error(`${provider}: timed out (${lastError})`);
       }
       try {
-        const result = await attempt(model.modelId, keys[i]);
+        const left = Math.max(3000, deadlineMs - (Date.now() - started));
+        const result = await attempt(model.modelId, keys[i], Math.min(25000, left));
         await noteOk(provider);
         return result;
       } catch (err) {

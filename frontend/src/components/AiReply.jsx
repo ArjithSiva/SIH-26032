@@ -7,6 +7,7 @@ import { loadUserPrefs } from '../utils/preferences.js';
 import { detectTextLanguage } from '../utils/langDetect.js';
 import RichText from './RichText.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from './AppInput.jsx';
 
 const button =
   'inline-flex min-h-[36px] items-center gap-1.5 rounded border border-border-strong bg-paper px-2.5 py-1 text-[12px] font-bold text-primary hover:bg-primary-light disabled:opacity-60';
@@ -166,7 +167,7 @@ export default function AiReply({ text }) {
               </div>
               <div className="relative mb-2">
                 <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted" aria-hidden="true" />
-                <input
+                <AppInput
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}

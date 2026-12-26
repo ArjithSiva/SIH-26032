@@ -8,6 +8,7 @@ import useAppMode from '../hooks/useAppMode.js';
 import UtilityBar from './UtilityBar.jsx';
 import LanguageMenu from './LanguageMenu.jsx';
 import AccessibilityMenu from './AccessibilityMenu.jsx';
+import NotificationBell from './NotificationBell.jsx';
 import logo from '../assets/harvq-logo.png';
 import { tx } from '../i18n/runtime.js';
 
@@ -154,7 +155,7 @@ export default function Navbar() {
   const moreItems = desktopNavItems.slice(desktopNavItems.length - hidden);
 
   return (
-    <header className="sticky top-0 z-30 select-none bg-surface/95 shadow-sm backdrop-blur-sm" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
+    <header className="sticky top-0 z-30 bg-surface/95 shadow-sm backdrop-blur-sm" style={{ paddingTop: 'env(safe-area-inset-top)' }}>
       <UtilityBar />
       <div className="flex h-14 w-full items-center justify-between gap-3 px-4 lg:px-5 xl:px-8">
         <Link to={appMode ? appHome : '/welcome'} className="flex shrink-0 items-center gap-2.5">
@@ -203,7 +204,7 @@ export default function Navbar() {
         </div>
 
         {/* Phones and tablets: icon actions, no menu drawer */}
-        <div className="flex shrink-0 items-center gap-2 lg:hidden">
+        <div className="flex shrink-0 items-center gap-1.5 lg:hidden">
           {!isStandalone && (
             <button
               type="button"
@@ -217,6 +218,7 @@ export default function Navbar() {
           )}
           <LanguageMenu triggerClassName={iconButton} />
           <AccessibilityMenu triggerClassName={iconButton} />
+          <NotificationBell triggerClassName={iconButton} />
         </div>
       </div>
     </header>

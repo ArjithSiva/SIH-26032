@@ -10,6 +10,7 @@ import {
   Wallet,
   ArrowRightLeft,
   XCircle,
+  Phone,
 } from 'lucide-react';
 import api from '../../api/api.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
@@ -18,6 +19,7 @@ import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
 import { SkeletonCard } from '../../components/Skeleton.jsx';
+import { useCall } from '../../context/CallContext.jsx';
 import { loadOfflineGatePass } from '../../utils/offlineCache.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
@@ -56,6 +58,7 @@ export default function TrackBooking() {
   const { token } = useParams();
   const { t } = useLanguage();
   const { online } = usePWA();
+  const { enabled: callsOn, startCall, activeId } = useCall();
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [betterSlot, setBetterSlot] = useState(null);
@@ -203,7 +206,7 @@ export default function TrackBooking() {
               {booking.token}
             </h1>
           </div>
-          <StatusBadge status={booking.queueStatus} />
+          <StatusBadge status={booking.queueStatus} booking={booking} />
         </div>
 
         <div className="p-6">
@@ -218,7 +221,7 @@ export default function TrackBooking() {
           </div>
 
           {/* Live Queue Position Spotlight */}
-          {booking.queueStatus === 'waiting' && (
+          {booking.queueStatus === 'waiting' && !data.offlineSnapshot && (
             <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-live="polite">
               <div className="rounded-lg border border-border bg-primary-light/70 p-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{tx("Farmers Ahead")}</p>
@@ -267,6 +270,15 @@ export default function TrackBooking() {
                 className="btn-accent shrink-0 px-4 py-2 text-small disabled:opacity-60"
               >
                 {!online ? t('pwa.needsInternet') : rescheduling ? t('trackBooking.switching') : t('trackBooking.switch')}
+              </button>
+            </div>
+          )}
+
+          {callsOn && online && ['waiting', 'processing'].includes(booking.queueStatus) && (
+            <div className="mt-4 flex justify-end">
+              <button type="button" disabled={Boolean(activeId)} onClick={() => startCall(booking._id, booking.centre?.name)} className="btn-outline inline-flex items-center gap-1.5 text-small disabled:opacity-60">
+                <Phone className="h-4 w-4" aria-hidden="true" />
+                <span>{tx('Call centre')}</span>
               </button>
             </div>
           )}

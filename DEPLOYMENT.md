@@ -1,8 +1,21 @@
 # Deployment Guide — HarvQ Procurement Queue System
 
+## Deploying the 2026-12-26 update
+1. **Set `DEMO_OTP_NUMBERS` in the backend project first** (e.g. your two demo mobiles, comma-separated). Without it nobody can get an OTP, so farmers cannot sign in or register, and the IVR simulator cannot look anyone up.
+2. Voice calls: add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to the backend project.
+3. Phone notifications: run `npx web-push generate-vapid-keys`, then add `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT=mailto:<your address>`. Changing the keys later drops every subscription.
+4. Reminders: in GitHub, Settings → Secrets and variables → Actions, add `APP_URL` (the frontend address, no trailing slash) and `CRON_SECRET` (same value as the backend). GitHub may run scheduled jobs late, and pauses them on a repository with no activity for 60 days.
+5. Redeploy backend and frontend. Then refresh AI models once: `curl -H "Authorization: Bearer $CRON_SECRET" <backend>/api/cron/ai-models`.
+6. Check the CI "database" job is green before relying on the booking limits.
+
+## Deploying the 2026-12-24 update
+Push and redeploy **both** Vercel projects. No new environment variables and no database script:
+old no-show bookings are marked when next loaded, and by the existing daily storage-purge cron.
+On phones, open the installed app, pull to refresh once, and check a text field and a password field.
+
 This walks through taking the project from your machine to a live URL you can
 hand to judges: **MongoDB Atlas** (database) → **Render** (backend API +
-Socket.IO) → **Vercel** (frontend). Follow the sections in order — each one
+polling) → **Vercel** (frontend). Follow the sections in order — each one
 depends on something from the previous step.
 
 Budget about 45–60 minutes the first time through.
@@ -28,7 +41,7 @@ HarvQ deploys as **two Vercel Hobby projects** in Mumbai (`bom1`, matching Mongo
 3. **Update `frontend/vercel.json`:** replace `REPLACE_WITH_BACKEND_VERCEL_URL` with your actual backend Vercel hostname (no trailing slash).
 4. **Deploy frontend** (`harvq-frontend`) with Root Directory = `frontend/`. Leave `VITE_API_BASE_URL` unset so `api.js` defaults to same-origin `/api` in production.
 
-> **Note:** Local dev still works with `npm run dev` in `backend/` (optional Socket.IO enabled) and `frontend/` (defaults to `http://localhost:5000/api`). Uploads fall back to `backend/uploads/` when Cloudinary env vars are unset.
+> **Note:** Local dev still works with `npm run dev` in `backend/` and `frontend/` (defaults to `http://localhost:5000/api`). Uploads fall back to `backend/uploads/` when Cloudinary env vars are unset.
 
 ---
 
@@ -295,3 +308,10 @@ built so each of these swaps is additive, not a rewrite —
 4. Optional, to bake new interface text into the locale files: `npm run generate:translations` from `backend/`, then redeploy the frontend.
 5. Icons: remove and reinstall the installed app to see the plough logo.
 
+
+## Deploying the 2026-12-25 update
+
+1. Run `npm install` in `backend/` (Socket.IO was removed).
+2. Redeploy the backend and the frontend. No database script is needed.
+3. In the backend project, check Settings → Cron Jobs lists `/api/cron/reminders` (12:30 UTC, 6 PM India). Vercel may run it any time within that hour.
+4. Reminder emails need `CRON_SECRET`, `MAIL_PROVIDER=resend`, `MAIL_API_KEY` and `MAIL_FROM`.

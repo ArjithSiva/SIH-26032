@@ -1,5 +1,6 @@
 const Centre = require('../models/Centre');
 const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
+const { todayIST, isSlotOver } = require('../utils/istTime');
 
 // GET /api/slots?centreId=...&date=YYYY-MM-DD
 async function getSlotsForDate(req, res) {
@@ -12,7 +13,7 @@ async function getSlotsForDate(req, res) {
     const centre = await Centre.findById(centreId);
     if (!centre) return res.status(404).json({ message: 'Centre not found' });
 
-    const slots = await ensureSlotsForDate(centre, date);
+    const slots = (await ensureSlotsForDate(centre, date)).filter((slot) => !isSlotOver(slot));
     const recommendation = recommendSlot(slots);
 
     res.json({
@@ -32,10 +33,10 @@ async function getUpcomingDates(req, res) {
   try {
     const { days = 5 } = req.query;
     const dates = [];
-    const today = new Date();
+    const today = new Date(`${todayIST()}T00:00:00Z`);
     for (let i = 0; i < Number(days); i += 1) {
       const d = new Date(today);
-      d.setDate(today.getDate() + i);
+      d.setUTCDate(today.getUTCDate() + i);
       dates.push(d.toISOString().slice(0, 10));
     }
     res.json({ dates });

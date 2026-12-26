@@ -24,16 +24,4 @@ function sendWithETag(req, res, payload) {
   return res.json(payload);
 }
 
-/**
- * Clean realtime adapter for queue updates.
- * Locally (when Socket.IO is attached in server.js) it emits immediately;
- * on serverless Vercel (no io instance) clients sync via ETag polling.
- */
-function emitQueueUpdate(req, centreId, payload) {
-  const io = req.app?.get?.('io');
-  if (io && centreId) {
-    io.to(`centre:${centreId}`).emit('queue:update', payload);
-  }
-}
-
-module.exports = { computeETag, sendWithETag, emitQueueUpdate };
+module.exports = { computeETag, sendWithETag };

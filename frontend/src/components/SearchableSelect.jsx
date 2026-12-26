@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from './AppInput.jsx';
 
 /**
  * A text-input-driven dropdown: typing filters the option list, clicking (or
@@ -114,7 +115,7 @@ export default function SearchableSelect({
   return (
     <div ref={containerRef} className="relative">
       {label && <label className="field-label">{tx(label)}</label>}
-      <input
+      <AppInput
         type="text"
         className="field-input"
         disabled={disabled}

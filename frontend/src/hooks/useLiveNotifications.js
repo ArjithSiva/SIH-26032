@@ -4,19 +4,14 @@ import api from '../api/api.js';
 const POLL_INTERVAL_MS = 6000;
 
 /**
- * Zero-infra live notifications hook using ETag / 304 Not Modified polling.
- * Set `mode="feed"` for the public Notification Simulator panel, or
- * `mode="scoped"` for the signed-in farmer/officer/admin inbox.
+ * The signed-in farmer/officer/admin inbox, polled with ETag / 304 Not Modified.
  */
 export function useLiveNotifications({
   enabled = true,
-  mode = 'scoped',
   intervalMs = POLL_INTERVAL_MS,
 } = {}) {
   const [notifications, setNotifications] = useState([]);
   const etagRef = useRef(null);
-
-  const endpoint = mode === 'feed' ? '/notifications/feed' : '/notifications/live';
 
   const fetchLive = useCallback(
     async ({ force = false } = {}) => {
@@ -25,7 +20,7 @@ export function useLiveNotifications({
 
       try {
         const headers = !force && etagRef.current ? { 'If-None-Match': etagRef.current } : {};
-        const res = await api.get(endpoint, {
+        const res = await api.get('/notifications/live', {
           headers,
           validateStatus: (status) => (status >= 200 && status < 300) || status === 304,
         });
@@ -38,7 +33,7 @@ export function useLiveNotifications({
         // Keep last good list quietly during transient polls.
       }
     },
-    [enabled, endpoint]
+    [enabled]
   );
 
   useEffect(() => {

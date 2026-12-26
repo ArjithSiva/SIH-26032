@@ -17,7 +17,12 @@ const TASK_ORDER = {
 };
 
 async function refreshRegistry() {
-  return Promise.all(Object.entries(PROVIDERS).map(([name, p]) => registry.syncProvider(name, p.adapter)));
+  // Groq and Gemini are listed and tested separately, each getting its own default.
+  return Promise.all(Object.entries(PROVIDERS).map(async ([name, p]) => {
+    const summary = await registry.syncProvider(name, p.adapter);
+    const defaultModel = summary.ok ? await registry.verifyProvider(name, p.adapter).catch(() => null) : null;
+    return { ...summary, defaultModel };
+  }));
 }
 
 async function discoverAllModels({ forceRefresh = false } = {}) {
@@ -71,6 +76,8 @@ async function runTask({
 
   const capability = task === 'vision' ? 'vision' : task === 'json' || jsonMode ? 'json' : 'chat';
   const errors = [];
+  // Both providers together must answer before the 60 s function limit.
+  const startedAt = Date.now();
 
   for (const name of order) {
     const provider = PROVIDERS[name];
@@ -90,6 +97,7 @@ async function runTask({
         temperature,
         maxOutputTokens: maxTokens,
         maxTokens,
+        deadlineMs: name === order[0] && order.length > 1 ? 30000 : Math.max(8000, 52000 - (Date.now() - startedAt)),
       });
 
       if (jsonMode || task === 'json') {

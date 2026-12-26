@@ -1,5 +1,6 @@
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import { isLateArrival } from '../utils/bookingState.js';
 
 const STYLES = {
   waiting: 'bg-accent-light text-accent-dark',
@@ -23,7 +24,6 @@ const STATUS_KEYS = {
   waiting: 'status.waiting',
   processing: 'status.processing',
   completed: 'status.completed',
-  absent: 'status.absent',
   cancelled: 'status.cancelled',
   available: 'status.available',
   full: 'status.full',
@@ -37,10 +37,16 @@ function fallbackLabel(value) {
   return value.replace(/_/g, ' ').replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-export default function StatusBadge({ status }) {
+// Stored as 'absent'; farmers and staff read it as "Missed".
+const PLAIN_LABELS = { absent: 'Missed' };
+
+export default function StatusBadge({ status, booking }) {
   const { t } = useLanguage();
+  if (booking && status === 'waiting' && isLateArrival(booking)) {
+    return <span className="badge bg-danger-light text-danger">{tx('Late arrival')}</span>;
+  }
   const style = STYLES[status] || 'bg-border text-muted';
   const key = STATUS_KEYS[status];
-  const label = key ? t(key) : fallbackLabel(status);
+  const label = PLAIN_LABELS[status] || (key ? t(key) : fallbackLabel(status));
   return <span className={`badge ${style}`}>{tx(label)}</span>;
 }

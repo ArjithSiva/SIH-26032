@@ -7,6 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
+    "test:db": "node --test tests/integration/booking.int.js",
     "dev": "nodemon server.js",
     "db:init": "node seed/dbInit.js",
     "officers:credentials": "node scripts/officerCredentials.js",
@@ -20,7 +21,6 @@
     "@upstash/redis": "^1.41.1",
     "axios": "^1.7.4",
     "bcryptjs": "^2.4.3",
-    "cheerio": "^1.0.0",
     "cloudinary": "^2.12.0",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -28,13 +28,18 @@
     "express-rate-limit": "^8.7.6",
     "helmet": "^9.0.0",
     "jsonwebtoken": "^9.0.2",
+    "livekit-server-sdk": "^2.21.0",
     "mongoose": "^8.5.0",
     "multer": "^2.3.0",
     "resend": "^6.50.0",
-    "socket.io": "^4.7.5",
+    "web-push": "^4.0.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "cheerio": "^1.2.0",
     "nodemon": "^3.1.4"
+  },
+  "overrides": {
+    "mongodb": "6.22.0"
   }
 }

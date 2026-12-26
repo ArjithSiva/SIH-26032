@@ -1,4 +1,5 @@
 const Slot = require('../models/Slot');
+const { todayIST } = require('./istTime');
 
 function toMinutes(hhmm) {
   const [h, m] = hhmm.split(':').map(Number);
@@ -64,6 +65,24 @@ async function ensureSlotsForDate(centre, date) {
   return Slot.find({ centre: centre._id, date }).sort({ startTime: 1 });
 }
 
+const SLOT_SETTINGS = ['openingTime', 'closingTime', 'slotDurationMinutes', 'capacityPerSlot'];
+
+// True when an update changes how the centre's slots are laid out.
+const changesSlots = (before, update) => SLOT_SETTINGS.some(
+  (key) => update[key] !== undefined && String(update[key]) !== String(before[key])
+);
+
+/**
+ * Slots are stored once generated, so new hours or capacity have to be applied
+ * to them: empty ones are dropped (they regenerate on demand) and booked ones
+ * keep their time but take the new capacity.
+ */
+async function refreshUpcomingSlots(centre) {
+  const upcoming = { centre: centre._id, date: { $gte: todayIST() } };
+  await Slot.deleteMany({ ...upcoming, bookedCount: 0, isClosed: { $ne: true } });
+  await Slot.updateMany(upcoming, { capacity: centre.capacityPerSlot });
+}
+
 /**
  * Simple, explainable (non-ML) slot recommendation: the available slot with
  * the lowest expected waiting time, estimated as (farmers ahead) * (average
@@ -83,4 +102,4 @@ function recommendSlot(slots, avgMinutesPerFarmer = 2.5) {
   return scored[0];
 }
 
-module.exports = { ensureSlotsForDate, recommendSlot, toMinutes, toHHMM };
+module.exports = { ensureSlotsForDate, refreshUpcomingSlots, changesSlots, recommendSlot, toMinutes, toHHMM };

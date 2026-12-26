@@ -5,6 +5,7 @@ import ThemedNumberInput from '../../components/ThemedNumberInput.jsx';
 import { Empty } from '../../components/panel/ui.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import AppInput from '../../components/AppInput.jsx';
 
 export default function WalkIn({ t }) {
   useLanguage();
@@ -53,8 +54,8 @@ export default function WalkIn({ t }) {
       ) : (
         <form onSubmit={issue} className="card space-y-3">
           <p className="text-p2 text-muted">{t('walkIn.note')}</p>
-          <input required className="field-input" placeholder={t('walkIn.name')} value={form.name} onChange={(e) => set('name')(e.target.value)} />
-          <input required inputMode="numeric" className="field-input" placeholder={t('walkIn.mobile')} value={form.mobileNumber} onChange={(e) => set('mobileNumber')(e.target.value.replace(/\D/g, '').slice(0, 10))} />
+          <AppInput required className="field-input" placeholder={t('walkIn.name')} value={form.name} onChange={(e) => set('name')(e.target.value)} />
+          <AppInput required inputMode="numeric" className="field-input" placeholder={t('walkIn.mobile')} value={form.mobileNumber} onChange={(e) => set('mobileNumber')(e.target.value.replace(/\D/g, '').slice(0, 10))} />
           <ThemedSelect ariaLabel={t('officerDashboard.crop')} placeholder={t('walkIn.chooseCrop')} options={day.crops} value={form.crop} onChange={set('crop')} />
           <ThemedNumberInput value={form.quantity} onChange={set('quantity')} min={1} label={t('walkIn.bags')} />
           <ThemedSelect

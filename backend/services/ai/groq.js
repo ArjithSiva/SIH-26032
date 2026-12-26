@@ -43,7 +43,15 @@ async function listModels(key) {
     .filter((m) => m.capabilities.length > 0);
 }
 
-const adapter = { listModels };
+async function probe(model, key) {
+  await axios.post(
+    `${BASE_URL}/chat/completions`,
+    { model, messages: [{ role: 'user', content: 'Reply OK' }], max_completion_tokens: 16 },
+    { headers: { Authorization: `Bearer ${key}` }, timeout: 8000 }
+  );
+}
+
+const adapter = { listModels, probe };
 
 async function discoverModels({ forceRefresh = false } = {}) {
   if (!isConfigured()) return [];
@@ -60,6 +68,7 @@ async function generate({
   imageMimeType = 'image/jpeg',
   temperature = 0.4,
   maxTokens = 1024,
+  deadlineMs,
 }) {
   const formatted = systemPrompt ? [{ role: 'system', content: systemPrompt }] : [];
   messages.forEach((m, idx) => {
@@ -83,7 +92,8 @@ async function generate({
     adapter,
     capability,
     preferred: process.env.GROQ_MODEL,
-    attempt: async (model, key) => {
+    deadlineMs,
+    attempt: async (model, key, timeout) => {
       const reasoning = isReasoningModel(model);
       const { data } = await axios.post(
         `${BASE_URL}/chat/completions`,
@@ -95,7 +105,7 @@ async function generate({
           max_completion_tokens: reasoning ? Math.max(maxTokens, 2048) : maxTokens,
           ...(jsonMode ? { response_format: { type: 'json_object' } } : {}),
         },
-        { headers: { Authorization: `Bearer ${key}` }, timeout: 25000 }
+        { headers: { Authorization: `Bearer ${key}` }, timeout }
       );
       const text = String(data?.choices?.[0]?.message?.content || '')
         .replace(/<think>[\s\S]*?<\/think>/g, '')

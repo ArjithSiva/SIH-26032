@@ -1,10 +1,12 @@
 const express = require('express');
+const { requireAuth } = require('../middleware/auth');
+const { speechLimiter } = require('../middleware/rateLimit');
 const { translate, textToSpeech, speechToText, isBhashiniConfigured } = require('../services/bhashiniService');
 
 const router = express.Router();
 
 // POST /api/voice/translate  { text, targetLang, sourceLang? }
-router.post('/translate', async (req, res) => {
+router.post('/translate', requireAuth(), async (req, res) => {
   try {
     const { text, targetLang, sourceLang = 'en' } = req.body || {};
     if (!text || !targetLang) {
@@ -18,11 +20,11 @@ router.post('/translate', async (req, res) => {
 });
 
 // POST /api/voice/tts  { text, lang?, gender? }
-router.post('/tts', async (req, res) => {
+router.post('/tts', speechLimiter, async (req, res) => {
   try {
     const { text, lang = 'ta', gender = 'female' } = req.body || {};
     if (!text) return res.status(400).json({ message: 'text is required' });
-    const result = await textToSpeech(String(text), String(lang), String(gender));
+    const result = await textToSpeech(String(text).slice(0, 2000), String(lang), String(gender));
     return res.json({ ...result, configured: isBhashiniConfigured() });
   } catch (err) {
     return res.status(500).json({ message: err.message || 'Text-to-speech failed' });
@@ -30,7 +32,7 @@ router.post('/tts', async (req, res) => {
 });
 
 // POST /api/voice/asr  { audioBase64, lang?, audioFormat? }
-router.post('/asr', async (req, res) => {
+router.post('/asr', requireAuth(), async (req, res) => {
   try {
     const { audioBase64, lang = 'ta', audioFormat = 'wav' } = req.body || {};
     if (!audioBase64) return res.status(400).json({ message: 'audioBase64 is required' });

@@ -5,6 +5,7 @@ import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { DownloadButton, Empty } from '../../components/panel/ui.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import AppInput from '../../components/AppInput.jsx';
 
 const AREAS = ['auth', 'queue', 'procurement', 'payment', 'complaint', 'centre', 'rate', 'staff', 'announcement', 'export', 'system'];
 
@@ -43,7 +44,7 @@ export default function AuditLog({ t }) {
       <div className="card grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         <ThemedSelect ariaLabel={t('audit.allActions')} options={areaOptions} value={filters.area} onChange={set('area')} />
         <ThemedSelect ariaLabel={t('audit.everyone')} options={roleOptions} value={filters.role} onChange={set('role')} />
-        <input className="field-input" placeholder={t('audit.search')} value={filters.q} onChange={(e) => set('q')(e.target.value)} />
+        <AppInput className="field-input" placeholder={t('audit.search')} value={filters.q} onChange={(e) => set('q')(e.target.value)} />
         <ThemedDatePicker ariaLabel={t('panel.from')} placeholder={t('panel.from')} value={filters.from} onChange={set('from')} />
         <ThemedDatePicker ariaLabel={t('panel.to')} placeholder={t('panel.to')} value={filters.to} onChange={set('to')} />
         <DownloadButton path="/audit/export" params={params} filename="harvq-audit-log.csv" label={t('panel.downloadCsv')} />

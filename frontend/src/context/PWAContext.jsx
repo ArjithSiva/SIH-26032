@@ -83,6 +83,16 @@ export function PWAProvider({ children }) {
       lastTouchEnd = now;
     };
 
+    // Android ignores -webkit-touch-callout, so the long-press menu is cancelled here.
+    const onContextMenu = (e) => {
+      if (isMapElement(e.target) || isEditableElement(e.target)) return;
+      e.preventDefault();
+    };
+    const viewport = document.querySelector('meta[name="viewport"]');
+    const browserViewport = viewport?.getAttribute('content');
+    viewport?.setAttribute('content', `${browserViewport}, maximum-scale=1.0, user-scalable=no`);
+    document.addEventListener('contextmenu', onContextMenu);
+
     document.addEventListener('gesturestart', onGesture, { passive: false });
     document.addEventListener('gesturechange', onGesture, { passive: false });
     document.addEventListener('gestureend', onGesture, { passive: false });
@@ -91,6 +101,8 @@ export function PWAProvider({ children }) {
 
     return () => {
       root.classList.remove('pwa-standalone');
+      if (browserViewport) viewport.setAttribute('content', browserViewport);
+      document.removeEventListener('contextmenu', onContextMenu);
       document.removeEventListener('gesturestart', onGesture);
       document.removeEventListener('gesturechange', onGesture);
       document.removeEventListener('gestureend', onGesture);
@@ -156,13 +168,19 @@ export function PWAProvider({ children }) {
     // Guard against infinite reload loops (15s cooldown).
     try {
       const last = Number(sessionStorage.getItem(SW_RELOAD_GUARD_KEY) || 0);
-      if (Date.now() - last < 15000) return false;
+      // Pulled again within 15s: reload the page without clearing caches again.
+      if (Date.now() - last < 15000) {
+        window.location.reload();
+        return true;
+      }
       sessionStorage.setItem(SW_RELOAD_GUARD_KEY, String(Date.now()));
     } catch {}
 
     const reg = swRegRef.current || (await navigator.serviceWorker?.getRegistration?.().catch(() => null));
     if (reg?.waiting) {
       updateServiceWorker(true);
+      // If the new worker never takes over, reload anyway.
+      setTimeout(() => window.location.reload(), 3000);
       return true;
     }
 

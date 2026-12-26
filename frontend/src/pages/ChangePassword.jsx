@@ -4,6 +4,7 @@ import api from '../api/api.js';
 import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function ChangePassword() {
   const { session, login } = useAuth();
@@ -38,9 +39,8 @@ export default function ChangePassword() {
   const field = (key, label, autoComplete) => (
     <div>
       <label className="field-label" htmlFor={key}>{tx(label)}</label>
-      <input
+      <PasswordInput
         id={key}
-        type="password"
         required
         autoComplete={autoComplete}
         className="field-input"

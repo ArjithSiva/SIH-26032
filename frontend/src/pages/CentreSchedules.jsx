@@ -9,6 +9,7 @@ import { useAuth } from '../context/AuthContext.jsx';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../components/motion.js';
 import { tx } from '../i18n/runtime.js';
+import AppInput from '../components/AppInput.jsx';
 
 const DAY_KEYS = {
   MO: 'day.mon', TU: 'day.tue', WE: 'day.wed', TH: 'day.thu',
@@ -260,7 +261,7 @@ export default function CentreSchedules() {
         <div className="card grid grid-cols-1 gap-3 bg-surface-alt/40 p-4 sm:grid-cols-2 lg:grid-cols-4">
           <div className="min-w-0">
             <label className="field-label" htmlFor="centre-pincode-input">{tx("Pincode (Nearest First)")}</label>
-            <input
+            <AppInput
               id="centre-pincode-input"
               inputMode="numeric"
               maxLength={6}
@@ -290,7 +291,7 @@ export default function CentreSchedules() {
             <label className="field-label">{t('centreSchedules.searchLabel')}</label>
             <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-              <input
+              <AppInput
                 className="field-input pl-9"
                 placeholder={tx("Centre, village, or pincode...")}
                 value={search}

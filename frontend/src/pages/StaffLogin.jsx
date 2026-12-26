@@ -6,6 +6,8 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../components/motion.js';
 import logo from '../assets/harvq-logo.png';
 import { tx } from '../i18n/runtime.js';
+import AppInput from '../components/AppInput.jsx';
+import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function StaffLogin() {
   const navigate = useNavigate();
@@ -46,13 +48,12 @@ export default function StaffLogin() {
         <form onSubmit={handleSubmit} className="mt-6 space-y-4">
           <div>
             <label className="field-label">{t('staffLogin.username')}</label>
-            <input required className="field-input" value={username} onChange={(e) => setUsername(e.target.value)} />
+            <AppInput required className="field-input" value={username} onChange={(e) => setUsername(e.target.value)} />
           </div>
           <div>
             <label className="field-label">{t('staffLogin.password')}</label>
-            <input
+            <PasswordInput
               required
-              type="password"
               className="field-input"
               value={password}
               onChange={(e) => setPassword(e.target.value)}

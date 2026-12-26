@@ -6,6 +6,7 @@ const Centre = require('../models/Centre');
 const { logAudit } = require('../utils/audit');
 const { passwordProblem } = require('../utils/passwords');
 const { issueOTP, verifyOTP } = require('../utils/otpSimulator');
+const { isDemoNumber } = require('../utils/demoAccess');
 
 function signToken(payload) {
   return jwt.sign(payload, process.env.JWT_SECRET, {
@@ -207,7 +208,12 @@ async function officerLogin(req, res) {
 async function lookupFarmerByMobile(req, res) {
   try {
     const { mobileNumber } = req.query;
-    if (!mobileNumber) return res.status(400).json({ message: 'mobileNumber is required' });
+    if (typeof mobileNumber !== 'string' || !/^[0-9]{10}$/.test(mobileNumber)) {
+      return res.status(400).json({ message: 'Enter a 10-digit mobile number' });
+    }
+    if (!isDemoNumber(mobileNumber)) {
+      return res.status(403).json({ message: 'The phone menu demo works only for listed demo numbers' });
+    }
 
     const farmer = await Farmer.findOne({ mobileNumber }).select('name mobileNumber preferredLanguage');
     if (!farmer) return res.status(404).json({ message: 'Number not registered' });

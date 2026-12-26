@@ -25,6 +25,7 @@ export default function NotificationCentre({
   clearUrl,
   titleKey = 'notificationCentre.title',
   emptyKey = 'notificationCentre.empty',
+  closeButton = null,
 }) {
   const { t } = useLanguage();
   const { notifications, setNotifications } = useLiveNotifications({
@@ -61,16 +62,22 @@ export default function NotificationCentre({
     return notifications.filter((n) => !n._id || !dismissedSet.has(n._id));
   }, [notifications, dismissedIds]);
 
+  // The page section and the bell panel can both be open: keep dismissals in step.
+  useEffect(() => {
+    const sync = () => setDismissedIds(loadDismissedIds());
+    window.addEventListener('harvq:notif-dismissed', sync);
+    return () => window.removeEventListener('harvq:notif-dismissed', sync);
+  }, []);
+
   function handleDismissOne(id) {
     if (!id) return;
-    setDismissedIds((prev) => {
-      if (prev.includes(id)) return prev;
-      const next = [...prev, id].slice(-200);
-      try {
-        localStorage.setItem(DISMISSED_IDS_KEY, JSON.stringify(next));
-      } catch {}
-      return next;
-    });
+    const prev = loadDismissedIds();
+    const next = prev.includes(id) ? prev : [...prev, id].slice(-200);
+    setDismissedIds(next);
+    try {
+      localStorage.setItem(DISMISSED_IDS_KEY, JSON.stringify(next));
+    } catch {}
+    window.dispatchEvent(new Event('harvq:notif-dismissed'));
   }
 
   async function handleClear() {
@@ -88,9 +95,10 @@ export default function NotificationCentre({
   }
 
   return (
-    <div className="card">
-      <div className="flex items-center justify-between">
+    <div className={closeButton ? 'p-1' : 'card'}>
+      <div className="flex items-center justify-between gap-3">
         <h2 className="text-p1 font-semibold text-primary">{t(titleKey)}</h2>
+        <div className="ml-auto flex items-center gap-2">
         {visibleNotifications.length > 0 && (
           <button
             type="button"
@@ -101,6 +109,8 @@ export default function NotificationCentre({
             {clearing ? t('notificationCentre.clearing') : t('notificationCentre.clear')}
           </button>
         )}
+        {closeButton}
+        </div>
       </div>
 
       {error && <p className="mt-2 text-small text-danger">{tx(error)}</p>}

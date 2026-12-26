@@ -12,6 +12,7 @@ import ToggleSwitch from '../../components/ToggleSwitch.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { tapHaptic } from '../../utils/haptics.js';
 import { loadUserPrefs, markSetupDone, saveUserPrefs } from '../../utils/preferences.js';
+import { enablePush, disablePush, isPushOn, pushSupported } from '../../utils/push.js';
 import { readAloud } from '../../utils/readAloud.js';
 
 const TEXT_OPTIONS = [
@@ -54,6 +55,10 @@ export function SettingsPanel({ embedded = false }) {
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [updateMsg, setUpdateMsg] = useState('');
+  const [pushOn, setPushOn] = useState(false);
+  const [pushMsg, setPushMsg] = useState('');
+
+  useEffect(() => { isPushOn().then(setPushOn).catch(() => {}); }, []);
 
   useEffect(() => {
     api.get('/centres').then(({ data }) => setAllCentres(data)).catch(() => {});
@@ -111,6 +116,22 @@ export function SettingsPanel({ embedded = false }) {
       tapHaptic(8);
     } catch (err) {
       setError(err.response?.data?.message || tx('Could not update preferred centres.'));
+    }
+  }
+
+  async function togglePush() {
+    setPushMsg('');
+    try {
+      if (pushOn) {
+        await disablePush();
+        setPushOn(false);
+        return;
+      }
+      const problem = await enablePush();
+      if (problem) setPushMsg(problem);
+      else setPushOn(true);
+    } catch {
+      setPushMsg('Could not change phone notifications. Please try again.');
     }
   }
 
@@ -277,6 +298,13 @@ export function SettingsPanel({ embedded = false }) {
                 onToggle={() => setUserPrefs((p) => ({ ...p, notifyEmail: !p.notifyEmail }))}
               />
             </div>
+            {pushSupported() && (
+              <div>
+                <SwitchItem label={tx('Phone notifications')} checked={pushOn} onToggle={togglePush} />
+                <p className="mt-1 text-small text-muted">{tx('Turn alerts and reminders on this device, even when the app is closed.')}</p>
+                {pushMsg && <p className="mt-1 text-small text-danger">{tx(pushMsg)}</p>}
+              </div>
+            )}
             <div className="max-w-sm">
               <label className="field-label">{tx('Reminder Timing')}</label>
               <ThemedSelect
@@ -284,6 +312,7 @@ export function SettingsPanel({ embedded = false }) {
                 onChange={(v) => setUserPrefs((p) => ({ ...p, reminderHoursBefore: Number(v) }))}
                 options={REMINDER_OPTIONS.map((o) => ({ value: o.value, label: tx(o.label) }))}
               />
+              <p className="mt-1 text-small text-muted">{tx('Reminders appear in the app, and as phone notifications if switched on. Email reminders are sent the evening before.')}</p>
             </div>
           </div>
         </section>

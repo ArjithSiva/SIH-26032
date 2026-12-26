@@ -2,7 +2,6 @@ import { Fragment, useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import CentreMultiSelect from '../../components/CentreMultiSelect.jsx';
@@ -14,6 +13,7 @@ import StateSelect from '../../components/StateSelect.jsx';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
+import AppInput from '../../components/AppInput.jsx';
 
 const STEP_KEYS = [
   'register.step.mobile',
@@ -44,7 +44,6 @@ function StepHeader({ step, t }) {
 export default function FarmerRegister() {
   const navigate = useNavigate();
   const { session, login } = useAuth();
-  const { joinFarmerRoom } = useSocket();
   const { t } = useLanguage();
 
   const [step, setStep] = useState('basic'); // basic | otp | location | aadhar_form | aadhar_otp | land | policy | centres
@@ -59,6 +58,7 @@ export default function FarmerRegister() {
 
   // --- Step 2: mobile OTP ---
   const [devCode, setDevCode] = useState(null);
+  const [noSms, setNoSms] = useState(false);
   const [otp, setOtp] = useState('');
 
   // farmer id/profile once created; token is stored via AuthContext once verified
@@ -200,6 +200,7 @@ export default function FarmerRegister() {
       const { data } = await api.post('/auth/farmer/register', { name, mobileNumber, gender: gender || undefined, dateOfBirth: dateOfBirth || undefined });
       setFarmerId(data.farmerId);
       setDevCode(data.devCode || null);
+      setNoSms(Boolean(data.smsUnavailable));
       setStep('otp');
     } catch (err) {
       setError(err.response?.data?.message || t('register.error.registrationFailed'));
@@ -216,7 +217,6 @@ export default function FarmerRegister() {
     try {
       const { data } = await api.post('/auth/farmer/verify-otp', { mobileNumber, code: otp });
       login(data.token, data.farmer, 'farmer');
-      joinFarmerRoom(data.farmer._id);
       setStep('location');
     } catch (err) {
       setError(err.response?.data?.message || t('register.error.invalidOtp'));
@@ -352,11 +352,11 @@ export default function FarmerRegister() {
           <form onSubmit={handleBasicSubmit} className="animate-slide-up space-y-4">
             <div>
               <label className="field-label">{t('register.basic.fullName')}</label>
-              <input required className="field-input" value={name} onChange={(e) => setName(e.target.value)} />
+              <AppInput required className="field-input" value={name} onChange={(e) => setName(e.target.value)} />
             </div>
             <div>
               <label className="field-label">{t('register.basic.mobileNumber')}</label>
-              <input
+              <AppInput
                 required
                 pattern="[0-9]{10}"
                 inputMode="numeric"
@@ -398,6 +398,9 @@ export default function FarmerRegister() {
 
         {step === 'otp' && (
           <form onSubmit={handleVerifyOtp} className="animate-slide-up space-y-4">
+            {noSms && (
+              <p className="text-p2 text-danger">{tx('SMS is not connected yet, so only demo numbers can sign in.')}</p>
+            )}
             {devCode && (
               <p className="rounded bg-accent-light px-3 py-2 text-p2 text-accent-dark">
                 {t('register.otp.demoModeNotice')} <strong>{devCode}</strong>.
@@ -405,7 +408,7 @@ export default function FarmerRegister() {
             )}
             <div>
               <label className="field-label">{t('register.otp.label')} {mobileNumber}</label>
-              <input required inputMode="numeric" className="field-input" value={otp} onChange={(e) => setOtp(e.target.value)} />
+              <AppInput required inputMode="numeric" className="field-input" value={otp} onChange={(e) => setOtp(e.target.value)} />
             </div>
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? t('register.otp.verifying') : t('register.otp.verifyAndContinue')}
@@ -443,7 +446,7 @@ export default function FarmerRegister() {
             />
             <div>
               <label className="field-label">{t('register.location.pincode')}</label>
-              <input
+              <AppInput
                 required
                 pattern="[0-9]{6}"
                 inputMode="numeric"
@@ -463,7 +466,7 @@ export default function FarmerRegister() {
           <form onSubmit={handleAadharFormSubmit} className="animate-slide-up space-y-4">
             <div>
               <label className="field-label">{t('register.aadhar.numberLabel')}</label>
-              <input
+              <AppInput
                 required
                 pattern="[0-9]{12}"
                 inputMode="numeric"
@@ -489,7 +492,7 @@ export default function FarmerRegister() {
             )}
             <div>
               <label className="field-label">{t('register.aadhar.enterCode')}</label>
-              <input required inputMode="numeric" className="field-input" value={aadharOtp} onChange={(e) => setAadharOtp(e.target.value)} />
+              <AppInput required inputMode="numeric" className="field-input" value={aadharOtp} onChange={(e) => setAadharOtp(e.target.value)} />
             </div>
             <button type="submit" disabled={submitting} className="btn-primary w-full">
               {submitting ? t('register.otp.verifying') : t('register.aadhar.verify')}
@@ -546,11 +549,11 @@ export default function FarmerRegister() {
             />
             <div>
               <label className="field-label">{t('register.land.patta')}</label>
-              <input required className="field-input" value={pattaNumber} onChange={(e) => setPattaNumber(e.target.value)} />
+              <AppInput required className="field-input" value={pattaNumber} onChange={(e) => setPattaNumber(e.target.value)} />
             </div>
             <div>
               <label className="field-label">{t('register.land.surveyChitta')}</label>
-              <input required className="field-input" value={chittaNumber} onChange={(e) => setChittaNumber(e.target.value)} />
+              <AppInput required className="field-input" value={chittaNumber} onChange={(e) => setChittaNumber(e.target.value)} />
             </div>
             <p className="text-small text-muted">{t('register.land.verificationNote')}</p>
 

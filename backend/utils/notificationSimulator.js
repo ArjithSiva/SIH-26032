@@ -1,21 +1,16 @@
 const Notification = require('../models/Notification');
+const Farmer = require('../models/Farmer');
+const { sendPush } = require('../services/pushService');
 
 /**
- * Records a notification exactly as a real SMS/WhatsApp/push send would,
- * then emits it over Socket.IO so the frontend's Notification Simulator
- * panel updates live. Swapping this for a real provider later only means
- * calling the provider's API here in addition to (or instead of) the
- * Notification.create - no caller of sendNotification needs to change.
+ * Records a notification as a real SMS/WhatsApp/push send would. Nothing is
+ * sent to a telecom provider yet; calling one here is the only change needed.
  *
- * recipientRole picks who this is for and which room it's pushed to:
- *   'farmer'  (default) - requires `farmer`, pushed to `farmer:<id>`
- *   'officer' - requires `centre`, pushed to `centre:<id>` (the same room
- *               queue:update already uses, so one officer dashboard
- *               subscription covers both)
- *   'admin'   - pushed to the shared `admin` room (all signed-in admins)
+ * recipientRole picks who it is for: 'farmer' (needs `farmer`), 'officer'
+ * (needs `centre`) or 'admin' (one shared inbox).
  */
-async function sendNotification(io, { recipientRole = 'farmer', farmer, centre, channel, event, message }) {
-  const notification = await Notification.create({
+async function sendNotification({ recipientRole = 'farmer', farmer, centre, channel, event, message }) {
+  return Notification.create({
     recipientRole,
     farmer: recipientRole === 'farmer' ? farmer : undefined,
     centre: recipientRole === 'officer' ? centre : undefined,
@@ -23,19 +18,14 @@ async function sendNotification(io, { recipientRole = 'farmer', farmer, centre, 
     event,
     message,
   });
+}
 
-  if (io) {
-    if (recipientRole === 'farmer') {
-      io.to(`farmer:${farmer}`).emit('notification:new', notification);
-    } else if (recipientRole === 'officer') {
-      io.to(`centre:${centre}`).emit('notification:new', notification);
-    } else if (recipientRole === 'admin') {
-      io.to('admin').emit('notification:new', notification);
-    }
-    io.emit('notification:feed', notification); // for the demo-wide simulator panel
-  }
-
-  return notification;
+// Applies a farmer's SMS / WhatsApp switches. The in-app entry is never
+// switched off: if nothing else is left the message is kept as 'push'.
+function templatesFor(templates, preferences = {}) {
+  const off = { sms: preferences.notifySms === false, whatsapp: preferences.notifyWhatsapp === false };
+  const kept = Object.fromEntries(Object.entries(templates).filter(([channel]) => !off[channel]));
+  return Object.keys(kept).length ? kept : { push: Object.values(templates)[0] };
 }
 
 /**
@@ -43,14 +33,23 @@ async function sendNotification(io, { recipientRole = 'farmer', farmer, centre, 
  * WhatsApp, push). Each channel gets its own row/message so the simulator
  * panel can show all three "arriving" the way a farmer would actually see them.
  */
-async function broadcastEvent(io, { recipientRole = 'farmer', farmer, centre, event, templates }) {
+async function broadcastEvent({ recipientRole = 'farmer', farmer, centre, event, templates: all }) {
+  let templates = all;
+  if (recipientRole === 'farmer' && (all.sms || all.whatsapp)) {
+    const found = await Farmer.findById(farmer).select('preferences.notifySms preferences.notifyWhatsapp').lean();
+    templates = templatesFor(all, found?.preferences);
+  }
   const channels = Object.keys(templates);
   const results = await Promise.all(
     channels.map((channel) =>
-      sendNotification(io, { recipientRole, farmer, centre, channel, event, message: templates[channel] })
+      sendNotification({ recipientRole, farmer, centre, channel, event, message: templates[channel] })
     )
   );
+  if (recipientRole === 'farmer') {
+    await sendPush(farmer, all.push || all.sms || Object.values(all)[0])
+      .catch((err) => console.warn('[push]', err.message));
+  }
   return results;
 }
 
-module.exports = { sendNotification, broadcastEvent };
+module.exports = { sendNotification, broadcastEvent, templatesFor };

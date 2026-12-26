@@ -3,7 +3,8 @@ const Centre = require('../models/Centre');
 const Booking = require('../models/Booking');
 const { stockFor } = require('../utils/capacity');
 const { generateCentrePrefix } = require('../utils/centrePrefix');
-const { ensureSlotsForDate, recommendSlot } = require('../utils/slotGenerator');
+const { ensureSlotsForDate, refreshUpcomingSlots, changesSlots, recommendSlot } = require('../utils/slotGenerator');
+const { isSlotOver } = require('../utils/istTime');
 const { logAudit } = require('../utils/audit');
 const { randomPassword } = require('../utils/passwords');
 const { resolvePincodeCoords, haversineKm } = require('../utils/pincodeGeo');
@@ -292,10 +293,17 @@ async function updateCentre(req, res) {
       Object.assign(update, clampToNewPolicyLimits(existing, update.policyLimits));
     }
 
+    const opening = update.openingTime ?? existing.openingTime;
+    const closing = update.closingTime ?? existing.closingTime;
+    if ((update.openingTime || update.closingTime) && timeToMinutes(closing) <= timeToMinutes(opening)) {
+      return res.status(400).json({ message: 'Closing time must be later than opening time' });
+    }
+
     const centre = await Centre.findByIdAndUpdate(req.params.id, update, {
       new: true,
       runValidators: true,
     });
+    if (changesSlots(existing, update)) await refreshUpcomingSlots(centre);
     await invalidateCentreCaches();
     await logAudit(req, { action: 'centre.updated', entity: 'Centre', entityId: req.params.id, summary: `Changed ${Object.keys(update).join(', ').slice(0, 200)} at ${centre.name}` });
     res.json(centre);
@@ -371,7 +379,7 @@ async function getRecommendations(req, res) {
       }
       // eslint-disable-next-line no-await-in-loop
       const slots = await ensureSlotsForDate(centre, date);
-      const best = recommendSlot(slots);
+      const best = recommendSlot(slots.filter((slot) => !isSlotOver(slot)));
       // eslint-disable-next-line no-await-in-loop
       const totalBookedToday = await Booking.countDocuments({ centre: centre._id, date, queueStatus: { $ne: 'cancelled' } });
 

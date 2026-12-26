@@ -2,6 +2,8 @@ const express = require('express');
 const crypto = require('crypto');
 const { refreshRegistry } = require('../services/ai/router');
 const { purgeStorage } = require('../services/storagePurge');
+const { markMissed } = require('../services/missedBookings');
+const { emailTomorrowsReminders, sendAllDueReminders } = require('../services/reminders');
 
 const router = express.Router();
 
@@ -27,7 +29,26 @@ router.get('/ai-models', cronOnly, async (req, res, next) => {
 
 router.get('/storage-purge', cronOnly, async (req, res, next) => {
   try {
-    res.json(await purgeStorage());
+    // Shares this daily run so bookings nobody opens still get closed.
+    const missed = await markMissed();
+    res.json({ ...(await purgeStorage()), missed });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/reminders', cronOnly, async (req, res, next) => {
+  try {
+    res.json({ emailed: await emailTomorrowsReminders() });
+  } catch (err) {
+    next(err);
+  }
+});
+
+router.get('/due-reminders', cronOnly, async (req, res, next) => {
+  try {
+    const missed = await markMissed();
+    res.json({ sent: await sendAllDueReminders(), missed });
   } catch (err) {
     next(err);
   }

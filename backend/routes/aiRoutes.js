@@ -1,3 +1,4 @@
+const { todayIST } = require('../utils/istTime');
 const express = require('express');
 const multer = require('multer');
 const { z } = require('zod');
@@ -29,7 +30,7 @@ const memoryUpload = multer({
 });
 
 function todayKey() {
-  return new Date().toISOString().slice(0, 10);
+  return todayIST();
 }
 
 async function consumeQuota(req, task) {

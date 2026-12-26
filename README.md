@@ -4,6 +4,30 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
+## Latest update (2026-12-26)
+- **Security fixes (deploy soon):** a crafted farmer-lookup URL could return another farmer's sign-in token; officers could read and edit any farmer; some notification, translation and speech routes were too open; OTP codes are now shown only for listed demo numbers.
+- **Voice call** between a farmer and the centre (LiveKit): "Call centre" on the token page, "Join call" on the officer's queue card.
+- **Phone notifications** (web push) and a **"your turn is near"** alert when 2 or fewer farmers are ahead.
+- **Reminders every 15 minutes** through GitHub Actions (`.github/workflows/reminders.yml`).
+- AI: Groq and Gemini each get a default model that has passed a real test call.
+- Password fields use the phone's normal password keyboard again.
+- Offline gate pass no longer shows made-up queue numbers.
+- Upgraded React Router, Vite, Vitest and the MongoDB driver.
+- Removed `design-previews/`, `CHANGES.md` and `LOCAL_DEMO.md`.
+
+## Previous update (2026-12-24)
+- Notifications button for farmers, officers and admin: in the header on phones and tablets, bottom-right with a label on desktop. Opens a panel (bottom sheet on phones) with an unread count.
+- A booking whose day ends without a check-in is shown as **Missed**: it leaves the recent list, frees its space and drops the pending payment. After the slot ends on the same day it shows **Late arrival**.
+- Show / hide button on every password field.
+- Installed Android app: text fields and password fields avoid Chrome's password / card / address keyboard bar; zoom and long-press menus are off. The mobile website keeps both.
+- Fixed: Chat / History corners, the duplicate Settings gear, the refresh spinner sticking on repeated pulls, and the admin analytics payments chart (it called a route that did not exist).
+- Dependency security fixes that needed no breaking upgrades.
+- Rules tightened: no booking a slot that has ended; a centre only accepts its own crops and per-farmer limit; check-in only on the booked date; processing stages only move forward and lock once payment is requested. Dates use India time.
+- Changing a centre's hours or capacity now updates slots that were already generated.
+- Reminders work: an in-app reminder at the chosen hours (when the app is open) and an email the evening before (new daily cron `/api/cron/reminders`, needs `CRON_SECRET` and mail settings). SMS / WhatsApp switches control which simulated messages are recorded; nothing is sent to a phone.
+- Security: removed the public notification feed, which exposed farmer names, mobile numbers and payment messages.
+- Removed Socket.IO (the app polls); six more screens load on demand.
+
 ## Latest update (2026-12-23)
 
 - New logo (wooden plough forming the Q), one-line desktop nav, "DPC Smart Procurement Queue System".
@@ -64,11 +88,11 @@ npm run dev                    # http://localhost:5173
 ## Demo Accounts (after `db:init`)
 - **State Admin:** username `admin`. The password is set with `ADMIN_INITIAL_PASSWORD`, or generated and printed once by `db:init`.
 - **Procurement Centre (Officer):** pick a centre at `/officer/login`. Issue per-centre passwords with `npm run officers:credentials -- --confirm` (in `backend/`). Staff must change them at first login.
-- **Demo Farmer (incomplete wizard):** mobile `9876543210` (simulated OTP shown on screen in dev mode).
+- **Demo Farmer (incomplete wizard):** mobile `9876543210` (simulated OTP shown on screen locally; when deployed, the number must be in `DEMO_OTP_NUMBERS`).
 - **Demo Farmer (complete + sample booking):** mobile `9876543211`.
 
 ## Environment Variable Names
-- **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
+- **Backend (`backend/.env` / Vercel backend project):** `MONGODB_URI`, `MONGO_DB_NAME`, `JWT_SECRET`, `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `CORS_PREVIEW_ORIGIN_REGEX`, `SIMULATE_OTP`, `SIMULATE_NOTIFICATIONS`, `DEMO_OTP_NUMBERS`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`, `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, `CRON_SECRET`, `BHASHINI_USER_ID`, `BHASHINI_API_KEY`, `BHASHINI_PIPELINE_ID`, `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`, `GEMINI_API_KEY`, `GROQ_API_KEY`, `AI_DAILY_QUOTA`.
 - **Frontend (`frontend/.env` / Vercel frontend project):** `VITE_API_URL`.
 
 ## Translation & Verification Commands
@@ -76,6 +100,10 @@ npm run dev                    # http://localhost:5173
 cd backend && npm run test:bhashini
 cd backend && npm run generate:translations -- --failed-only
 cd frontend && npm run build
+cd backend && npm test
+# Throwaway MongoDB replica set only: the test drops the harvq_test database.
+cd backend && MONGODB_TEST_URI="mongodb://127.0.0.1:27017/?directConnection=true" npm run test:db
 ```
+Running the frontend tests needs Node 22.12 or newer. Browser checks (mocked API) are in `e2e/`; see the top of `e2e/ui.js`.
 
 See [`DEPLOYMENT.md`](./DEPLOYMENT.md) for Vercel deployment instructions and [`HANDOFF.md`](./HANDOFF.md) for the full phase log and 2-minute SIH judge demo flow.

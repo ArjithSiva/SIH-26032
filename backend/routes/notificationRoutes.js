@@ -6,7 +6,6 @@ const {
   clearCentreNotifications,
   getAdminNotifications,
   clearAdminNotifications,
-  getRecentFeed,
   getLiveNotifications,
 } = require('../controllers/notificationController');
 const { requireAuth } = require('../middleware/auth');
@@ -23,10 +22,5 @@ router.delete('/centre/:centreId', requireAuth(['officer', 'admin']), clearCentr
 
 router.get('/admin', requireAuth(['admin']), getAdminNotifications);
 router.delete('/admin', requireAuth(['admin']), clearAdminNotifications);
-
-// /feed is intentionally public/unauthenticated - it's the unscoped demo-wide
-// Notification Simulator panel (see notificationController.js), not
-// farmer-specific data.
-router.get('/feed', getRecentFeed);
 
 module.exports = router;

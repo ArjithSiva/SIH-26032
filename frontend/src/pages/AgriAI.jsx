@@ -24,6 +24,7 @@ import AiReply from '../components/AiReply.jsx';
 import KisanAssistantPanel from '../components/KisanAssistantPanel.jsx';
 import { MotionDiv, sectionMotion } from '../components/motion.js';
 import { tx } from '../i18n/runtime.js';
+import AppInput from '../components/AppInput.jsx';
 
 const TABS = [
   { id: 'crops', labelKey: 'agriAi.tab.crops', icon: Sprout },
@@ -726,7 +727,7 @@ export default function AgriAI() {
               }}
               className="flex gap-2"
             >
-              <input
+              <AppInput
                 type="text"
                 value={chatInput}
                 onChange={(e) => setChatInput(e.target.value)}

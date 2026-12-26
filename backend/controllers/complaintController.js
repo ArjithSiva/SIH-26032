@@ -90,7 +90,7 @@ async function updateComplaint(req, res) {
     }
     if (adminNote !== undefined) update.adminNote = adminNote;
 
-    const complaint = await Complaint.findByIdAndUpdate(req.params.id, update, { new: true });
+    const complaint = await Complaint.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true });
     if (!complaint) return res.status(404).json({ message: 'Complaint not found' });
     const changed = status ? `marked ${status.replace('_', ' ')}` : 'note updated';
     await logAudit(req, { action: 'complaint.updated', entity: 'Complaint', entityId: complaint._id, summary: `Complaint ${changed}` });

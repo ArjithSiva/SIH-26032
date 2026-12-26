@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Check, ChevronDown } from 'lucide-react';
 import { tx } from '../i18n/runtime.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import AppInput from './AppInput.jsx';
 
 function normalizeOption(opt) {
   if (typeof opt === 'string') return { value: opt, label: opt, noTranslate: false };
@@ -142,7 +143,7 @@ export default function ThemedSelect({
         <div className="absolute z-40 mt-1.5 w-full overflow-hidden rounded-lg border-[1.5px] border-border-strong bg-surface shadow-card-hover animate-pop-in">
           {searchable && (
             <div className="border-b border-border bg-surface-alt/60 p-2">
-              <input
+              <AppInput
                 type="text"
                 autoFocus
                 value={query}

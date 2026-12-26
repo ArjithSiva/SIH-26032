@@ -1,5 +1,6 @@
 import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import api from '../api/api.js';
+import { disablePush } from '../utils/push.js';
 import { purgeUserOfflineCaches } from '../utils/offlineCache.js';
 
 const AuthContext = createContext(null);
@@ -31,6 +32,7 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('authToken');
     localStorage.removeItem('session');
     purgeUserOfflineCaches();
+    disablePush().catch(() => {});
     setSession(null);
   }, []);
 

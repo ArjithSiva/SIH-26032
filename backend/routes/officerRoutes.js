@@ -14,7 +14,6 @@ const { objectIdSchema, mobileSchema } = require('../validators/schemas');
 const { reserveSlot, isClosedOn } = require('../services/bookingService');
 const { ensureSlotsForDate } = require('../utils/slotGenerator');
 const { broadcastEvent } = require('../utils/notificationSimulator');
-const { emitQueueUpdate } = require('../lib/realtime');
 const { invalidateCentreCaches } = require('../services/redisService');
 const { todayIST, timeIST, isISODate } = require('../utils/istTime');
 const { sendCsv } = require('../utils/csv');
@@ -95,12 +94,6 @@ router.post('/walk-in', validate({ body: walkInBody }), wrap(async (req, res) =>
     if (slot.date !== today) throw fail(400, 'Walk-in tokens are for today only');
     if (slot.endTime <= timeIST()) throw fail(409, 'That slot has already ended');
 
-    const accepted = centreDoc.crops.find((c) => c.name === crop);
-    if (centreDoc.crops.length && !accepted) throw fail(400, 'This centre does not accept that crop');
-    if (accepted?.maxQuantity && quantity > accepted.maxQuantity) {
-      throw fail(400, `This centre accepts at most ${accepted.maxQuantity} per farmer for ${crop}`);
-    }
-
     let farmer = await Farmer.findOne({ mobileNumber }).session(session);
     if (!farmer) {
       [farmer] = await Farmer.create([{ name, mobileNumber, registeredVia: 'centre_staff', registeredAt: centreDoc.name }], { session });
@@ -122,8 +115,7 @@ router.post('/walk-in', validate({ body: walkInBody }), wrap(async (req, res) =>
     return { booking: created, centre: centreDoc };
   });
 
-  emitQueueUpdate(req, centre._id, { bookingId: booking._id, status: 'checked_in' });
-  await broadcastEvent(req.app.get('io'), {
+  await broadcastEvent({
     farmer: booking.farmer,
     event: 'booking_confirmed',
     templates: { sms: `Token ${booking.token} issued at ${centre.name}. You are in today's queue.` },
@@ -184,8 +176,7 @@ router.post('/closures', validate({ body: closureBody }), wrap(async (req, res) 
   });
 
   await invalidateCentreCaches();
-  emitQueueUpdate(req, centre._id, { status: 'closed' });
-  await Promise.all(cancelled.map((b) => broadcastEvent(req.app.get('io'), {
+  await Promise.all(cancelled.map((b) => broadcastEvent({
     farmer: b.farmer,
     event: 'booking_cancelled',
     templates: { sms: `${centre.name} is closed on ${day} (${reason}). Token ${b.token} is cancelled. Please book another date.` },
@@ -214,6 +205,7 @@ router.post('/no-shows', validate({ body: z.object({ date }) }), wrap(async (req
     const late = await Booking.find(filter).session(session);
     for (const b of late) {
       b.queueStatus = 'absent';
+      b.paymentStatus = 'not_applicable';
       await b.save({ session });
       await Slot.updateOne({ _id: b.slot, bookedCount: { $gt: 0 } }, { $inc: { bookedCount: -1 } }, { session });
     }
@@ -221,7 +213,6 @@ router.post('/no-shows', validate({ body: z.object({ date }) }), wrap(async (req
   });
 
   if (marked) {
-    emitQueueUpdate(req, req.user.centre, { status: 'absent' });
     await logAudit(req, { action: 'queue.no_shows', entity: 'Centre', entityId: req.user.centre, summary: `Marked ${marked} no-show(s) for ${day}` });
   }
   return res.json({ marked });

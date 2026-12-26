@@ -3,23 +3,23 @@ import { useState } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
 import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
+import AppInput from '../../components/AppInput.jsx';
 
 export default function FarmerLogin() {
   const navigate = useNavigate();
   const location = useLocation();
   const { login } = useAuth();
-  const { joinFarmerRoom } = useSocket();
   const { t } = useLanguage();
   const appMode = useAppMode();
 
   const [mobileNumber, setMobileNumber] = useState(location.state?.mobileNumber || '');
   const [otp, setOtp] = useState('');
   const [devCode, setDevCode] = useState(null);
+  const [noSms, setNoSms] = useState(false);
   const [stage, setStage] = useState('mobile'); // 'mobile' | 'otp'
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -31,6 +31,7 @@ export default function FarmerLogin() {
     try {
       const { data } = await api.post('/auth/farmer/request-otp', { mobileNumber });
       setDevCode(data.devCode || null);
+      setNoSms(Boolean(data.smsUnavailable));
       setStage('otp');
     } catch (err) {
       setError(err.response?.data?.message || t('farmerLogin.error.otpRequestFailed'));
@@ -46,7 +47,6 @@ export default function FarmerLogin() {
     try {
       const { data } = await api.post('/auth/farmer/verify-otp', { mobileNumber, code: otp });
       login(data.token, data.farmer, 'farmer');
-      joinFarmerRoom(data.farmer._id);
       navigate(data.farmer.registrationComplete ? '/farmer/home' : '/farmer/register');
     } catch (err) {
       setError(err.response?.data?.message || t('farmerLogin.error.invalidOtp'));
@@ -72,7 +72,7 @@ export default function FarmerLogin() {
           <form onSubmit={requestOTP} className="mt-6 space-y-4">
             <div>
               <label className="field-label">{t('farmerLogin.mobileLabel')}</label>
-              <input
+              <AppInput
                 required
                 pattern="[0-9]{10}"
                 className="field-input"
@@ -89,6 +89,9 @@ export default function FarmerLogin() {
 
         {stage === 'otp' && (
           <form onSubmit={verifyOTP} className="mt-6 space-y-4">
+            {noSms && (
+              <p className="text-p2 text-danger">{tx('SMS is not connected yet, so only demo numbers can sign in.')}</p>
+            )}
             {devCode && (
               <p className="rounded bg-accent-light px-3 py-2 text-p2 text-accent-dark">
                 {t('farmerLogin.demoModeNotice')} <strong>{devCode}</strong>.
@@ -96,7 +99,7 @@ export default function FarmerLogin() {
             )}
             <div>
               <label className="field-label">{t('farmerLogin.otpLabel')}</label>
-              <input
+              <AppInput
                 required
                 inputMode="numeric"
                 className="field-input text-center text-xl tracking-[0.4em]"

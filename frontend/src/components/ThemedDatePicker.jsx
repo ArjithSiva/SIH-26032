@@ -3,6 +3,7 @@ import { Calendar, ChevronLeft, ChevronRight } from 'lucide-react';
 import ThemedSelect from './ThemedSelect.jsx';
 import { tx } from '../i18n/runtime.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
+import AppInput from './AppInput.jsx';
 
 const WEEKDAYS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 const MONTHS = [
@@ -162,7 +163,7 @@ export default function ThemedDatePicker({
   return (
     <div ref={rootRef} className={`relative ${className}`}>
       <div className="relative flex items-center">
-        <input
+        <AppInput
           type="text"
           id={id}
           name={name}

@@ -12,7 +12,8 @@ const { createBookingBody, rescheduleBookingBody } = require('../validators/sche
 
 const router = express.Router();
 
-router.post('/', requireAuth(['farmer', 'officer', 'admin']), validate({ body: createBookingBody }), createBooking);
+// Officers issue counter tokens through /api/officer/walk-in, which is tied to their centre.
+router.post('/', requireAuth(['farmer', 'admin']), validate({ body: createBookingBody }), createBooking);
 router.put('/:id/reschedule', requireAuth(['farmer']), validate({ body: rescheduleBookingBody }), rescheduleBooking);
 router.delete('/:id/cancel', requireAuth(['farmer']), cancelBooking);
 router.get('/token/:token', requireAuth(['farmer', 'officer', 'admin']), getBookingByToken);

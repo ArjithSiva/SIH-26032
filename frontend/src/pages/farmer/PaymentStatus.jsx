@@ -31,7 +31,7 @@ export default function PaymentStatus() {
     };
   }, [session.profile._id]);
 
-  const pending = bookings.filter((b) => b.paymentStatus !== 'completed');
+  const pending = bookings.filter((b) => b.paymentStatus !== 'completed' && !['absent', 'cancelled'].includes(b.queueStatus));
   const completed = bookings.filter((b) => b.paymentStatus === 'completed');
   const pendingAmt = pending.reduce((sum, b) => sum + (Number(b.estimatedValue) || 0), 0);
   const paidAmt = completed.reduce((sum, b) => sum + (Number(b.paidAmount || b.estimatedValue) || 0), 0);

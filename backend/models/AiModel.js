@@ -7,6 +7,9 @@ const aiModelSchema = new mongoose.Schema(
     modelId: { type: String, required: true },
     capabilities: { type: [String], default: [] },
     score: { type: Number, default: 0 },
+    // null = not tried, true = answered a test call, false = refused it.
+    working: { type: Boolean, default: null },
+    checkedAt: Date,
     keyCount: { type: Number, default: 1 }, // how many configured keys can see it
   },
   { timestamps: true }

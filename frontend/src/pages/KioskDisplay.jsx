@@ -1,3 +1,4 @@
+import { todayIST } from '../utils/bookingState.js';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { Clock, Maximize2, Minimize2, RefreshCw } from 'lucide-react';
@@ -85,7 +86,7 @@ export default function KioskDisplay() {
         <div className="flex items-center gap-3">
           <div className="text-right font-mono">
             <p className="text-[22px] font-bold text-accent-light">{now.toLocaleTimeString('en-IN')}</p>
-            <p className="text-[12px] text-white/80">{data?.date || now.toISOString().slice(0, 10)}</p>
+            <p className="text-[12px] text-white/80">{data?.date || todayIST(0, now)}</p>
           </div>
           <button
             type="button"

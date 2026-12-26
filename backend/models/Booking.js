@@ -82,6 +82,14 @@ const bookingSchema = new mongoose.Schema(
     paidAmount: { type: Number, default: null },
     paidAt: { type: Date, default: null },
 
+    // Set once each, so a slot reminder is never repeated.
+    reminderSentAt: Date,
+    reminderEmailSentAt: Date,
+    turnAlertSentAt: Date,
+    // Set while a farmer is waiting on a voice call with the centre.
+    callRequestedAt: Date,
+    // Checked in after the slot had already ended.
+    lateArrival: { type: Boolean, default: false },
     calledAt: { type: Date, default: null },
     checkedInAt: { type: Date, default: null },
     completedAt: { type: Date, default: null },

@@ -4,6 +4,7 @@ import api from '../api/api.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import MapButton from './MapButton.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from './AppInput.jsx';
 
 /**
  * `centres` - full list of candidate centres ({_id, name, district, taluk, village, pincode, crops}).
@@ -155,7 +156,7 @@ export default function CentreMultiSelect({
       )}
 
       <div className="flex flex-col gap-2 sm:flex-row">
-        <input
+        <AppInput
           type="text"
           className="field-input flex-1"
           placeholder={t('common.centreMultiSelect.searchPlaceholder')}

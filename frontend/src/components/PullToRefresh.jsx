@@ -31,6 +31,14 @@ export default function PullToRefresh() {
   const [refreshing, setRefreshing] = useState(false);
   const startYRef = useRef(null);
   const pullRef = useRef(0);
+  const stuckRef = useRef(null);
+
+  // A page restored from the back/forward cache must not come back mid-spin.
+  useEffect(() => {
+    const onShow = () => { setRefreshing(false); setPull(0); };
+    window.addEventListener('pageshow', onShow);
+    return () => window.removeEventListener('pageshow', onShow);
+  }, []);
 
   const reset = useCallback(() => {
     startYRef.current = null;
@@ -74,6 +82,9 @@ export default function PullToRefresh() {
         setRefreshing(true);
         setPull(56);
         reloadAppToUpdate().catch(() => window.location.reload());
+        // Never leave the spinner up if the reload is blocked or slow (for example offline).
+        clearTimeout(stuckRef.current);
+        stuckRef.current = setTimeout(() => { setRefreshing(false); reset(); }, 8000);
       } else {
         pullRef.current = 0;
         setPull(0);

@@ -9,6 +9,7 @@ import { useLanguage } from '../context/LanguageContext.jsx';
 import { centreMapUrl } from '../utils/centreMap.js';
 import ThemedSelect from '../components/ThemedSelect.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from '../components/AppInput.jsx';
 
 export default function CentreMap({ embedded = false }) {
   const { t } = useLanguage();
@@ -323,7 +324,7 @@ export default function CentreMap({ embedded = false }) {
         <div className="flex flex-wrap items-end gap-3">
           <div className="min-w-[9rem] flex-1">
             <label className="field-label" htmlFor="map-pincode">{tx("Your pincode")}</label>
-            <input
+            <AppInput
               id="map-pincode"
               inputMode="numeric"
               maxLength={6}

@@ -1,6 +1,7 @@
 const Notification = require('../models/Notification');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
 const { sendWithETag } = require('../lib/realtime');
+const { sendDueReminders } = require('../services/reminders');
 
 // A farmer may only view/clear their own notifications; staff can view on a
 // farmer's behalf. Mirrors the same canAct() pattern used in
@@ -8,7 +9,7 @@ const { sendWithETag } = require('../lib/realtime');
 function canActAsFarmer(req, farmerId) {
   if (!req.user) return false;
   if (req.user.role === 'farmer') return req.user.id === farmerId;
-  return req.user.role === 'officer' || req.user.role === 'admin';
+  return req.user.role === 'admin';
 }
 
 // GET /api/notifications/farmer/:farmerId
@@ -93,27 +94,14 @@ async function clearAdminNotifications(req, res) {
   }
 }
 
-// GET /api/notifications/feed
-// Unscoped recent feed, used by the demo-wide Notification Simulator panel
-// so judges can watch every channel firing as actions happen anywhere in the app.
-async function getRecentFeed(req, res) {
-  try {
-    const notifications = await Notification.find()
-      .populate('farmer', 'name mobileNumber')
-      .sort({ createdAt: -1 })
-      .limit(30);
-    return sendWithETag(req, res, notifications);
-  } catch (err) {
-    res.status(500).json({ message: 'Could not fetch feed', error: err.message });
-  }
-}
-
 // GET /api/notifications/live
 // Role-scoped ETag-enabled notifications endpoint for serverless polling.
 async function getLiveNotifications(req, res) {
   try {
     let filter = {};
     if (req.user.role === 'farmer') {
+      // A failed reminder must not hide the rest of the inbox.
+      await sendDueReminders(req.user.id).catch((err) => console.warn('[reminders]', err.message));
       filter = { recipientRole: 'farmer', farmer: req.user.id };
     } else if (req.user.role === 'officer') {
       filter = { recipientRole: 'officer', centre: req.user.centre };
@@ -139,6 +127,5 @@ module.exports = {
   clearCentreNotifications,
   getAdminNotifications,
   clearAdminNotifications,
-  getRecentFeed,
   getLiveNotifications,
 };

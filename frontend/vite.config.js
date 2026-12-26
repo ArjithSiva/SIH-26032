@@ -71,7 +71,7 @@ export default defineConfig({
         importScripts: ['sw-force-reload.js'],
         maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
-        globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js', '**/locale-*.js'],
+        globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js', '**/locale-*.js', '**/livekit-client*.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
         runtimeCaching: [

@@ -1,3 +1,4 @@
+const { todayIST } = require('../utils/istTime');
 const bcrypt = require('bcryptjs');
 const { logAudit } = require('../utils/audit');
 const CropRate = require('../models/CropRate');
@@ -103,7 +104,7 @@ module.exports = { listCropRates, upsertCropRate, updateCropRate, createStaff, l
 async function getStatsOverview(req, res) {
   try {
     const { district, date } = req.query;
-    const targetDate = date || new Date().toISOString().slice(0, 10);
+    const targetDate = date || todayIST();
 
     const centreFilter = { isActive: true };
     if (district) centreFilter.district = district;

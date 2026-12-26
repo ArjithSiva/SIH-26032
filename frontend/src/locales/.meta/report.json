@@ -1,948 +1,161 @@
 {
-  "generatedAt": "2026-12-23T12:59:22.360Z",
+  "generatedAt": "2026-12-26T06:16:21.064Z",
   "totalKeys": 888,
   "anyFailures": false,
   "failedLangs": [],
-  "placeholderWarnings": [
-    {
-      "lang": "as",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "system.pastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "closures.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "as",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "system.storageDeleted",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "bn",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "brx",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "brx",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "brx",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "brx",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "brx",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": "{mb}"
-    },
-    {
-      "lang": "doi",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "doi",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "gu",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "gu",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "gu",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "gu",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "gu",
-      "key": "bookSlot.noSpace",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "system.lastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "system.minStockDone",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "hi",
-      "key": "bookSlot.noSpace",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "system.lastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "system.minStockDone",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kn",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ks",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "ks",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": "{mb}"
-    },
-    {
-      "lang": "ks",
-      "key": "system.lastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "ks",
-      "key": "closures.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ks",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "system.storageDeleted",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "closures.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "kok",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "system.lastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "noShow.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mai",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ml",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "ml",
-      "key": "closures.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ml",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ml",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "system.minStockDone",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "closures.done",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mni",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "mr",
-      "key": "bookSlot.noSpace",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "system.lastError",
-      "expected": "{at}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ne",
-      "key": "bookSlot.noSpace",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "or",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "or",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "or",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "or",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "pa",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "pa",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "pa",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "pa",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "pa",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sa",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "sa",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sa",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sa",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sat",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": "{Language}"
-    },
-    {
-      "lang": "sd",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "sd",
-      "key": "system.storageFound",
-      "expected": "{mb},{n}",
-      "actual": "{mb}"
-    },
-    {
-      "lang": "sd",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sd",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "sd",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "system.confirmDelete",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "system.minStockDone",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ta",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "te",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "te",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "te",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "adminDashboard.complaints.daysOpen",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "ai.translateTo",
-      "expected": "{language}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "system.minStockDone",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "closures.warn",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "stock.free",
-      "expected": "{n}",
-      "actual": ""
-    },
-    {
-      "lang": "ur",
-      "key": "bookSlot.kmAway",
-      "expected": "{n}",
-      "actual": ""
-    }
-  ],
+  "placeholderWarnings": [],
   "summary": [
     {
       "lang": "as",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "bn",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "brx",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "doi",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "gu",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "hi",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "kn",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ks",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "kok",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mai",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ml",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mni",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "mr",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ne",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "or",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "pa",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sa",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sat",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "sd",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ta",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "te",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     },
     {
       "lang": "ur",
       "status": "ok",
-      "translated": 194,
+      "translated": 0,
       "pending": 0,
       "failed": 0
     }

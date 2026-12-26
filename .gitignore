@@ -18,3 +18,4 @@ backend/credentials-export/
 Thumbs.db
 .vscode/
 .idea/
+e2e/shots/

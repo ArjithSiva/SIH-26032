@@ -143,7 +143,7 @@ export default function FarmerHome() {
                     </p>
                     <p className="text-p2-strong text-white">{tx(nextBooking.centre?.name) || tx("TNCSC DPC")}</p>
                   </div>
-                  <StatusBadge status={nextBooking.queueStatus} />
+                  <StatusBadge status={nextBooking.queueStatus} booking={nextBooking} />
                 </div>
                 <div className="p-5">
                   <div className="break-all rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[14px] font-semibold text-primary sm:break-normal sm:px-3.5 sm:text-[17px]">
@@ -287,7 +287,7 @@ export default function FarmerHome() {
           <div className="hidden md:block">{gatePass}</div>
 
           {/* Recent Bookings Table */}
-          {bookings.length > 0 && (
+          {bookings.some((b) => b.queueStatus !== 'absent') && (
             <div className="card overflow-hidden p-0">
               <div className="flex items-center justify-between border-b border-border px-5 py-3.5">
                 <h2 className="text-p1-strong text-ink">{t('farmerHome.recentBookings')}</h2>
@@ -306,7 +306,7 @@ export default function FarmerHome() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-border">
-                    {bookings.slice(0, 4).map((b) => (
+                    {bookings.filter((b) => b.queueStatus !== 'absent').slice(0, 4).map((b) => (
                       <tr key={b._id} className="transition-colors hover:bg-paper">
                         <td className="px-4 py-3 font-mono text-small-strong text-primary">
                           <Link to={`/farmer/track/${b.token}`} className="hover:opacity-80">
@@ -316,7 +316,7 @@ export default function FarmerHome() {
                         <td className="px-4 py-3 text-ink">{tx(b.centre?.name) || '—'}</td>
                         <td className="px-4 py-3 font-mono text-small text-muted">{b.date}</td>
                         <td className="px-4 py-3 text-right">
-                          <StatusBadge status={b.queueStatus} />
+                          <StatusBadge status={b.queueStatus} booking={b} />
                         </td>
                       </tr>
                     ))}

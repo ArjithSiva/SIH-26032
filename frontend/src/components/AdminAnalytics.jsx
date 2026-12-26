@@ -29,7 +29,7 @@ export default function AdminAnalytics({ t }) {
     Promise.all([
       api.get('/centres').catch(() => ({ data: [] })),
       api.get('/complaints').catch(() => ({ data: [] })),
-      api.get('/admin/payment-requests').catch(() => ({ data: [] })),
+      api.get('/payments/requests').catch(() => ({ data: [] })),
     ])
       .then(([cRes, compRes, pRes]) => {
         if (!active) return;

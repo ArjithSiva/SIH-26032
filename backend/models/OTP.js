@@ -12,6 +12,8 @@ const otpSchema = new mongoose.Schema(
 );
 
 // Auto-delete expired OTP docs so the collection doesn't grow forever.
+otpSchema.add({ attempts: { type: Number, default: 0 } });
+otpSchema.index({ mobileNumber: 1, expiresAt: 1 });
 otpSchema.index({ expiresAt: 1 }, { expireAfterSeconds: 0 });
 
 module.exports = mongoose.model('OTP', otpSchema);

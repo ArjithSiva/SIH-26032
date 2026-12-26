@@ -133,7 +133,7 @@ function BookingCard({ booking: b }) {
           )}
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1.5">
-          <StatusBadge status={b.queueStatus} />
+          <StatusBadge status={b.queueStatus} booking={b} />
           <StatusBadge status={b.paymentStatus} />
         </div>
       </div>

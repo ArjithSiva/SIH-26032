@@ -35,12 +35,18 @@ const mongoStore = {
       removed: before.filter((id) => !ids.includes(id)),
     };
   },
+  async mark(provider, modelId, working) {
+    if (dbReady()) await AiModel.updateOne({ provider, modelId }, { working, checkedAt: new Date() });
+  },
   async remove(provider, modelId) {
     if (dbReady()) await AiModel.deleteOne({ provider, modelId });
   },
 };
 
-const byScore = (a, b) => b.score - a.score || a.modelId.localeCompare(b.modelId);
+// Tested models first, refused ones last, then by score.
+const rank = (m) => (m.working === true ? 0 : m.working === false ? 2 : 1);
+const byScore = (a, b) => rank(a) - rank(b) || b.score - a.score || a.modelId.localeCompare(b.modelId);
+const MAX_PROBES = 4;
 
 /**
  * Lists models with every key and syncs the store. If no key could be listed
@@ -70,7 +76,12 @@ async function syncProvider(provider, adapter, { store = mongoStore, keys = getK
 
   const models = [...seen.values()].sort(byScore);
   const diff = await store.replace(provider, models);
-  memory.set(provider, { at: Date.now(), models });
+  // Keep earlier test results for models that are still listed.
+  const tested = new Map((await store.list(provider).catch(() => [])).map((m) => [m.modelId, m.working]));
+  memory.set(provider, {
+    at: Date.now(),
+    models: models.map((m) => ({ ...m, working: tested.get(m.modelId) ?? null })).sort(byScore),
+  });
   return { provider, configured: true, keys: keys.length, ok: true, errors, total: models.length, ...diff };
 }
 
@@ -103,6 +114,40 @@ async function forgetModel(provider, modelId, { store = mongoStore } = {}) {
   await store.remove(provider, modelId).catch(() => {});
 }
 
+/**
+ * Makes a real test call to the best candidates until one answers, so the
+ * default is a model that works. A busy or slow provider proves nothing and
+ * leaves the model as untested.
+ */
+async function verifyProvider(provider, adapter, { store = mongoStore, keys = getKeys(provider) } = {}) {
+  if (!keys.length || !adapter.probe) return null;
+  const models = await getModels(provider, adapter, { store });
+  const candidates = models.filter((m) => m.capabilities.includes('chat')).sort((a, b) => b.score - a.score);
+  for (const model of candidates.slice(0, MAX_PROBES)) {
+    let working = null;
+    try {
+      // eslint-disable-next-line no-await-in-loop
+      await adapter.probe(model.modelId, keys[0]);
+      working = true;
+    } catch (err) {
+      const status = err.response?.status;
+      if ([400, 403, 404].includes(status)) working = false;
+      if (status === 401) return null; // the key is the problem, not the model
+    }
+    if (working !== null) {
+      model.working = working;
+      // eslint-disable-next-line no-await-in-loop
+      await store.mark?.(provider, model.modelId, working);
+    }
+    if (working) {
+      memory.set(provider, { at: Date.now(), models: [...models].sort(byScore) });
+      return model.modelId;
+    }
+  }
+  memory.set(provider, { at: Date.now(), models: [...models].sort(byScore) });
+  return null;
+}
+
 const clearMemory = () => memory.clear();
 
-module.exports = { syncProvider, getModels, forgetModel, clearMemory, mongoStore };
+module.exports = { verifyProvider, rank, syncProvider, getModels, forgetModel, clearMemory, mongoStore };

@@ -2,17 +2,16 @@ import { useEffect, useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
-import { useSocket } from '../../context/SocketContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import SearchableSelect from '../../components/SearchableSelect.jsx';
 import { MotionDiv, cardMotion } from '../../components/motion.js';
 import logo from '../../assets/harvq-logo.png';
 import { tx } from '../../i18n/runtime.js';
+import PasswordInput from '../../components/PasswordInput.jsx';
 
 export default function OfficerLogin() {
   const navigate = useNavigate();
   const { login } = useAuth();
-  const { joinCentreRoom } = useSocket();
   const { t } = useLanguage();
   const [centres, setCentres] = useState([]);
   const [centreId, setCentreId] = useState('');
@@ -36,7 +35,6 @@ export default function OfficerLogin() {
     try {
       const { data } = await api.post('/auth/officer/login', { centreId, password });
       login(data.token, data.staff, 'officer');
-      joinCentreRoom(centreId);
       navigate('/officer/dashboard');
     } catch (err) {
       setError(err.response?.data?.message || t('officerLogin.error.loginFailed'));
@@ -65,8 +63,7 @@ export default function OfficerLogin() {
           />
           <div>
             <label className="field-label">{t('officerLogin.passwordLabel')}</label>
-            <input
-              type="password"
+            <PasswordInput
               required
               className="field-input"
               value={password}

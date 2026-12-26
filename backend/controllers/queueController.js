@@ -6,7 +6,10 @@ const Slot = require('../models/Slot');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { ensureSlotsForDate } = require('../utils/slotGenerator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
-const { sendWithETag, emitQueueUpdate } = require('../lib/realtime');
+const { alertQueue } = require('../services/turnAlerts');
+const { markMissed } = require('../services/missedBookings');
+const { todayIST, timeIST } = require('../utils/istTime');
+const { sendWithETag } = require('../lib/realtime');
 
 // GET /api/queue/centre/:centreId/date/:date
 // Everything an officer's dashboard needs to render "today's queue" - or
@@ -16,6 +19,7 @@ async function getCentreQueue(req, res) {
   try {
     const { centreId, date } = req.params;
     assertOfficerOwnsCentre(req, centreId);
+    await markMissed({ centre: centreId, date });
 
     const bookings = await Booking.find({ centre: centreId, date })
       .populate('farmer', 'name mobileNumber')
@@ -49,14 +53,22 @@ async function checkIn(req, res) {
     if (!booking) return res.status(404).json({ message: 'Booking not found' });
     assertOfficerOwnsCentre(req, booking.centre);
 
+    const today = todayIST();
+    if (booking.queueStatus !== 'waiting' || booking.date < today) {
+      return res.status(409).json({ message: 'This booking is closed and can no longer be checked in' });
+    }
+    if (booking.date !== today) {
+      return res.status(409).json({ message: 'Farmers can only be checked in on their booked date' });
+    }
+    if (booking.procurementStage !== 'booked') {
+      return res.status(409).json({ message: 'This farmer is already checked in' });
+    }
+
     booking.checkedInAt = new Date();
     booking.procurementStage = 'checked_in';
+    booking.lateArrival = timeIST() > booking.endTime;
     await booking.save();
 
-    // Emit here too, not just on call-next - any dashboard watching this
-    // centre's queue (a second officer tab, an admin's overview) should see
-    // a check-in land live, since it changes who's next in line.
-    emitQueueUpdate(req, booking.centre, { bookingId: booking._id, status: 'checked_in' });
 
     await logAudit(req, { action: 'queue.check_in', entity: 'Booking', entityId: booking._id, summary: `Checked in ${booking.token}` });
     res.json(booking);
@@ -74,6 +86,10 @@ async function callNext(req, res) {
     if (!booking) return res.status(404).json({ message: 'Booking not found' });
     assertOfficerOwnsCentre(req, booking.centre);
 
+    if (booking.queueStatus !== 'waiting' || booking.procurementStage === 'booked') {
+      return res.status(409).json({ message: 'Only a checked-in, waiting farmer can be called' });
+    }
+
     await Booking.updateMany(
       { slot: booking.slot, queueStatus: 'processing' },
       { queueStatus: 'completed', completedAt: new Date() }
@@ -83,9 +99,7 @@ async function callNext(req, res) {
     booking.calledAt = new Date();
     await booking.save();
 
-    const io = req.app.get('io');
-    emitQueueUpdate(req, booking.centre, { bookingId: booking._id, status: 'processing' });
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: booking.farmer,
       event: 'queue_approaching',
       templates: {
@@ -94,6 +108,7 @@ async function callNext(req, res) {
     });
 
     await logAudit(req, { action: 'queue.called', entity: 'Booking', entityId: booking._id, summary: `Called ${booking.token}` });
+    await alertQueue(booking.slot);
     res.json(booking);
   } catch (err) {
     res.status(err.status || 500).json({ message: err.message || 'Could not advance queue' });
@@ -116,6 +131,10 @@ async function markAbsent(req, res) {
       if (!booking) throw Object.assign(new Error('Booking not found'), { status: 404 });
       assertOfficerOwnsCentre(req, booking.centre);
 
+      if (booking.queueStatus !== 'waiting') {
+        throw Object.assign(new Error('Only a waiting farmer can be marked absent'), { status: 409 });
+      }
+
       const slot = await Slot.findById(booking.slot).session(session);
       if (slot) {
         slot.bookedCount = Math.max(0, slot.bookedCount - 1);
@@ -123,12 +142,13 @@ async function markAbsent(req, res) {
       }
 
       booking.queueStatus = 'absent';
+      booking.paymentStatus = 'not_applicable';
       await booking.save({ session });
       result = booking;
     });
 
-    emitQueueUpdate(req, result.centre, { bookingId: result._id, status: 'absent' });
 
+    await alertQueue(result.slot);
     await logAudit(req, { action: 'queue.absent', entity: 'Booking', entityId: result._id, summary: `Marked ${result.token} absent` });
     res.json(result);
   } catch (err) {
@@ -143,8 +163,9 @@ async function markAbsent(req, res) {
 async function getCentreQueueLive(req, res) {
   try {
     const { centreId } = req.params;
-    const date = req.query.date || new Date().toISOString().slice(0, 10);
+    const date = req.query.date || todayIST();
     assertOfficerOwnsCentre(req, centreId);
+    await markMissed({ centre: centreId, date });
 
     const bookings = await Booking.find({ centre: centreId, date })
       .populate('farmer', 'name mobileNumber')
@@ -175,7 +196,7 @@ async function getCentreQueueLive(req, res) {
 async function getPublicKioskQueue(req, res) {
   try {
     const centreCode = String(req.params.centreCode || '').trim();
-    const date = String(req.query.date || new Date().toISOString().slice(0, 10)).slice(0, 10);
+    const date = String(req.query.date || todayIST()).slice(0, 10);
     const escaped = centreCode.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const centre = await Centre.findOne({
       codePrefix: new RegExp(`^${escaped}$`, 'i'),

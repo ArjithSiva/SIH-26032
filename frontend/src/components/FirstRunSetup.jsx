@@ -8,6 +8,7 @@ import ToggleSwitch from './ToggleSwitch.jsx';
 import { tx } from '../i18n/runtime.js';
 import { tapHaptic } from '../utils/haptics.js';
 import { loadUserPrefs, markSetupDone, saveUserPrefs } from '../utils/preferences.js';
+import AppInput from './AppInput.jsx';
 
 const TOP_LANG_CODES = ['en', 'ta', 'hi', 'te', 'ml', 'kn'];
 const TEXT_OPTIONS = [
@@ -153,7 +154,7 @@ export default function FirstRunSetup({ onDone }) {
                   <div className="mt-1 space-y-2.5 rounded-lg border border-border-strong bg-paper p-3">
                     <div className="relative">
                       <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden="true" />
-                      <input
+                      <AppInput
                         type="search"
                         value={query}
                         onChange={(e) => setQuery(e.target.value)}

@@ -6,10 +6,24 @@ const Booking = require('../models/Booking');
 const CropRate = require('../models/CropRate');
 const { buildToken } = require('../utils/tokenGenerator');
 const { assertHasSpace } = require('../utils/capacity');
+const { isSlotOver } = require('../utils/istTime');
 
 const isClosedOn = (centre, date) => (centre.closures || []).some((c) => c.date === date);
 
-function assertSlotBookable(centre, slot) {
+// The centre's crop list and per-farmer cap. A centre with no list takes any crop.
+function assertCropAccepted(centre, crop, quantity) {
+  if (!crop || !centre.crops?.length) return;
+  const accepted = centre.crops.find((c) => c.name === crop);
+  if (!accepted) throw Object.assign(new Error('This centre does not accept that crop'), { status: 400 });
+  if (accepted.maxQuantity && quantity > accepted.maxQuantity) {
+    throw Object.assign(new Error(`This centre accepts at most ${accepted.maxQuantity} per farmer for ${crop}`), { status: 400 });
+  }
+}
+
+function assertSlotBookable(centre, slot, now = new Date()) {
+  if (isSlotOver(slot, now)) {
+    throw Object.assign(new Error('This time slot has already passed'), { status: 409 });
+  }
   if (isClosedOn(centre, slot.date)) {
     throw Object.assign(new Error('The centre is closed on this date'), { status: 409 });
   }
@@ -23,6 +37,7 @@ async function reserveSlot(session, { farmer, slot, centre, crop, plannedQuantit
   if (!Number.isInteger(plannedQuantity) || plannedQuantity < 1) {
     throw Object.assign(new Error('Enter at least 1 bag'), { status: 400 });
   }
+  assertCropAccepted(centre, crop, plannedQuantity);
   await assertHasSpace(session, centre, plannedQuantity);
 
   let unit = null;
@@ -77,4 +92,4 @@ async function reserveSlot(session, { farmer, slot, centre, crop, plannedQuantit
   return booking;
 }
 
-module.exports = { reserveSlot, assertSlotBookable, isClosedOn };
+module.exports = { reserveSlot, assertSlotBookable, assertCropAccepted, isClosedOn };

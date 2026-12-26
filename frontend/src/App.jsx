@@ -22,20 +22,20 @@ import {
 } from './utils/preferences.js';
 
 import Landing from './pages/Landing.jsx';
-import About from './pages/About.jsx';
-import StaffLogin from './pages/StaffLogin.jsx';
-import ChangePassword from './pages/ChangePassword.jsx';
 
 import FarmerLogin from './pages/farmer/Login.jsx';
 import FarmerHome from './pages/farmer/Home.jsx';
-import MyBookings from './pages/farmer/Dashboard.jsx';
-import PaymentStatus from './pages/farmer/PaymentStatus.jsx';
 
-import OfficerLogin from './pages/officer/Login.jsx';
 import { tx } from './i18n/runtime.js';
 import { useLanguage } from './context/LanguageContext.jsx';
 
 // Heavy secondary routes are code-split so initial landing load stays fast.
+const OfficerLogin = lazy(() => import('./pages/officer/Login.jsx'));
+const PaymentStatus = lazy(() => import('./pages/farmer/PaymentStatus.jsx'));
+const MyBookings = lazy(() => import('./pages/farmer/Dashboard.jsx'));
+const ChangePassword = lazy(() => import('./pages/ChangePassword.jsx'));
+const StaffLogin = lazy(() => import('./pages/StaffLogin.jsx'));
+const About = lazy(() => import('./pages/About.jsx'));
 const CentreSchedules = lazy(() => import('./pages/CentreSchedules.jsx'));
 const IVRSimulator = lazy(() => import('./pages/IVRSimulator.jsx'));
 const CentreMap = lazy(() => import('./pages/CentreMap.jsx'));

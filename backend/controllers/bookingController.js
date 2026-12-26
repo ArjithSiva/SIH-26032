@@ -5,8 +5,10 @@ const Centre = require('../models/Centre');
 const Farmer = require('../models/Farmer');
 const { buildToken } = require('../utils/tokenGenerator');
 const { reserveSlot, assertSlotBookable } = require('../services/bookingService');
+const { markMissed } = require('../services/missedBookings');
+const { todayIST } = require('../utils/istTime');
 const { broadcastEvent } = require('../utils/notificationSimulator');
-const { emitQueueUpdate, sendWithETag } = require('../lib/realtime');
+const { sendWithETag } = require('../lib/realtime');
 const { acquireLock, releaseLock } = require('../services/redisService');
 const { sendBookingConfirmationEmail } = require('../services/mailService');
 
@@ -71,8 +73,7 @@ async function createBooking(req, res) {
       result = { booking, farmer, slot, centre };
     });
 
-    const io = req.app.get('io');
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: result.farmer._id,
       event: 'booking_confirmed',
       templates: {
@@ -124,7 +125,7 @@ async function rescheduleBooking(req, res) {
       if (String(booking.farmer) !== String(req.user.id)) {
         throw Object.assign(new Error('You can only reschedule your own booking'), { status: 403 });
       }
-      if (booking.queueStatus !== 'waiting' || booking.procurementStage !== 'booked') {
+      if (booking.queueStatus !== 'waiting' || booking.procurementStage !== 'booked' || booking.date < todayIST()) {
         throw Object.assign(new Error('This booking can no longer be rescheduled'), { status: 409 });
       }
 
@@ -175,6 +176,8 @@ async function rescheduleBooking(req, res) {
       booking.endTime = newSlot.endTime;
       booking.dailyQueueNumber = dailyQueueNumber;
       booking.token = token;
+      booking.reminderSentAt = undefined;
+      booking.reminderEmailSentAt = undefined;
       await booking.save({ session });
 
       result = booking;
@@ -207,7 +210,7 @@ async function cancelBooking(req, res) {
       if (String(booking.farmer) !== String(req.user.id)) {
         throw Object.assign(new Error('You can only cancel your own booking'), { status: 403 });
       }
-      if (booking.queueStatus !== 'waiting' || booking.procurementStage !== 'booked') {
+      if (booking.queueStatus !== 'waiting' || booking.procurementStage !== 'booked' || booking.date < todayIST()) {
         throw Object.assign(new Error('This booking can no longer be cancelled - it has already been checked in or processed'), { status: 409 });
       }
 
@@ -218,14 +221,13 @@ async function cancelBooking(req, res) {
       }
 
       booking.queueStatus = 'cancelled';
+      booking.paymentStatus = 'not_applicable';
       await booking.save({ session });
 
       result = booking;
     });
 
-    const io = req.app.get('io');
-    emitQueueUpdate(req, result.centre, { bookingId: result._id, status: 'cancelled' });
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: result.farmer,
       event: 'booking_cancelled',
       templates: {
@@ -244,6 +246,7 @@ async function cancelBooking(req, res) {
 // GET /api/bookings/token/:token
 async function getBookingByToken(req, res) {
   try {
+    await markMissed({ token: req.params.token });
     const booking = await Booking.findOne({ token: req.params.token })
       .populate('centre', 'name district codePrefix')
       .populate('farmer', 'name mobileNumber preferredLanguage');
@@ -278,6 +281,7 @@ async function getBookingsForFarmer(req, res) {
       }
     }
 
+    await markMissed(filter);
     const bookings = await Booking.find(filter)
       .populate('centre', 'name district codePrefix')
       .sort({ createdAt: -1 });

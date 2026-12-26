@@ -6,6 +6,7 @@ import ThemedSelect from '../components/ThemedSelect.jsx';
 import { speakText, cancelSpeech } from '../utils/speech.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import AppInput from '../components/AppInput.jsx';
 
 const LANG_BY_KEY = { 1: 'en', 2: 'ta', 3: 'hi', 4: 'te' };
 const LANG_OPTIONS = [
@@ -323,7 +324,7 @@ export default function IVRSimulator() {
             {!connected ? (
               <form onSubmit={startCall} className="mt-4 space-y-3">
                 <p className="text-small text-white/85">{t('ivrSimulator.callingFrom')}</p>
-                <input
+                <AppInput
                   required
                   pattern="[0-9]{10}"
                   inputMode="numeric"

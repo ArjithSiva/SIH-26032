@@ -295,3 +295,21 @@ html.pwa-standalone .leaflet-container,
 html.pwa-standalone .leaflet-container * {
   touch-action: auto !important;
 }
+
+/* Installed app: page text cannot be long-press selected; fields still can. */
+html.pwa-standalone body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+/* A one-line textarea standing in for an input (installed Android app). */
+textarea.app-input {
+  display: block;
+  resize: none;
+  overflow: hidden;
+  white-space: nowrap;
+}
+textarea.app-input-masked {
+  -webkit-text-security: disc;
+}

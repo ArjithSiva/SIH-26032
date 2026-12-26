@@ -14,6 +14,7 @@ import {
   saveAiThread,
   threadPreview,
 } from '../utils/aiHistory.js';
+import AppInput from './AppInput.jsx';
 
 function detectAudioFormat(mimeType) {
   const m = String(mimeType || '').toLowerCase();
@@ -247,7 +248,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-lg bg-primary shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none ${
+              className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-0.25rem)] rounded-[7px] bg-primary shadow-sm transition-transform duration-200 ease-out motion-reduce:transition-none ${
                 panelTab === 'history' ? 'translate-x-full' : 'translate-x-0'
               }`}
             />
@@ -415,7 +416,7 @@ export default function KisanAssistantPanel({ pincode = '' }) {
             }}
             className="flex items-center gap-2"
           >
-            <input
+            <AppInput
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}

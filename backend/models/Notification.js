@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 // Every "sent" SMS / WhatsApp / push / IVR-voice message is written here
 // instead of going to a real telecom provider. The frontend's Notification
-// Simulator panel reads this collection (and listens for it over Socket.IO)
+// Simulator panel and the in-app inbox read this collection
 // so judges/testers can see exactly what a farmer would have received.
 //
 // recipientRole generalizes this beyond farmers: a payment-processing

@@ -17,6 +17,8 @@ import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { MotionDiv, MotionForm, MotionButton, cardMotion, cardMotionTap, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
+import AppInput from '../../components/AppInput.jsx';
+import PasswordInput from '../../components/PasswordInput.jsx';
 
 const AdminAnalytics = lazy(() => import('../../components/AdminAnalytics.jsx'));
 
@@ -142,7 +144,7 @@ function OverviewTab({ t, onOpen }) {
                       {centreQueue.bookings.map((b) => (
                         <li key={b._id} className="flex justify-between">
                           <span>{b.token} · {b.farmer?.name}</span>
-                          <span className="capitalize text-muted">{STATUS_KEYS[b.queueStatus] ? t(STATUS_KEYS[b.queueStatus]) : b.queueStatus}</span>
+                          <span className="capitalize text-muted">{b.queueStatus === 'absent' ? tx('Missed') : STATUS_KEYS[b.queueStatus] ? t(STATUS_KEYS[b.queueStatus]) : b.queueStatus}</span>
                         </li>
                       ))}
                     </ul>
@@ -245,15 +247,15 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
 
   return (
     <MotionForm onSubmit={handleSubmit} className="card space-y-3" {...sectionMotion}>
-      <input required placeholder={t('adminDashboard.centres.centreName')} className="field-input" value={form.name} onChange={(e) => set('name', e.target.value)} />
-      <input disabled className="field-input" value="Tamil Nadu" />
+      <AppInput required placeholder={t('adminDashboard.centres.centreName')} className="field-input" value={form.name} onChange={(e) => set('name', e.target.value)} />
+      <AppInput disabled className="field-input" value="Tamil Nadu" />
       <SearchableSelect label={t('register.location.district')} options={allDistricts} value={form.district} onChange={(v) => { set('district', v); set('taluk', ''); set('village', ''); }} />
       <SearchableSelect label={t('register.location.taluk')} options={taluks} value={form.taluk} onChange={(v) => { set('taluk', v); set('village', ''); }} disabled={!form.district} allowCustom />
       <SearchableSelect label={t('register.location.village')} options={villages} value={form.village} onChange={(v) => set('village', v)} disabled={!form.taluk} allowCustom />
-      <input placeholder={t('adminDashboard.centres.address')} className="field-input" value={form.address} onChange={(e) => set('address', e.target.value)} />
+      <AppInput placeholder={t('adminDashboard.centres.address')} className="field-input" value={form.address} onChange={(e) => set('address', e.target.value)} />
       <div className="grid grid-cols-2 gap-2">
-        <input placeholder={t('adminDashboard.centres.latitude')} inputMode="decimal" className="field-input" value={form.latitude} onChange={(e) => set('latitude', e.target.value)} />
-        <input placeholder={t('adminDashboard.centres.longitude')} inputMode="decimal" className="field-input" value={form.longitude} onChange={(e) => set('longitude', e.target.value)} />
+        <AppInput placeholder={t('adminDashboard.centres.latitude')} inputMode="decimal" className="field-input" value={form.latitude} onChange={(e) => set('latitude', e.target.value)} />
+        <AppInput placeholder={t('adminDashboard.centres.longitude')} inputMode="decimal" className="field-input" value={form.longitude} onChange={(e) => set('longitude', e.target.value)} />
       </div>
 
       <p className="field-label mt-2">{t('adminDashboard.centres.operatingSettings')}</p>
@@ -281,8 +283,8 @@ function CentreForm({ initial, onSubmit, submitLabel, t }) {
       <p className="field-label mt-2">{t('adminDashboard.centres.cropsHeading')}</p>
       {form.crops.map((c, i) => (
         <div key={i} className="flex gap-2">
-          <input className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.centres.crop')} value={c.name} onChange={(e) => updateCrop(i, 'name', e.target.value)} />
-          <input inputMode="numeric" className="field-input w-24" placeholder={t('officerDashboard.settings.maxQtyPlaceholder')} value={c.maxQuantity ?? ''} onChange={(e) => updateCrop(i, 'maxQuantity', e.target.value.replace(/\D/g, ''))} />
+          <AppInput className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.centres.crop')} value={c.name} onChange={(e) => updateCrop(i, 'name', e.target.value)} />
+          <AppInput inputMode="numeric" className="field-input w-24" placeholder={t('officerDashboard.settings.maxQtyPlaceholder')} value={c.maxQuantity ?? ''} onChange={(e) => updateCrop(i, 'maxQuantity', e.target.value.replace(/\D/g, ''))} />
           <button type="button" onClick={() => removeCrop(i)} className="btn-outline px-3 text-danger">×</button>
         </div>
       ))}
@@ -354,7 +356,7 @@ function ResetOfficerPasswordPanel({ centreId, t }) {
         </p>
       )}
       <div className="flex gap-2">
-        <input required minLength={6} placeholder={t('officerDashboard.password.new')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+        <PasswordInput required minLength={6} placeholder={t('officerDashboard.password.new')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
         <button type="submit" disabled={saving} className="btn-outline">{saving ? t('common.saving') : t('adminDashboard.centres.reset')}</button>
       </div>
     </MotionForm>
@@ -438,7 +440,7 @@ function CentresTab({ t }) {
         </div>
         <div className="flex-1">
           <label className="field-label">{t('centreSchedules.searchLabel')}</label>
-          <input className="field-input" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <AppInput className="field-input" value={search} onChange={(e) => setSearch(e.target.value)} />
         </div>
         <button onClick={() => setCreating(true)} className="btn-primary">+ {t('adminDashboard.centres.addCentre')}</button>
       </div>
@@ -542,12 +544,12 @@ function CropRatesTab({ t }) {
       <div>
         <h2 className="mb-3 text-p2 font-semibold text-muted">{t('adminDashboard.cropRates.addNewCrop')}</h2>
         <MotionForm onSubmit={handleSubmit} className="card space-y-3" {...sectionMotion}>
-          <input required placeholder={t('adminDashboard.centres.crop')} className="field-input" value={crop} onChange={(e) => setCrop(e.target.value)} />
+          <AppInput required placeholder={t('adminDashboard.centres.crop')} className="field-input" value={crop} onChange={(e) => setCrop(e.target.value)} />
           <div className="grid grid-cols-2 gap-2">
-            <input required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
-            <input inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
+            <AppInput required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
+            <AppInput inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
           </div>
-          <input required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
+          <AppInput required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
           <button type="submit" className="btn-primary w-full">{t('adminDashboard.cropRates.saveRate')}</button>
         </MotionForm>
       </div>
@@ -578,10 +580,10 @@ function CropRateEditRow({ rate, onCancel, onSave, t }) {
     <MotionForm onSubmit={submit} className="card space-y-2" {...sectionMotion}>
       <p className="font-semibold">{tx(rate.crop)}</p>
       <div className="grid grid-cols-2 gap-2">
-        <input required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
-        <input inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
+        <AppInput required placeholder={t('adminDashboard.cropRates.unitPlaceholder')} className="field-input" value={unit} onChange={(e) => setUnit(e.target.value)} />
+        <AppInput inputMode="decimal" placeholder={t('adminDashboard.cropRates.weightPlaceholder')} className="field-input" value={unitWeightKg} onChange={(e) => setUnitWeightKg(e.target.value.replace(/[^\d.]/g, ''))} />
       </div>
-      <input required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
+      <AppInput required inputMode="decimal" placeholder={t('adminDashboard.cropRates.ratePlaceholder')} className="field-input" value={ratePerUnit} onChange={(e) => setRatePerUnit(e.target.value.replace(/[^\d.]/g, ''))} />
       <div className="flex gap-2">
         <button type="submit" className="btn-primary text-small">{t('common.save')}</button>
         <button type="button" onClick={onCancel} className="btn-outline text-small">{t('common.cancel')}</button>
@@ -631,9 +633,9 @@ function StaffTab({ t }) {
       <div>
         <h2 className="mb-3 text-p2 font-semibold text-muted">{t('adminDashboard.staff.addAdminAccount')}</h2>
         <MotionForm onSubmit={handleSubmit} className="card space-y-3" {...sectionMotion}>
-          <input required placeholder={t('adminDashboard.staff.fullName')} className="field-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
-          <input required placeholder={t('adminDashboard.staff.username')} className="field-input" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
-          <input required type="password" placeholder={t('adminDashboard.staff.password')} className="field-input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
+          <AppInput required placeholder={t('adminDashboard.staff.fullName')} className="field-input" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          <AppInput required placeholder={t('adminDashboard.staff.username')} className="field-input" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} />
+          <PasswordInput required placeholder={t('adminDashboard.staff.password')} className="field-input" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} />
           {error && <p className="text-p2 text-danger">{tx(error)}</p>}
           <button type="submit" className="btn-primary w-full">{t('adminDashboard.staff.createAccount')}</button>
         </MotionForm>
@@ -676,9 +678,9 @@ function ChangeAdminPasswordPanel({ t }) {
       <h2 className="text-p2 font-semibold text-muted">{t('adminDashboard.staff.changeYourPassword')}</h2>
       {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       {success && <p className="text-p2 text-primary">{t('officerDashboard.password.updated')}</p>}
-      <input type="password" required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-      <input type="password" required minLength={8} placeholder={t('adminDashboard.staff.newPasswordMin8')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-      <input type="password" required placeholder={t('officerDashboard.password.confirmNew')} className="field-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+      <PasswordInput required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+      <PasswordInput required minLength={8} placeholder={t('adminDashboard.staff.newPasswordMin8')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+      <PasswordInput required placeholder={t('officerDashboard.password.confirmNew')} className="field-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
       <button type="submit" disabled={saving} className="btn-outline w-full">{saving ? t('common.saving') : t('officerDashboard.password.change')}</button>
     </MotionForm>
   );
@@ -716,7 +718,7 @@ function ComplaintNote({ complaint, t, onSaved }) {
   return (
     <div className="mt-3">
       <div className="flex gap-2">
-        <input className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.complaints.note')} value={note} onChange={(e) => setNote(e.target.value)} />
+        <AppInput className="field-input min-w-0 flex-1" placeholder={t('adminDashboard.complaints.note')} value={note} onChange={(e) => setNote(e.target.value)} />
         <button type="button" className="btn-outline text-small" disabled={note === (complaint.adminNote || '')} onClick={save}>{t('common.save')}</button>
       </div>
       {error && <p className="mt-1 text-small text-danger">{tx(error)}</p>}
@@ -789,7 +791,7 @@ function PaymentRequestsTab({ t }) {
                 <>
                   <div>
                     <label className="field-label">{t('officerDashboard.amountToPay')} (₹)</label>
-                    <input
+                    <AppInput
                       inputMode="decimal"
                       className="field-input w-32"
                       value={paidAmounts[b._id] ?? b.estimatedValue ?? ''}

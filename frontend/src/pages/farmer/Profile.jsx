@@ -16,6 +16,7 @@ import MapButton from '../../components/MapButton.jsx';
 import { SkeletonGrid } from '../../components/Skeleton.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
+import AppInput from '../../components/AppInput.jsx';
 
 function Section({ title, icon: Icon, children, delayIndex = 0 }) {
   useLanguage();
@@ -131,20 +132,6 @@ export default function FarmerProfile({ initialTab = 'profile' }) {
             <p className="text-[11px] font-bold uppercase text-muted">{tx("Preferred DPCs")}</p>
             <p className="font-mono text-p2-strong text-primary">{(farmer.preferredCentres || []).length}</p>
           </div>
-          {/* Compact 44x44 gear icon button on mobile */}
-          <button
-            type="button"
-            onClick={() => switchTab(activeTab === 'settings' ? 'profile' : 'settings')}
-            aria-label={activeTab === 'settings' ? tx('Profile') : tx('Settings')}
-            aria-pressed={activeTab === 'settings'}
-            className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border transition-colors md:hidden ${
-              activeTab === 'settings'
-                ? 'border-primary bg-primary text-white'
-                : 'border-border-strong bg-paper text-ink hover:bg-primary-light hover:text-primary'
-            }`}
-          >
-            <Settings className="h-5 w-5" aria-hidden="true" />
-          </button>
         </div>
       </div>
 
@@ -274,10 +261,10 @@ function PersonalDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIn
         </>
       ) : (
         <form onSubmit={save} className="space-y-3">
-          <input className="field-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('profile.personal.name')} required />
+          <AppInput className="field-input" value={name} onChange={(e) => setName(e.target.value)} placeholder={t('profile.personal.name')} required />
           <div>
             <label className="field-label text-small">{tx("Email for Receipts & Gate Pass (optional)")}</label>
-            <input
+            <AppInput
               type="email"
               className="field-input"
               value={email}
@@ -353,7 +340,7 @@ function LocationSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex }) 
           <SearchableSelect label={t('profile.location.district')} options={districts} value={district} onChange={(v) => { setDistrict(v); setTaluk(''); setVillage(''); }} />
           <SearchableSelect label={t('profile.location.taluk')} options={taluks} value={taluk} onChange={(v) => { setTaluk(v); setVillage(''); }} disabled={!district} allowCustom />
           <SearchableSelect label={t('profile.location.village')} options={villages} value={village} onChange={setVillage} disabled={!taluk} allowCustom />
-          <input required pattern="[0-9]{6}" maxLength={6} className="field-input font-mono" placeholder={t('profile.location.pincode')} value={pincode} onChange={(e) => setPincode(e.target.value)} />
+          <AppInput required pattern="[0-9]{6}" maxLength={6} className="field-input font-mono" placeholder={t('profile.location.pincode')} value={pincode} onChange={(e) => setPincode(e.target.value)} />
           <div className="flex gap-2">
             <button type="submit" className="btn-primary px-4 py-1.5 text-small">{t('common.save')}</button>
             <button type="button" onClick={() => setEditing(false)} className="btn-outline px-4 py-1.5 text-small">{t('common.cancel')}</button>
@@ -423,10 +410,10 @@ function BankDetailsSection({ farmer, farmerId, onSaved, onFlash, t, delayIndex 
         </>
       ) : (
         <form onSubmit={save} className="space-y-2.5">
-          <input required className="field-input" placeholder={t('profile.bank.accountHolderName')} value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
-          <input required className="field-input" placeholder={t('profile.bank.bankName')} value={bankName} onChange={(e) => setBankName(e.target.value)} />
-          <input required className="field-input font-mono" placeholder={t('profile.bank.accountNumber')} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
-          <input required className="field-input font-mono" placeholder={t('profile.bank.ifsc')} value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
+          <AppInput required className="field-input" placeholder={t('profile.bank.accountHolderName')} value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
+          <AppInput required className="field-input" placeholder={t('profile.bank.bankName')} value={bankName} onChange={(e) => setBankName(e.target.value)} />
+          <AppInput required className="field-input font-mono" placeholder={t('profile.bank.accountNumber')} value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
+          <AppInput required className="field-input font-mono" placeholder={t('profile.bank.ifsc')} value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
           <div className="flex gap-2">
             <button type="submit" className="btn-primary px-4 py-1.5 text-small">{t('common.save')}</button>
             <button type="button" onClick={() => setEditing(false)} className="btn-outline px-4 py-1.5 text-small">{t('common.cancel')}</button>

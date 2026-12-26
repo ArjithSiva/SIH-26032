@@ -1,0 +1,33 @@
+const express = require('express');
+const { z } = require('zod');
+const { requireAuth } = require('../middleware/auth');
+const { validate } = require('../middleware/validate');
+const PushSubscription = require('../models/PushSubscription');
+const { isPushConfigured, isPushEndpoint } = require('../services/pushService');
+
+const router = express.Router();
+const MAX_DEVICES = 5;
+
+router.get('/key', (req, res) => {
+  res.json({ publicKey: isPushConfigured() ? process.env.VAPID_PUBLIC_KEY : null });
+});
+
+const body = z.object({
+  endpoint: z.string().max(1000).refine(isPushEndpoint, 'Unsupported push service'),
+  keys: z.object({ p256dh: z.string().min(10).max(200), auth: z.string().min(10).max(100) }),
+});
+
+router.post('/subscribe', requireAuth(['farmer']), validate({ body }), async (req, res, next) => {
+  try {
+    const { endpoint, keys } = req.body;
+    // The same browser now belongs to whoever signed in last.
+    await PushSubscription.updateOne({ endpoint }, { farmer: req.user.id, keys }, { upsert: true });
+    const extra = await PushSubscription.find({ farmer: req.user.id }).sort({ updatedAt: -1 }).skip(MAX_DEVICES).select('_id');
+    if (extra.length) await PushSubscription.deleteMany({ _id: { $in: extra.map((e) => e._id) } });
+    res.status(201).json({ subscribed: true });
+  } catch (err) {
+    next(err);
+  }
+});
+
+module.exports = router;

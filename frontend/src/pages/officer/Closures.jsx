@@ -4,6 +4,7 @@ import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { Empty, localISO } from '../../components/panel/ui.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import AppInput from '../../components/AppInput.jsx';
 
 export default function Closures({ t }) {
   useLanguage();
@@ -48,7 +49,7 @@ export default function Closures({ t }) {
       <form className="card space-y-3 self-start" onSubmit={(e) => { e.preventDefault(); close(false); }}>
         <p className="text-p2 text-muted">{t('closures.note')}</p>
         <ThemedDatePicker value={date} min={localISO()} onChange={(v) => { setDate(v); setAffected(0); }} />
-        <input required maxLength={160} className="field-input" placeholder={t('closures.reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
+        <AppInput required maxLength={160} className="field-input" placeholder={t('closures.reason')} value={reason} onChange={(e) => setReason(e.target.value)} />
         {error && <p className="text-p2 text-danger">{tx(error)}</p>}
         {message && <p className="text-p2 text-primary" role="status">{tx(message)}</p>}
         {affected > 0 ? (

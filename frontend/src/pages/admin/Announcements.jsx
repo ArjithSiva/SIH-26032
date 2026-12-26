@@ -6,6 +6,7 @@ import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { Empty, localISO } from '../../components/panel/ui.jsx';
 import { tx } from '../../i18n/runtime.js';
 import { useLanguage } from '../../context/LanguageContext.jsx';
+import AppInput from '../../components/AppInput.jsx';
 
 export default function Announcements({ t }) {
   useLanguage();
@@ -45,7 +46,7 @@ export default function Announcements({ t }) {
   return (
     <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
       <form onSubmit={send} className="card space-y-3 self-start">
-        <input required maxLength={120} className="field-input" placeholder={t('announce.title')} value={form.title} onChange={(e) => set('title')(e.target.value)} />
+        <AppInput required maxLength={120} className="field-input" placeholder={t('announce.title')} value={form.title} onChange={(e) => set('title')(e.target.value)} />
         <textarea rows={3} maxLength={500} className="field-input" placeholder={t('announce.body')} value={form.body} onChange={(e) => set('body')(e.target.value)} />
         <div>
           <label className="field-label">{t('announce.showTo')}</label>

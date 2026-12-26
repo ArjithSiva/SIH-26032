@@ -4,27 +4,50 @@ const { logAudit } = require('../utils/audit');
 const { broadcastEvent } = require('../utils/notificationSimulator');
 const { assertOfficerOwnsCentre } = require('../middleware/auth');
 
+const STAGES = Booking.PROCUREMENT_STAGES;
+// The centre moves a booking this far; payment stages belong to the payment flow.
+const CENTRE_STAGES = ['weighing', 'quality_verification', 'procurement_completed'];
+const conflict = (message) => Object.assign(new Error(message), { status: 409 });
+
+// A booking the centre can still work on: present, checked in and not yet sent for payment.
+function assertOpenForCentre(booking) {
+  if (['cancelled', 'absent'].includes(booking.queueStatus)) throw conflict('This booking is closed');
+  if (booking.procurementStage === 'booked') throw conflict('Check the farmer in first');
+  if (!['pending', 'not_applicable'].includes(booking.paymentStatus)) {
+    throw conflict('Payment has already been requested for this booking');
+  }
+}
+
+function assertStageMove(booking, stage) {
+  assertOpenForCentre(booking);
+  if (STAGES.indexOf(stage) <= STAGES.indexOf(booking.procurementStage)) {
+    throw conflict('A booking can only move forward to a later stage');
+  }
+}
+
 // POST /api/procurement/:bookingId/stage  { stage }
 async function updateStage(req, res) {
   try {
     const { stage } = req.body;
-    if (!Booking.PROCUREMENT_STAGES.includes(stage)) {
-      return res.status(400).json({ message: `stage must be one of: ${Booking.PROCUREMENT_STAGES.join(', ')}` });
+    if (!CENTRE_STAGES.includes(stage)) {
+      return res.status(400).json({ message: `stage must be one of: ${CENTRE_STAGES.join(', ')}` });
     }
 
     const booking = await Booking.findById(req.params.bookingId);
     if (!booking) return res.status(404).json({ message: 'Booking not found' });
     assertOfficerOwnsCentre(req, booking.centre);
+    assertStageMove(booking, stage);
 
     booking.procurementStage = stage;
     if (stage === 'procurement_completed') {
       booking.paymentStatus = 'pending';
+      booking.queueStatus = 'completed';
+      booking.completedAt = booking.completedAt || new Date();
     }
     await booking.save();
 
     if (stage === 'procurement_completed') {
-      const io = req.app.get('io');
-      await broadcastEvent(io, {
+      await broadcastEvent({
         farmer: booking.farmer,
         event: 'procurement_completed',
         templates: {
@@ -48,8 +71,9 @@ async function updateStage(req, res) {
 async function recordQuantity(req, res) {
   try {
     const { crop, quantity } = req.body;
-    if (!crop || !quantity) {
-      return res.status(400).json({ message: 'crop and quantity are required' });
+    const amount = Number(quantity);
+    if (!crop || !Number.isFinite(amount) || amount <= 0 || amount > 100000) {
+      return res.status(400).json({ message: 'Choose a crop and enter a quantity above zero' });
     }
 
     const rate = await CropRate.findOne({ crop });
@@ -60,12 +84,13 @@ async function recordQuantity(req, res) {
     const booking = await Booking.findById(req.params.bookingId);
     if (!booking) return res.status(404).json({ message: 'Booking not found' });
     assertOfficerOwnsCentre(req, booking.centre);
+    assertOpenForCentre(booking);
 
     booking.crop = crop;
     booking.unit = rate.unit;
-    booking.quantity = quantity;
+    booking.quantity = amount;
     booking.officialRatePerUnit = rate.ratePerUnit;
-    booking.estimatedValue = Number((quantity * rate.ratePerUnit).toFixed(2));
+    booking.estimatedValue = Number((amount * rate.ratePerUnit).toFixed(2));
     await booking.save();
 
     await logAudit(req, { action: 'procurement.weighed', entity: 'Booking', entityId: booking._id, summary: `${booking.token}: ${booking.quantity} ${booking.unit} of ${booking.crop}` });
@@ -75,4 +100,4 @@ async function recordQuantity(req, res) {
   }
 }
 
-module.exports = { updateStage, recordQuantity };
+module.exports = { updateStage, recordQuantity, assertStageMove, assertOpenForCentre };

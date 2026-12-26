@@ -18,16 +18,12 @@ import ThemedSelect from '../../components/ThemedSelect.jsx';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
 import { tapHaptic } from '../../utils/haptics.js';
+import AppInput from '../../components/AppInput.jsx';
+import { todayIST } from '../../utils/bookingState.js';
 
 const STAGES = ['crop', 'date', 'centre', 'bank', 'confirm'];
 const STAGE_LABELS = ['Crop & Qty', 'Date', 'Centre & Slot', 'Bank Details', 'Confirm'];
 
-function todayISO() { return new Date().toISOString().slice(0, 10); }
-function maxDateISO() {
-  const d = new Date();
-  d.setDate(d.getDate() + 30);
-  return d.toISOString().slice(0, 10);
-}
 
 /** Distance and remaining storage for one centre in the list. */
 function CentreMeta({ item, distance, t }) {
@@ -253,8 +249,8 @@ export default function BookSlot() {
               <div>
                 <label className="field-label">{t('bookSlot.date.label')}</label>
                 <ThemedDatePicker
-                  min={todayISO()}
-                  max={maxDateISO()}
+                  min={todayIST()}
+                  max={todayIST(30)}
                   value={date}
                   onChange={setDate}
                   placeholder={tx("DD/MM/YYYY")}
@@ -475,21 +471,21 @@ export default function BookSlot() {
                     <div className="grid grid-cols-1 gap-3 pt-1 sm:grid-cols-2">
                       <div>
                         <label className="field-label">{t('bookSlot.bank.accountHolderName')}</label>
-                        <input placeholder={t('bookSlot.bank.accountHolderPlaceholder')} className="field-input" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
+                        <AppInput placeholder={t('bookSlot.bank.accountHolderPlaceholder')} className="field-input" value={accountHolderName} onChange={(e) => setAccountHolderName(e.target.value)} />
                       </div>
                       <div>
                         <label className="field-label">{t('bookSlot.bank.bankName')}</label>
-                        <input placeholder={t('bookSlot.bank.bankNamePlaceholder')} className="field-input" value={bankName} onChange={(e) => setBankName(e.target.value)} />
+                        <AppInput placeholder={t('bookSlot.bank.bankNamePlaceholder')} className="field-input" value={bankName} onChange={(e) => setBankName(e.target.value)} />
                       </div>
                     </div>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
                       <div>
                         <label className="field-label">{t('bookSlot.bank.accountNumber')}</label>
-                        <input inputMode="numeric" className="field-input font-mono" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
+                        <AppInput inputMode="numeric" className="field-input font-mono" value={accountNumber} onChange={(e) => setAccountNumber(e.target.value)} />
                       </div>
                       <div>
                         <label className="field-label">{t('bookSlot.bank.confirmAccountNumber')}</label>
-                        <input inputMode="numeric" className="field-input font-mono" value={confirmAccountNumber} onChange={(e) => setConfirmAccountNumber(e.target.value)} />
+                        <AppInput inputMode="numeric" className="field-input font-mono" value={confirmAccountNumber} onChange={(e) => setConfirmAccountNumber(e.target.value)} />
                         {accountNumber && confirmAccountNumber && accountNumber !== confirmAccountNumber && (
                           <p className="mt-1 text-small font-medium text-danger">{t('bookSlot.bank.mismatch')}</p>
                         )}
@@ -497,7 +493,7 @@ export default function BookSlot() {
                     </div>
                     <div>
                       <label className="field-label">{t('bookSlot.bank.ifsc')}</label>
-                      <input placeholder={tx("e.g. SBIN0001234")} className="field-input font-mono uppercase" value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
+                      <AppInput placeholder={tx("e.g. SBIN0001234")} className="field-input font-mono uppercase" value={ifscCode} onChange={(e) => setIfscCode(e.target.value.toUpperCase())} />
                     </div>
                   </motion.div>
                 )}

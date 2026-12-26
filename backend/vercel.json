@@ -8,7 +8,8 @@
   },
   "crons": [
     { "path": "/api/cron/ai-models", "schedule": "0 1 * * *" },
-    { "path": "/api/cron/storage-purge", "schedule": "30 1 * * *" }
+    { "path": "/api/cron/storage-purge", "schedule": "30 1 * * *" },
+    { "path": "/api/cron/reminders", "schedule": "30 12 * * *" }
   ],
   "rewrites": [
     {

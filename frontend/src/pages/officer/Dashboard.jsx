@@ -1,3 +1,4 @@
+import { todayIST } from '../../utils/bookingState.js';
 import ThemedDatePicker from '../../components/ThemedDatePicker.jsx';
 import { lazy, Suspense, useEffect, useState, useCallback } from 'react';
 import { Link } from 'react-router-dom';
@@ -15,11 +16,14 @@ import Handover from './Handover.jsx';
 import api from '../../api/api.js';
 import { useAuth } from '../../context/AuthContext.jsx';
 import { useLiveQueue } from '../../hooks/useLiveQueue.js';
+import { useCall } from '../../context/CallContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import { MotionDiv, MotionForm, cardMotion, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
+import AppInput from '../../components/AppInput.jsx';
+import PasswordInput from '../../components/PasswordInput.jsx';
 
 const OfficerQRScanner = lazy(() => import('../../components/OfficerQRScanner.jsx'));
 
@@ -57,6 +61,9 @@ function BookingRow({ booking, onRefresh, t }) {
   const [crop, setCrop] = useState(booking.crop || '');
   const [quantity, setQuantity] = useState(booking.quantity || '');
   const [busy, setBusy] = useState(false);
+  const { enabled: callsOn, startCall, activeId } = useCall();
+  // The farmer's request rings for ten minutes (the queue refreshes itself).
+  const ringing = callsOn && booking.callRequestedAt && Date.now() - new Date(booking.callRequestedAt).getTime() < 10 * 60 * 1000;
 
   async function act(fn) {
     setBusy(true);
@@ -89,7 +96,8 @@ function BookingRow({ booking, onRefresh, t }) {
           <p className="text-p2 text-muted">{booking.farmer?.name} · {booking.farmer?.mobileNumber}</p>
         </div>
         <div className="flex gap-2">
-          <StatusBadge status={booking.queueStatus} />
+          <StatusBadge status={booking.queueStatus} booking={booking} />
+          {booking.lateArrival && <span className="badge bg-danger-light text-danger">{tx('Late arrival')}</span>}
           <StatusBadge status={booking.paymentStatus} />
         </div>
       </div>
@@ -97,7 +105,10 @@ function BookingRow({ booking, onRefresh, t }) {
       <p className="mt-2 text-small text-muted">{t('officerDashboard.stageLabel')}: {t(STAGE_KEYS[booking.procurementStage] || '') || booking.procurementStage.replace(/_/g, ' ')}</p>
 
       <div className="mt-3 flex flex-wrap gap-2">
-        {booking.procurementStage === 'booked' && booking.queueStatus === 'waiting' && (
+        {ringing && ['waiting', 'processing'].includes(booking.queueStatus) && (
+          <button type="button" disabled={Boolean(activeId)} onClick={() => startCall(booking._id, `${booking.token} · ${booking.farmer?.name || ''}`)} className="btn-accent text-p2">{tx('Join call')}</button>
+        )}
+        {booking.procurementStage === 'booked' && booking.queueStatus === 'waiting' && booking.date === todayIST() && (
           <button disabled={busy} onClick={checkIn} className="btn-outline text-p2">{t('officerDashboard.action.checkIn')}</button>
         )}
 
@@ -131,11 +142,11 @@ function BookingRow({ booking, onRefresh, t }) {
         <div className="mt-3 flex flex-wrap items-end gap-2 border-t border-border pt-3">
           <div>
             <label className="field-label">{t('officerDashboard.crop')}</label>
-            <input className="field-input w-32" value={crop} onChange={(e) => setCrop(e.target.value)} />
+            <AppInput className="field-input w-32" value={crop} onChange={(e) => setCrop(e.target.value)} />
           </div>
           <div>
             <label className="field-label">{t('officerDashboard.quantity')} ({booking.unit || t('qrGatePass.unitFallback')}s)</label>
-            <input
+            <AppInput
               inputMode="numeric"
               className="field-input w-28"
               value={quantity}
@@ -304,13 +315,13 @@ function CentreSettingsPanel({ centreId, t }) {
         <div className="space-y-2">
           {crops.map((c, i) => (
             <div key={i} className="flex gap-2">
-              <input
+              <AppInput
                 className="field-input min-w-0 flex-1"
                 placeholder={t('officerDashboard.settings.cropNamePlaceholder')}
                 value={c.name}
                 onChange={(e) => updateCropRow(i, 'name', e.target.value)}
               />
-              <input
+              <AppInput
                 inputMode="numeric"
                 className="field-input w-24"
                 placeholder={t('officerDashboard.settings.maxQtyPlaceholder')}
@@ -365,9 +376,9 @@ function ChangeOfficerPasswordPanel({ centreId, t }) {
       <h2 className="text-p2 font-semibold text-muted">{t('officerDashboard.password.heading')}</h2>
       {error && <p className="text-p2 text-danger">{tx(error)}</p>}
       {success && <p className="text-p2 text-primary">{t('officerDashboard.password.updated')}</p>}
-      <input type="password" required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
-      <input type="password" required minLength={6} placeholder={t('officerDashboard.password.new')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
-      <input type="password" required placeholder={t('officerDashboard.password.confirmNew')} className="field-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+      <PasswordInput required placeholder={t('officerDashboard.password.current')} className="field-input" value={currentPassword} onChange={(e) => setCurrentPassword(e.target.value)} />
+      <PasswordInput required minLength={6} placeholder={t('officerDashboard.password.new')} className="field-input" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+      <PasswordInput required placeholder={t('officerDashboard.password.confirmNew')} className="field-input" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
       <button type="submit" disabled={saving} className="btn-outline w-full">{saving ? t('common.saving') : t('officerDashboard.password.change')}</button>
     </MotionForm>
   );

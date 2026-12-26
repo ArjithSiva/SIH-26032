@@ -130,7 +130,7 @@ export default function PanelShell({ title, subtitle, translateTitle = true, tra
         </div>
       )}
 
-      <nav aria-label={titleText} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="fixed inset-x-0 bottom-0 z-50 select-none border-t border-border bg-surface md:hidden">
+      <nav aria-label={titleText} style={{ paddingBottom: 'env(safe-area-inset-bottom)' }} className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-surface md:hidden">
         <div className="mx-auto flex h-16 max-w-lg items-stretch px-1">
           {primary.map((s) => tab(s.key, s.short || s.label, s.icon, s.key === active && !moreOpen, () => choose(s.key)))}
           {tab('more', t('panel.more'), MoreHorizontal, moreOpen || rest.some((s) => s.key === active), () => setMoreOpen((v) => !v), { 'aria-expanded': moreOpen })}

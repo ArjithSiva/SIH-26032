@@ -41,15 +41,14 @@ async function requestPayment(req, res) {
     booking.paymentRequestedAt = new Date();
     await booking.save();
 
-    const io = req.app.get('io');
-    await broadcastEvent(io, {
+    await broadcastEvent({
       recipientRole: 'admin',
       event: 'payment_request_received',
       templates: {
         push: `New payment request for token ${booking.token} (Rs. ${booking.estimatedValue ?? 'N/A'}) - awaiting your review.`,
       },
     });
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: booking.farmer,
       event: 'payment_request_sent',
       templates: {
@@ -81,8 +80,7 @@ async function processPayment(req, res) {
     booking.procurementStage = 'payment_processing';
     await booking.save();
 
-    const io = req.app.get('io');
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: booking.farmer,
       event: 'payment_request_sent',
       templates: {
@@ -90,7 +88,7 @@ async function processPayment(req, res) {
         push: `Payment request accepted for token ${booking.token} - now with the government for processing.`,
       },
     });
-    await broadcastEvent(io, {
+    await broadcastEvent({
       recipientRole: 'officer',
       centre: booking.centre,
       event: 'payment_request_sent',
@@ -124,8 +122,7 @@ async function completePayment(req, res) {
     booking.procurementStage = 'payment_completed';
     await booking.save();
 
-    const io = req.app.get('io');
-    await broadcastEvent(io, {
+    await broadcastEvent({
       farmer: booking.farmer,
       event: 'payment_completed',
       templates: {
@@ -133,7 +130,7 @@ async function completePayment(req, res) {
         whatsapp: `Your payment of Rs. ${booking.paidAmount} for token ${booking.token} has been processed and received in your bank account.`,
       },
     });
-    await broadcastEvent(io, {
+    await broadcastEvent({
       recipientRole: 'officer',
       centre: booking.centre,
       event: 'payment_completed',
