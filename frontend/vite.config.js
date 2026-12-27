@@ -73,7 +73,7 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,woff2}'],
         globIgnores: ['**/AdminAnalytics-*.js', '**/OfficerQRScanner-*.js', '**/locale-*.js', '**/livekit-client*.js'],
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//],
+        navigateFallbackDenylist: [/^\/api\//, /^\/uploads\//, /^\/\.well-known\//],
         runtimeCaching: [
           // Cache lazy-loaded non-English locale chunks offline after first selection.
           {

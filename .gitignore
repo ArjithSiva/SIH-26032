@@ -9,6 +9,14 @@ dist/
 backend/.env
 frontend/.env
 
+# Android signing keystores & Bubblewrap build output - never commit these
+*.jks
+*.keystore
+*.p12
+android-twa/app/build/
+android-twa/.gradle/
+android-twa/keystore.properties
+
 # Uploaded files (complaint photos) created at runtime
 backend/uploads/
 backend/credentials-export/

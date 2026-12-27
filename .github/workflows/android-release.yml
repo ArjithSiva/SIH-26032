@@ -1,0 +1,208 @@
+name: Android TWA Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name for manual test build (e.g. 1.0.0-rc1)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      TWA_DIR: android-twa
+      KEYSTORE_PATH: android-twa/harvq-release.jks
+      KEY_ALIAS: harvq
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Verify Android SDK
+        shell: bash
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "Resolved ANDROID_HOME: $SDK_DIR"
+          test -d "$SDK_DIR" || { echo "::error::Android SDK directory not found at $SDK_DIR"; exit 1; }
+          ls -la "$SDK_DIR/build-tools" || true
+          which sdkmanager || ls -la "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" || true
+
+      - name: Install Bubblewrap CLI
+        run: npm install -g @bubblewrap/cli
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version_name }}" ]]; then
+            VERSION="${{ inputs.version_name }}"
+          else
+            VERSION="$(node -p "require('./${TWA_DIR}/twa-manifest.json').appVersionName")"
+          fi
+          # Compute a strictly increasing versionCode from run_number (always >= 1).
+          # If tag is semver X.Y.Z, use X*10000 + Y*100 + Z; otherwise fall back to run_number.
+          if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            MAJOR="${BASH_REMATCH[1]}"
+            MINOR="${BASH_REMATCH[2]}"
+            PATCH="${BASH_REMATCH[3]}"
+            VERSION_CODE=$(( MAJOR * 10000 + MINOR * 100 + PATCH ))
+          else
+            VERSION_CODE="${GITHUB_RUN_NUMBER}"
+          fi
+          if [ "$VERSION_CODE" -lt 1 ]; then
+            VERSION_CODE=1
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Building HarvQ v${VERSION} (versionCode ${VERSION_CODE})"
+
+      - name: Decode release signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing repository secret ANDROID_KEYSTORE_BASE64. See docs/ANDROID_RELEASE.md."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH" || { echo "::error::Decoded keystore is empty."; exit 1; }
+
+      - name: Verify keystore SHA-256 against assetlinks.json
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$BUBBLEWRAP_KEYSTORE_PASSWORD" ]; then
+            echo "::error::Missing repository secret ANDROID_KEYSTORE_PASSWORD. See docs/ANDROID_RELEASE.md."
+            exit 1
+          fi
+          KEYSTORE_SHA256="$(keytool -list -v -keystore "$KEYSTORE_PATH" -alias "$KEY_ALIAS" -storepass "$BUBBLEWRAP_KEYSTORE_PASSWORD" \
+            | awk '/SHA256:/ {print toupper($2); exit}')"
+          if [ -z "$KEYSTORE_SHA256" ]; then
+            echo "::error::Could not extract SHA-256 fingerprint for alias '${KEY_ALIAS}' from keystore."
+            exit 1
+          fi
+          echo "Keystore SHA-256: $KEYSTORE_SHA256"
+          ASSETLINKS_PATH="frontend/public/.well-known/assetlinks.json"
+          if grep -q "REPLACE_WITH_RELEASE_SHA256_FINGERPRINT" "$ASSETLINKS_PATH"; then
+            echo "::warning::${ASSETLINKS_PATH} still contains REPLACE_WITH_RELEASE_SHA256_FINGERPRINT. Android will show Chrome's URL bar until you replace it with ${KEYSTORE_SHA256} and redeploy frontend."
+          elif ! grep -qiF "$KEYSTORE_SHA256" "$ASSETLINKS_PATH"; then
+            echo "::warning::Keystore SHA-256 (${KEYSTORE_SHA256}) does not match ${ASSETLINKS_PATH}. Update assetlinks.json and redeploy frontend so the app opens fullscreen without the browser bar."
+          else
+            echo "Verified: assetlinks.json matches keystore SHA-256."
+          fi
+
+      - name: Configure Bubblewrap SDK paths & manifest version
+        shell: bash
+        run: |
+          mkdir -p "$HOME/.bubblewrap"
+          cat > "$HOME/.bubblewrap/config.json" <<EOF
+          {
+            "jdkPath": "${JAVA_HOME}",
+            "androidSdkPath": "${ANDROID_HOME}"
+          }
+          EOF
+          node -e "
+            const fs = require('fs');
+            const p = '${TWA_DIR}/twa-manifest.json';
+            const m = JSON.parse(fs.readFileSync(p, 'utf8'));
+            m.appVersionName = '${{ steps.version.outputs.version }}';
+            m.appVersionCode = Number('${{ steps.version.outputs.version_code }}');
+            m.appVersion = m.appVersionName;
+            fs.writeFileSync(p, JSON.stringify(m, null, 2) + '\n');
+          "
+
+      - name: Generate Android project & build signed APK
+        working-directory: android-twa
+        env:
+          BUBBLEWRAP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BUBBLEWRAP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        shell: bash
+        run: |
+          if [ -z "$BUBBLEWRAP_KEY_PASSWORD" ]; then
+            echo "::error::Missing repository secret ANDROID_KEY_PASSWORD. See docs/ANDROID_RELEASE.md."
+            exit 1
+          fi
+          bubblewrap update --skipVersionUpgrade
+          bubblewrap build --skipPwaValidation
+          ls -la
+          APK_SOURCE=""
+          if [ -f "app-release-signed.apk" ]; then
+            APK_SOURCE="app-release-signed.apk"
+          elif [ -f "app/build/outputs/apk/release/app-release.apk" ]; then
+            APK_SOURCE="app/build/outputs/apk/release/app-release.apk"
+          fi
+          if [ -z "$APK_SOURCE" ]; then
+            echo "::error::Signed release APK was not generated."
+            exit 1
+          fi
+          VERSION="${{ steps.version.outputs.version }}"
+          cp "$APK_SOURCE" "../HarvQ-${VERSION}.apk"
+          cp "$APK_SOURCE" "../HarvQ-latest.apk"
+          cd ..
+          sha256sum "HarvQ-${VERSION}.apk" > "HarvQ-${VERSION}.apk.sha256"
+          cat "HarvQ-${VERSION}.apk.sha256"
+
+      - name: Remove decoded keystore from runner
+        if: always()
+        shell: bash
+        run: rm -f "$KEYSTORE_PATH"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: HarvQ-${{ steps.version.outputs.version }}-apk
+          path: |
+            HarvQ-${{ steps.version.outputs.version }}.apk
+            HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            HarvQ-latest.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v3
+        with:
+          files: |
+            HarvQ-${{ steps.version.outputs.version }}.apk
+            HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            HarvQ-latest.apk
+          body: |
+            ## HarvQ Android App (v${{ steps.version.outputs.version }})
+
+            Installable Android Trusted Web Activity (TWA) wrapping **https://harvq.vercel.app**.
+
+            ### How to Install on Android
+            1. Download **`HarvQ-${{ steps.version.outputs.version }}.apk`** below onto your Android phone (Android 5.0+).
+            2. Tap the downloaded APK file to open it.
+            3. If prompted, allow installation from your browser or file manager (**Settings → Install unknown apps**).
+            4. Tap **Install**, then open **HarvQ** from your home screen.
+
+            ### Integrity Verification
+            Compare the APK checksum against `HarvQ-${{ steps.version.outputs.version }}.apk.sha256`:
+            ```bash
+            sha256sum -c HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            ```

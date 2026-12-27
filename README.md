@@ -57,6 +57,20 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 - **Interactive Statewide DPC Map (`/centres/map`):** Leaflet + OpenStreetMap Canvas layer plotting all 873 centres with District/Crop filters.
 - **Public Yard Live Token TV / Kiosk (`/kiosk/:centreCode`):** Non-PII ETag-polled display showing **Now Serving** and **Next Up** with fullscreen toggle.
 
+## Download Android App (APK)
+
+Install **HarvQ** directly on Android (Android 5.0+) from the latest GitHub Release:
+
+- **[Direct download: HarvQ-latest.apk](https://github.com/ArjithSiva/SIH-26032/releases/latest/download/HarvQ-latest.apk)** (permanent link)
+- **[All releases & checksums](https://github.com/ArjithSiva/SIH-26032/releases/latest)**
+
+### Install steps
+1. Open the link above on your Android phone and download `HarvQ-<version>.apk`.
+2. Tap the downloaded file and allow installation from your browser/file manager if prompted (**Settings → Install unknown apps**).
+3. Tap **Install** and launch **HarvQ** from your home screen.
+
+Maintainers: see [`docs/ANDROID_RELEASE.md`](./docs/ANDROID_RELEASE.md) to generate the signing keystore, update `assetlinks.json`, and publish a new release tag.
+
 ## Project Structure
 ```text
 SIH-26032-main/
