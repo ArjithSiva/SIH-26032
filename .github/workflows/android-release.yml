@@ -44,9 +44,42 @@ jobs:
           echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
           echo "Resolved ANDROID_HOME: $SDK_DIR"
+          echo "Resolved JAVA_HOME: $JAVA_HOME"
           test -d "$SDK_DIR" || { echo "::error::Android SDK directory not found at $SDK_DIR"; exit 1; }
+          ls -la "$SDK_DIR"
+          ls -la "$SDK_DIR/cmdline-tools" || true
           ls -la "$SDK_DIR/build-tools" || true
-          which sdkmanager || ls -la "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" || true
+          ls -la "$SDK_DIR/platforms" || true
+
+          # Bubblewrap's AndroidSdkTools.validatePath() requires either $SDK_DIR/tools
+          # or $SDK_DIR/bin to exist (and installBuildTools() looks for sdkmanager there).
+          # ubuntu-latest keeps sdkmanager under cmdline-tools/latest/bin.
+          CMDLINE_BIN=""
+          if [ -x "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" ]; then
+            CMDLINE_BIN="$SDK_DIR/cmdline-tools/latest/bin"
+          elif [ -d "$SDK_DIR/cmdline-tools" ]; then
+            FIRST_VER="$(find "$SDK_DIR/cmdline-tools" -maxdepth 2 -name sdkmanager -type f 2>/dev/null | head -n 1)"
+            if [ -n "$FIRST_VER" ]; then
+              CMDLINE_BIN="$(dirname "$FIRST_VER")"
+            fi
+          fi
+          if [ -z "$CMDLINE_BIN" ]; then
+            echo "::error::Could not find sdkmanager under $SDK_DIR/cmdline-tools"
+            exit 1
+          fi
+          if [ ! -e "$SDK_DIR/bin" ]; then
+            ln -s "$CMDLINE_BIN" "$SDK_DIR/bin"
+            echo "Symlinked $SDK_DIR/bin -> $CMDLINE_BIN for Bubblewrap validation"
+          fi
+          ls -la "$SDK_DIR/bin/sdkmanager"
+
+          # Accept licenses and ensure the build-tools version Bubblewrap expects is installed.
+          yes | "$SDK_DIR/bin/sdkmanager" --sdk_root="$SDK_DIR" --licenses > /dev/null || true
+          if [ ! -d "$SDK_DIR/build-tools/36.1.0" ]; then
+            echo "Installing build-tools;36.1.0..."
+            "$SDK_DIR/bin/sdkmanager" --sdk_root="$SDK_DIR" "build-tools;36.1.0"
+          fi
+          ls -la "$SDK_DIR/build-tools"
 
       - name: Install Bubblewrap CLI
         run: npm install -g @bubblewrap/cli
@@ -119,13 +152,19 @@ jobs:
       - name: Configure Bubblewrap SDK paths & manifest version
         shell: bash
         run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          test -d "$JAVA_HOME" || { echo "::error::JAVA_HOME is not a valid directory: $JAVA_HOME"; exit 1; }
+          test -d "$SDK_DIR" || { echo "::error::androidSdkPath is not a valid directory: $SDK_DIR"; exit 1; }
+          test -d "$SDK_DIR/bin" || test -d "$SDK_DIR/tools" || { echo "::error::androidSdkPath missing bin/ and tools/ directories: $SDK_DIR"; exit 1; }
           mkdir -p "$HOME/.bubblewrap"
           cat > "$HOME/.bubblewrap/config.json" <<EOF
           {
             "jdkPath": "${JAVA_HOME}",
-            "androidSdkPath": "${ANDROID_HOME}"
+            "androidSdkPath": "${SDK_DIR}"
           }
           EOF
+          echo "Generated ~/.bubblewrap/config.json:"
+          cat "$HOME/.bubblewrap/config.json"
           node -e "
             const fs = require('fs');
             const p = '${TWA_DIR}/twa-manifest.json';

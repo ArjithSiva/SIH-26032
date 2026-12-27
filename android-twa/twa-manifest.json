@@ -53,5 +53,5 @@
   "isChromeOSOnly": false,
   "isMetaQuest": false,
   "orientation": "default",
-  "minSdkVersion": 21
+  "minSdkVersion": 24
 }
