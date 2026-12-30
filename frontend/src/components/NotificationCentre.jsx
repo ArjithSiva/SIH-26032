@@ -4,6 +4,8 @@ import api from '../api/api.js';
 import { useLiveNotifications } from '../hooks/useLiveNotifications.js';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { tx } from '../i18n/runtime.js';
+import { buildNoticeSpeech } from '../utils/speechText.js';
+import SpeakButton from './SpeakButton.jsx';
 
 const DISMISSED_IDS_KEY = 'harvq-notif-centre-dismissed-ids';
 
@@ -26,6 +28,7 @@ export default function NotificationCentre({
   titleKey = 'notificationCentre.title',
   emptyKey = 'notificationCentre.empty',
   closeButton = null,
+  showSpeak = false,
 }) {
   const { t } = useLanguage();
   const { notifications, setNotifications } = useLiveNotifications({
@@ -134,7 +137,15 @@ export default function NotificationCentre({
                   <X className="h-3.5 w-3.5" aria-hidden="true" />
                 </button>
               </div>
-              <p className="text-p2 text-ink">{n.message}</p>
+              <p className="break-words text-p2 text-ink">{n.message}</p>
+              {showSpeak && (
+                <SpeakButton
+                  ownerId={`notif-${n._id}`}
+                  text={buildNoticeSpeech({ message: n.message })}
+                  compact
+                  className="mt-2"
+                />
+              )}
             </div>
           ))}
         </div>

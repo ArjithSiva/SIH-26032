@@ -5,8 +5,10 @@ import { useAuth } from '../../context/AuthContext.jsx';
 import { useLanguage } from '../../context/LanguageContext.jsx';
 import BookTabs from '../../components/BookTabs.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
+import SpeakButton from '../../components/SpeakButton.jsx';
 import { SkeletonGrid, SkeletonCard } from '../../components/Skeleton.jsx';
 import { CountUp } from '../../components/reactbits/index.js';
+import { buildBookingSpeech } from '../../utils/speechText.js';
 import { tx } from '../../i18n/runtime.js';
 
 const ACTIVE_STATUSES = ['waiting', 'processing'];
@@ -111,16 +113,16 @@ export default function MyBookings() {
 }
 
 function BookingCard({ booking: b }) {
-  useLanguage();
+  const { lang } = useLanguage();
   return (
     <Link
       to={`/farmer/track/${b.token}`}
-      className="card card-hover block"
+      className="card card-hover block min-w-0"
     >
-      <div className="flex items-start justify-between gap-3">
-        <div className="min-w-0">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-mono text-p2-strong text-primary">{b.token}</p>
-          <p className="mt-1 text-p2 font-semibold text-ink">{tx(b.centre?.name) || tx("TNCSC DPC")}</p>
+          <p className="mt-1 break-words text-p2 font-semibold text-ink">{tx(b.centre?.name) || tx("TNCSC DPC")}</p>
           <p className="mt-0.5 font-mono text-small text-muted">
             {b.date} · {b.startTime}–{b.endTime}
           </p>
@@ -136,6 +138,14 @@ function BookingCard({ booking: b }) {
           <StatusBadge status={b.queueStatus} booking={b} />
           <StatusBadge status={b.paymentStatus} />
         </div>
+      </div>
+      <div className="mt-3 flex min-w-0 justify-end border-t border-border pt-2.5">
+        <SpeakButton
+          ownerId={`booking-${b._id}`}
+          text={buildBookingSpeech(b, { lang, tr: tx })}
+          compact
+          preventLink
+        />
       </div>
     </Link>
   );

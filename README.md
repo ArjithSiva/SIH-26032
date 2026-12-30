@@ -4,6 +4,12 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
+## Latest update (2026-12-30 — Farmer Read-Aloud)
+- Inline **Listen / Stop / Repeat** speaker controls (`SpeakButton.jsx`) added on farmer screens only: announcements, notifications (in Home and `NotificationBell`), active gate pass card on Home, booking cards in My Bookings, QR Gate Pass (replacing the old English-only readout), and live queue status on Track Booking.
+- Uses the user's chosen app language via existing Bhashini TTS (`POST /api/voice/tts`) with **client-side caching** (in-memory + bounded IndexedDB, 24h TTL — no WAV audio in Redis), browser `speechSynthesis` fallback, and a plain message if voice playback is unavailable.
+- Client and server PII sanitization strips Aadhaar (12-digit / masked), bank account/IFSC, and Patta/Chitta/land details (English + Tamil labels) before TTS while preserving booking tokens, dates, times, and queue numbers. The Speak button hides completely if no safe text remains.
+- Verified: backend tests **43/43**, frontend tests **27/27** (new `backend/tests/voice.test.js` & `frontend/tests/readAloud.test.js`), frontend production build passing (PWA precache 75 entries), and `android-twa/twa-manifest.json` checked (no extra permissions or APK rebuild needed).
+
 ## Latest update (2026-12-26)
 - **Security fixes (deploy soon):** a crafted farmer-lookup URL could return another farmer's sign-in token; officers could read and edit any farmer; some notification, translation and speech routes were too open; OTP codes are now shown only for listed demo numbers.
 - **Voice call** between a farmer and the centre (LiveKit): "Call centre" on the token page, "Join call" on the officer's queue card.

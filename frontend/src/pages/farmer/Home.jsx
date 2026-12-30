@@ -7,8 +7,10 @@ import { useLanguage } from '../../context/LanguageContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import AnnouncementBanner from '../../components/AnnouncementBanner.jsx';
 import NotificationCentre from '../../components/NotificationCentre.jsx';
+import SpeakButton from '../../components/SpeakButton.jsx';
 import { SkeletonGrid, SkeletonCard } from '../../components/Skeleton.jsx';
 import { AnimatedContent, CountUp } from '../../components/reactbits/index.js';
+import { buildBookingSpeech } from '../../utils/speechText.js';
 import { tx } from '../../i18n/runtime.js';
 
 const ACTIVE_STATUSES = ['waiting', 'processing'];
@@ -84,7 +86,7 @@ const PHONE_ACTIONS = [
 
 export default function FarmerHome() {
   const { session } = useAuth();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const appMode = useAppMode();
   const [bookings, setBookings] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -137,13 +139,21 @@ export default function FarmerHome() {
             <AnimatedContent>
               <div className="overflow-hidden rounded-lg border border-border-strong bg-surface shadow-card">
                 <div className="flex flex-wrap items-center justify-between gap-2 bg-primary px-5 py-3 text-white">
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-[11px] font-bold uppercase tracking-wider text-accent-light">
                       {t('farmerHome.activePass')}
                     </p>
-                    <p className="text-p2-strong text-white">{tx(nextBooking.centre?.name) || tx("TNCSC DPC")}</p>
+                    <p className="break-words text-p2-strong text-white">{tx(nextBooking.centre?.name) || tx("TNCSC DPC")}</p>
                   </div>
-                  <StatusBadge status={nextBooking.queueStatus} booking={nextBooking} />
+                  <div className="flex min-w-0 flex-wrap items-center gap-2">
+                    <SpeakButton
+                      ownerId={`home-pass-${nextBooking._id}`}
+                      text={buildBookingSpeech(nextBooking, { lang, tr: tx })}
+                      variant="onPrimary"
+                      compact
+                    />
+                    <StatusBadge status={nextBooking.queueStatus} booking={nextBooking} />
+                  </div>
                 </div>
                 <div className="p-5">
                   <div className="break-all rounded border border-border-strong bg-paper px-3 py-2.5 text-center font-mono text-[14px] font-semibold text-primary sm:break-normal sm:px-3.5 sm:text-[17px]">
@@ -386,6 +396,7 @@ export default function FarmerHome() {
           <NotificationCentre
             fetchUrl={`/notifications/farmer/${farmerId}`}
             clearUrl={`/notifications/farmer/${farmerId}`}
+            showSpeak
           />
         </div>
       </div>

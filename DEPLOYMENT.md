@@ -1,5 +1,12 @@
 # Deployment Guide — HarvQ Procurement Queue System
 
+## Deploying the 2026-12-30 update (Farmer Read-Aloud)
+No new environment variables, no database migration, and **no Bubblewrap APK rebuild** are needed (TWA `com.harvq.tndpc` loads `https://harvq.vercel.app` directly via Custom Tabs with no extra permissions required).
+- Ensure `BHASHINI_USER_ID` and `BHASHINI_API_KEY` remain set on the backend project for server-side Tamil/regional TTS; otherwise clients automatically fall back to browser `speechSynthesis` (and show a plain message if unavailable).
+- TTS audio caching is **client-side only** (in-memory + bounded IndexedDB, 24h TTL); Upstash Redis is not used for WAV audio storage.
+- Pre-deploy verification complete: backend `npm test` (43/43), frontend `npm test` (27/27), frontend `npm run build` (PWA precache 75 entries, 2355.52 KiB).
+- Redeploy both `backend/` and `frontend/`. On Android/PWA, pull to refresh once to load the updated bundle.
+
 ## Deploying the 2026-12-26 update
 1. **Set `DEMO_OTP_NUMBERS` in the backend project first** (e.g. your two demo mobiles, comma-separated). Without it nobody can get an OTP, so farmers cannot sign in or register, and the IVR simulator cannot look anyone up.
 2. Voice calls: add `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET` to the backend project.

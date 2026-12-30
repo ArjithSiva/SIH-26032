@@ -1,6 +1,7 @@
 const axios = require('axios');
 const { cacheGet, cacheSet } = require('./redisService');
 const { noteError, noteOk } = require('../utils/serviceStatus');
+const { sanitizeForSpeech, hasSpeakableText, MAX_TTS_CHARS } = require('../utils/speechSanitizer');
 
 const ULCA_CONFIG_URL = 'https://meity-auth.ulcacontrib.org/ulca/apis/v0/model/getModelsPipeline';
 const DHRUVA_COMPUTE_URL = 'https://dhruva-api.bhashini.gov.in/services/inference/pipeline';
@@ -120,11 +121,16 @@ async function translate(text, targetLang, sourceLang = 'en') {
 
 /**
  * Text-to-Speech returning base64 audio (WAV) for Gate Pass readouts & AI replies.
+ * Sanitizes PII before calling Bhashini. Raw WAV audio is cached client-side only
+ * (never stored in Upstash Redis).
  */
 async function textToSpeech(text, lang = 'ta', gender = 'female') {
-  const cleanText = String(text || '').trim().slice(0, 600);
+  const cleanText = sanitizeForSpeech(String(text || '').trim()).slice(0, MAX_TTS_CHARS);
   const iso = ISO_LANG[lang];
-  if (!isBhashiniConfigured() || !cleanText || !iso) return { audioBase64: null, mimeType: 'audio/wav', provider: 'unconfigured' };
+  if (!cleanText || !hasSpeakableText(cleanText)) {
+    return { audioBase64: null, mimeType: 'audio/wav', provider: 'blocked' };
+  }
+  if (!isBhashiniConfigured() || !iso) return { audioBase64: null, mimeType: 'audio/wav', provider: 'unconfigured' };
 
   try {
     const pipeline = await getPipelineConfig();

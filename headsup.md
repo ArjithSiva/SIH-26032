@@ -38,6 +38,15 @@ backend-pink-delta-50.vercel.app. Atlas database `harvq`.
 - Voice call: button plus bottom bar; audio only; officer can join for 10 minutes after the farmer calls.
 - Turn alert when 2 or fewer checked-in farmers are ahead in the slot.
 
+## Read-aloud decisions (locked 2026-12-30)
+- Design: **Option A** — small inline speaker button beside each notice, booking card, gate pass, and queue status (parchment, paddy green, turmeric; uniform `1px border-border-strong`; CSS-only motion respecting `reduceMotion`; no emojis, dots, edge strips, or native selects; text always visible).
+- Scope: **Farmer screens only** for now. `NotificationCentre` will be gated via a `showSpeak` prop enabled only on farmer views.
+- PII safety: Auto-strip 12-digit numbers (Aadhaar), bank account / IFSC patterns, and Patta/Chitta/land details on **both client and server** before TTS. Never strip booking tokens (e.g. `TNJ-014-20260908-PADDY-S3-Q05`), dates, times, or queue numbers. Hide/disable Speak if no safe text remains.
+- Audio caching: **Client-side only** (in-memory `Map` + bounded IndexedDB store, 24h TTL, capped entry count) for repeated standard phrases. Do **not** store raw WAV base64 audio in Upstash Redis.
+- Explicit language priority: Always pass the user's chosen app language to `readAloud.js` instead of relying only on `langDetect.js`; format token IDs and numbers cleanly in `speechText.js` for clear Tamil TTS pronunciation.
+- Single active playback: Shared playback state/controller so tapping Listen on a new card automatically stops the currently playing card and resets its button state.
+- Fallback chain: Bhashini server TTS (cached or live) -> browser `speechSynthesis` (with chosen language locale) -> plain message, keeping text visible.
+
 ## Open items
 - Not tested: real Atlas database, real phone, real LiveKit audio, real push delivery, real email.
 - `test:db` (slot and storage concurrency, indexes) runs only in CI; it has not been run yet.
@@ -47,7 +56,7 @@ backend-pink-delta-50.vercel.app. Atlas database `harvq`.
 - Complaint and lease files are public Cloudinary links.
 
 ## File list (new or central)
-- frontend/src/components/{AppInput,PasswordInput,NotificationBell}.jsx, utils/bookingState.js
+- frontend/src/components/{AppInput,PasswordInput,NotificationBell,SpeakButton}.jsx, utils/bookingState.js
 - backend/services/{missedBookings,turnAlerts,pushService,callService}.js
 - backend/routes/{push,call}Routes.js, middleware/farmerAccess.js, utils/demoAccess.js
 - frontend/src/context/CallContext.jsx, utils/push.js, .github/workflows/reminders.yml
@@ -58,10 +67,14 @@ backend-pink-delta-50.vercel.app. Atlas database `harvq`.
 - backend/utils/{capacity,audit,csv,istTime,serviceStatus}.js
 - frontend/src/i18n/runtime.js, context/LanguageContext.jsx
 - frontend/src/components/{Navbar,UtilityBar,BookTabs,MapSheet,AiReply,RichText}.jsx, components/panel/
-- frontend/src/pages/admin/, pages/officer/, utils/readAloud.js, public/sw-force-reload.js
+- frontend/src/pages/admin/, pages/officer/, utils/{readAloud,speechText,speechCache}.js, public/sw-force-reload.js
+- backend/utils/speechSanitizer.js, backend/tests/voice.test.js, frontend/tests/readAloud.test.js
 - Logo: frontend/src/assets/harvq-logo.svg, public/favicon.svg and app icons
 
 ## Change log
+- 2026-12-30 (Phase 4, read-aloud verification): Added `frontend/tests/readAloud.test.js` and `backend/tests/voice.test.js`; fixed Tamil Unicode label boundary & standalone `Account:` matching in both client and server PII sanitizers. Results: backend `npm test` 43/43, frontend `npm test` 27/27, `frontend` `npm run build` green (6.03s, PWA precache 75 entries). Checked `android-twa/twa-manifest.json` (`com.harvq.tndpc`, `customtabs`, `minSdkVersion: 24`, no extra permissions or rebuild needed).
+- 2026-12-30 (Phase 3, read-aloud UI): Added `SpeakButton.jsx` (Option A, hides when unsafe/empty, unmount stop cleanup, CSS-only motion respecting `reduceMotion`, wraps cleanly at 375px). Wired into `AnnouncementBanner` (farmer audience only), `NotificationCentre` (`showSpeak` prop enabled only on farmer `Home` and `NotificationBell` for farmer role), `QRGatePass` (removed legacy English-only `/voice/tts` handler), `Home` active pass card, `Dashboard` booking cards (`preventLink`), and `TrackBooking` live queue status.
+- 2026-12-30 (Phase 1 & 2, read-aloud): Locked Option A (farmer screens only, `showSpeak` prop), client-only TTS caching (in-memory + bounded IndexedDB, 24h TTL), client+server PII sanitizer (protects booking tokens/dates/times/queue numbers), explicit app language priority, token formatting for Tamil TTS, shared single-active playback controller, and backend `/api/voice/tts` length/PII hardening. No UI components added yet (awaiting Phase 3 approval).
 - 2026-12-26: browser checks in e2e/ (CI "browser" job); security fixes; voice call; web push and turn alert; 15-minute reminder job; tested AI
   defaults; password keyboard; offline pass numbers; dependency upgrades; removed design-previews,
   CHANGES.md, LOCAL_DEMO.md; tests in backend/tests/security.test.js and tests/integration/.

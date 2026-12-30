@@ -18,9 +18,11 @@ import { usePWA } from '../../context/PWAContext.jsx';
 import StatusBadge from '../../components/StatusBadge.jsx';
 import QRGatePass from '../../components/QRGatePass.jsx';
 import MapButton from '../../components/MapButton.jsx';
+import SpeakButton from '../../components/SpeakButton.jsx';
 import { SkeletonCard } from '../../components/Skeleton.jsx';
 import { useCall } from '../../context/CallContext.jsx';
 import { loadOfflineGatePass } from '../../utils/offlineCache.js';
+import { buildQueueSpeech } from '../../utils/speechText.js';
 import { MotionDiv, sectionMotion } from '../../components/motion.js';
 import { tx } from '../../i18n/runtime.js';
 
@@ -56,7 +58,7 @@ const STAGE_ICONS = {
 
 export default function TrackBooking() {
   const { token } = useParams();
-  const { t } = useLanguage();
+  const { t, lang } = useLanguage();
   const { online } = usePWA();
   const { enabled: callsOn, startCall, activeId } = useCall();
   const [data, setData] = useState(null);
@@ -222,7 +224,17 @@ export default function TrackBooking() {
 
           {/* Live Queue Position Spotlight */}
           {booking.queueStatus === 'waiting' && !data.offlineSnapshot && (
-            <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-3" aria-live="polite">
+            <div className="mt-5 space-y-3" aria-live="polite">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-muted">{tx("Live Queue Status")}</p>
+                <SpeakButton
+                  ownerId={`queue-${booking._id || booking.token}`}
+                  text={buildQueueSpeech(booking, queue, { lang, tr: tx })}
+                  label={tx('Listen')}
+                  compact
+                />
+              </div>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
               <div className="rounded-lg border border-border bg-primary-light/70 p-4">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-primary">{tx("Farmers Ahead")}</p>
                 <p className="mt-1 font-mono text-[28px] font-bold leading-none text-primary">
@@ -245,6 +257,7 @@ export default function TrackBooking() {
                   {queue.currentlyProcessing || tx("Starting soon")}
                 </p>
                 <p className="mt-1 text-small text-muted">{tx("Auto-refreshes every 10s")}</p>
+              </div>
               </div>
             </div>
           )}

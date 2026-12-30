@@ -38,10 +38,10 @@ export default function NotificationBell({ triggerClassName }) {
   const { session } = useAuth();
   const url = inboxUrl(session);
   if (!url) return null;
-  return <Bellbox key={url} url={url} triggerClassName={triggerClassName} />;
+  return <Bellbox key={url} url={url} triggerClassName={triggerClassName} showSpeak={session?.role === 'farmer'} />;
 }
 
-function Bellbox({ url, triggerClassName }) {
+function Bellbox({ url, triggerClassName, showSpeak = false }) {
   const { t } = useLanguage();
   const { pathname } = useLocation();
   const { notifications } = useLiveNotifications({ intervalMs: 15000 });
@@ -118,6 +118,7 @@ function Bellbox({ url, triggerClassName }) {
                 <NotificationCentre
                   fetchUrl={url}
                   clearUrl={url}
+                  showSpeak={showSpeak}
                   closeButton={
                     <button ref={closeRef} type="button" onClick={() => setOpen(false)} aria-label={t('panel.close')} className="grid h-10 w-10 place-items-center rounded hover:bg-surface-alt">
                       <X className="h-5 w-5" aria-hidden="true" />

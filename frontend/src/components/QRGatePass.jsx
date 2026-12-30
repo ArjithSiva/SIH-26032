@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import QRCode from 'qrcode';
-import { Printer, Share2, Volume2 } from 'lucide-react';
-import api from '../api/api.js';
+import { Printer, Share2 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext.jsx';
 import { saveOfflineGatePass, loadOfflineGatePass } from '../utils/offlineCache.js';
+import { buildGatePassSpeech } from '../utils/speechText.js';
+import SpeakButton from './SpeakButton.jsx';
 import { MotionDiv } from './motion.js';
 import { tx } from '../i18n/runtime.js';
 
@@ -18,33 +19,11 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
   const { t, lang } = useLanguage();
   const [qrDataUrl, setQrDataUrl] = useState(null);
   const [usingCachedQr, setUsingCachedQr] = useState(false);
-  const [speaking, setSpeaking] = useState(false);
 
-  async function handleListen() {
-    if (speaking) return;
-    setSpeaking(true);
-    const readout = `Gate pass token ${booking.token}. Centre ${booking.centre?.name || 'DPC'}. Date ${booking.date}, slot ${booking.startTime} to ${booking.endTime}. Crop ${booking.crop || ''}, ${booking.plannedQuantity || ''} ${booking.unit || 'bags'}.`;
-    try {
-      const { data } = await api.post('/voice/tts', { text: readout, lang });
-      if (data?.audioBase64) {
-        const audio = new Audio(`data:${data.mimeType || 'audio/wav'};base64,${data.audioBase64}`);
-        audio.onended = () => setSpeaking(false);
-        audio.onerror = () => setSpeaking(false);
-        await audio.play();
-        return;
-      }
-    } catch {
-      // Fall back to browser speechSynthesis below.
-    }
-    if (typeof window !== 'undefined' && window.speechSynthesis) {
-      const utter = new SpeechSynthesisUtterance(readout);
-      utter.onend = () => setSpeaking(false);
-      utter.onerror = () => setSpeaking(false);
-      window.speechSynthesis.speak(utter);
-    } else {
-      setSpeaking(false);
-    }
-  }
+  const readoutText = useMemo(
+    () => buildGatePassSpeech(booking, { lang, tr: tx }),
+    [booking, lang]
+  );
 
   useEffect(() => {
     const url = `${window.location.origin}/farmer/track/${booking.token}`;
@@ -99,17 +78,14 @@ export default function QRGatePass({ booking, offlineSnapshot = false }) {
           </div>
           <p className="text-[11px] text-white/80">{tx("HarvQ · TNCSC Direct Procurement Centre")}</p>
         </div>
-        <div className="flex shrink-0 flex-wrap items-center gap-2 print:hidden">
-          <button
-            type="button"
-            onClick={handleListen}
-            disabled={speaking}
-            className="btn inline-flex items-center gap-1.5 border border-white/50 bg-white/10 px-3 py-1.5 text-small text-white hover:bg-white/20"
-            aria-label={tx("Listen to gate pass")}
-          >
-            <Volume2 className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{speaking ? tx("Playing...") : tx("Listen")}</span>
-          </button>
+        <div className="flex min-w-0 flex-wrap items-center gap-2 print:hidden">
+          <SpeakButton
+            ownerId={`gate-pass-${booking.token}`}
+            text={readoutText}
+            label={tx('Listen')}
+            variant="onPrimary"
+            compact
+          />
           <a
             href={whatsappUrl}
             target="_blank"
