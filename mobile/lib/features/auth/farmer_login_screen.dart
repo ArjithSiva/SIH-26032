@@ -248,6 +248,15 @@ class _FarmerLoginScreenState extends ConsumerState<FarmerLoginScreen> {
                         loading: _loading,
                         onPressed: _otpSent ? _verifyOtp : _requestOtp,
                       ),
+                      if (!_otpSent) ...[
+                        const SizedBox(height: 10),
+                        HarvqButton(
+                          label: i18n.tx('New farmer? Register'),
+                          icon: LucideIcons.userPlus,
+                          variant: HarvqButtonVariant.outline,
+                          onPressed: () => context.push('/farmer/register'),
+                        ),
+                      ],
                       if (_otpSent) ...[
                         const SizedBox(height: 10),
                         HarvqButton(

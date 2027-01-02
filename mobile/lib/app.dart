@@ -8,12 +8,15 @@ import 'core/config/app_config.dart';
 import 'core/theme/harvq_theme.dart';
 import 'features/auth/change_password_screen.dart';
 import 'features/auth/farmer_login_screen.dart';
+import 'features/auth/farmer_register_screen.dart';
 import 'features/auth/officer_login_screen.dart';
 import 'features/auth/staff_login_screen.dart';
 import 'features/farmer/farmer_shell.dart';
 import 'features/farmer/farmer_settings_screen.dart';
 import 'features/farmer/payment_status_screen.dart';
+import 'features/farmer/report_complaint_screen.dart';
 import 'features/farmer/track_booking_screen.dart';
+import 'features/public/centre_map_screen.dart';
 import 'features/shell/role_placeholder_screen.dart';
 
 Page<void> _fastTransition(GoRouterState state, Widget child) {
@@ -56,6 +59,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       final session = auth.session;
 
       final isAuthRoute = loc == '/farmer/login' ||
+          loc == '/farmer/register' ||
           loc == '/officer/login' ||
           loc == '/staff/login';
 
@@ -77,6 +81,18 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/farmer/login',
         pageBuilder: (_, s) => _fastTransition(s, const FarmerLoginScreen()),
+      ),
+      GoRoute(
+        path: '/farmer/register',
+        pageBuilder: (_, s) => _fastTransition(s, const FarmerRegisterScreen()),
+      ),
+      GoRoute(
+        path: '/centres/map',
+        pageBuilder: (_, s) => _fastTransition(s, const CentreMapScreen()),
+      ),
+      GoRoute(
+        path: '/farmer/complaint',
+        pageBuilder: (_, s) => _fastTransition(s, const ReportComplaintScreen()),
       ),
       GoRoute(
         path: '/officer/login',

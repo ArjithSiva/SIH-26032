@@ -66,6 +66,20 @@ class FarmerProfileScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 16),
         _ProfileRow(
+          icon: LucideIcons.map,
+          title: i18n.tx('DPC Map (GPS)'),
+          subtitle: i18n.tx('Find nearest procurement centres on OpenStreetMap'),
+          onTap: () => context.push('/centres/map'),
+        ),
+        const SizedBox(height: 10),
+        _ProfileRow(
+          icon: LucideIcons.messageSquareWarning,
+          title: i18n.tx('Report Complaint'),
+          subtitle: i18n.tx('Attach photo evidence and track resolution'),
+          onTap: () => context.push('/farmer/complaint'),
+        ),
+        const SizedBox(height: 10),
+        _ProfileRow(
           icon: LucideIcons.indianRupee,
           title: i18n.tx('Payment Status'),
           subtitle: i18n.tx('Track procurement DBT payouts'),

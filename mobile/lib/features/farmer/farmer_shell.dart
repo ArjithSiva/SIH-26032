@@ -8,6 +8,7 @@ import '../../core/offline/connectivity_provider.dart';
 import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
 import '../auth/language_picker_sheet.dart';
+import 'agri_ai_screen.dart';
 import 'book_slot_screen.dart';
 import 'farmer_data_provider.dart';
 import 'farmer_home_screen.dart';
@@ -47,7 +48,7 @@ class _FarmerShellScreenState extends ConsumerState<FarmerShellScreen> {
       ),
       const BookSlotScreen(),
       const MyBookingsScreen(),
-      const _AgriAiPhasePlaceholder(),
+      const AgriAiScreen(),
       const FarmerProfileScreen(),
     ];
 
@@ -199,25 +200,6 @@ class _FarmerShellScreenState extends ConsumerState<FarmerShellScreen> {
           ),
         ),
       ),
-    );
-  }
-}
-
-class _AgriAiPhasePlaceholder extends StatelessWidget {
-  const _AgriAiPhasePlaceholder();
-
-  @override
-  Widget build(BuildContext context) {
-    return ListView(
-      padding: const EdgeInsets.all(20),
-      children: const [
-        HarvqBanner(
-          message:
-              'Agri AI Suite (crop recommender, 16-day rain risk, photo check, voice assistant, and insights) arrives in Phase 3.',
-          icon: LucideIcons.sparkles,
-          isInfo: true,
-        ),
-      ],
     );
   }
 }
