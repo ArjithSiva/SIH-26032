@@ -73,6 +73,13 @@ class FarmerProfileScreen extends ConsumerWidget {
         ),
         const SizedBox(height: 10),
         _ProfileRow(
+          icon: LucideIcons.list,
+          title: i18n.tx('Centre Schedules'),
+          subtitle: i18n.tx('Browse all 873 DPCs and manage preferred centres'),
+          onTap: () => context.push('/centres/schedules'),
+        ),
+        const SizedBox(height: 10),
+        _ProfileRow(
           icon: LucideIcons.messageSquareWarning,
           title: i18n.tx('Report Complaint'),
           subtitle: i18n.tx('Attach photo evidence and track resolution'),

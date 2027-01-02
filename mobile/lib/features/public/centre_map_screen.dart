@@ -1,6 +1,7 @@
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
+import 'package:go_router/go_router.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -346,6 +347,11 @@ class _CentreMapScreenState extends ConsumerState<CentreMapScreen> {
       appBar: AppBar(
         title: Text(i18n.tx('DPC Map')),
         actions: [
+          IconButton(
+            onPressed: () => context.push('/centres/schedules'),
+            tooltip: i18n.tx('Centre schedules'),
+            icon: Icon(LucideIcons.list, size: 19, color: t.ink),
+          ),
           IconButton(
             onPressed: _pickDistrictSheet,
             tooltip: i18n.tx('Filter by district'),

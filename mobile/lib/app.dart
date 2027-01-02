@@ -17,6 +17,7 @@ import 'features/farmer/payment_status_screen.dart';
 import 'features/farmer/report_complaint_screen.dart';
 import 'features/farmer/track_booking_screen.dart';
 import 'features/public/centre_map_screen.dart';
+import 'features/public/centre_schedules_screen.dart';
 import 'features/shell/role_placeholder_screen.dart';
 
 Page<void> _fastTransition(GoRouterState state, Widget child) {
@@ -89,6 +90,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/centres/map',
         pageBuilder: (_, s) => _fastTransition(s, const CentreMapScreen()),
+      ),
+      GoRoute(
+        path: '/centres/schedules',
+        pageBuilder: (_, s) => _fastTransition(s, const CentreSchedulesScreen()),
       ),
       GoRoute(
         path: '/farmer/complaint',

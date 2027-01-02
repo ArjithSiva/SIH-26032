@@ -4,9 +4,10 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
-## Latest update (2027-01-02 — Native Flutter Android App, Phase 2)
-- Completed **Phase 2 (Farmer Core & Offline QR Gate Pass)** in `mobile/` on branch `feature/flutter-app`: 5-tab Farmer shell, offline banner, Home (announcements, active pass, quick actions, notifications preview), Book Slot (crop-first 30-day calendar sheet, MSP estimator, recommendations, bank details), My Bookings (with Missed / Late arrival filters), Track Booking with **offline `qr_flutter` Gate Pass** + live ETag queue + cancel + `share_plus` share, inline `SpeakButton` (Bhashini `/api/voice/tts` + 24h client cache + `flutter_tts` fallback + PII filter), Payments, Profile, Settings, and Notifications sheet.
-- Phase 1–2 tests: `flutter analyze` 0 issues, `flutter test` 10/10 passing. Debug APK (`HarvQ Dev`, `com.harvq.tndpc.debug`) built automatically via `.github/workflows/flutter-debug.yml`.
+## Latest update (2027-01-02 — Native Flutter Android App, Phase 3)
+- Completed **Phase 3 (DPC Map with GPS, Centre Schedules, Camera Complaints, 6-step Registration with lease PDF upload, Agri AI 5 tabs)** in `mobile/` on branch `feature/flutter-app`.
+- Runtime permissions (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, file picker) are requested **only** when the user taps the corresponding feature, with clean denial messaging and fallbacks.
+- `flutter analyze` 0 issues, `flutter test` 10/10 passing. Debug APK (`HarvQ Dev`, `com.harvq.tndpc.debug`) built automatically via `.github/workflows/flutter-debug.yml`.
 - Started native Flutter Android app in `mobile/` (`com.harvq.tndpc`, `2.0.0+20000`, `minSdk 24`) on branch `feature/flutter-app` to replace the Bubblewrap TWA (`android-twa/` kept until Flutter APK builds and runs).
 - Option A theme (`HarvqTokens`), `google_fonts` (`Noto Sans` + `IBM Plex Mono`), `lucide_icons_flutter`, plough-Q logo, 23 synced locale files + `/api/i18n/translate` fallback, `flutter_secure_storage` JWT auth, `EtagPoller`, `SpeechSanitizer` PII filter + tests, and native Farmer / Officer / Staff login + Change Password screens.
 - Release builds fail loudly if signing credentials (`key.properties` or `ANDROID_KEYSTORE_*` env vars) are missing — never falls back to debug signing. IVR simulator remains web-only.
