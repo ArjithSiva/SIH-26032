@@ -21,6 +21,13 @@ dependencies:
   lucide_icons_flutter: ^3.0.4
   flutter_animate: ^4.5.2
   shimmer: ^3.0.0
+  qr_flutter: ^4.1.0
+  share_plus: ^10.1.4
+  audioplayers: ^6.1.0
+  flutter_tts: ^4.2.0
+  path_provider: ^2.1.5
+  intl: ^0.20.2
+  crypto: ^3.0.6
 
 dev_dependencies:
   flutter_test:

@@ -10,6 +10,10 @@ import 'features/auth/change_password_screen.dart';
 import 'features/auth/farmer_login_screen.dart';
 import 'features/auth/officer_login_screen.dart';
 import 'features/auth/staff_login_screen.dart';
+import 'features/farmer/farmer_shell.dart';
+import 'features/farmer/farmer_settings_screen.dart';
+import 'features/farmer/payment_status_screen.dart';
+import 'features/farmer/track_booking_screen.dart';
 import 'features/shell/role_placeholder_screen.dart';
 
 Page<void> _fastTransition(GoRouterState state, Widget child) {
@@ -88,14 +92,22 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/farmer/home',
+        pageBuilder: (_, s) => _fastTransition(s, const FarmerShellScreen()),
+      ),
+      GoRoute(
+        path: '/farmer/track/:token',
         pageBuilder: (_, s) => _fastTransition(
           s,
-          const RolePlaceholderScreen(
-            expectedRole: UserRole.farmer,
-            nextPhaseNote:
-                'Phase 1 complete: secure sign-in, 23 languages, and Option A theme are live. Phase 2 adds Farmer Home, Book Slot, Offline QR Gate Pass, and Read-Aloud.',
-          ),
+          TrackBookingScreen(token: s.pathParameters['token'] ?? ''),
         ),
+      ),
+      GoRoute(
+        path: '/farmer/payments',
+        pageBuilder: (_, s) => _fastTransition(s, const PaymentStatusScreen()),
+      ),
+      GoRoute(
+        path: '/farmer/settings',
+        pageBuilder: (_, s) => _fastTransition(s, const FarmerSettingsScreen()),
       ),
       GoRoute(
         path: '/officer/dashboard',
