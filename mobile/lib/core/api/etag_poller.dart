@@ -19,13 +19,13 @@ class EtagPoller with WidgetsBindingObserver {
   bool _foreground = true;
 
   EtagPoller({
-    required Dio dio,
+    required this._dio,
     required this.path,
     required this.onData,
     this.queryParameters,
     this.interval = const Duration(seconds: 8),
     this.onError,
-  }) : _dio = dio;
+  });
 
   void start() {
     if (_running) return;

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:google_fonts/google_fonts.dart';
 
 /// HarvQ Option A — Earthy Modern Civic-Agri tokens.
@@ -170,14 +170,46 @@ extension HarvqThemeContext on BuildContext {
 
 ThemeData buildHarvqTheme() {
   const t = HarvqTokens.light;
-  final baseText = GoogleFonts.notoSansTextTheme().apply(
-    bodyColor: t.ink,
-    displayColor: t.ink,
+  final bodyFont = GoogleFonts.notoSans().fontFamily;
+  final baseText = TextTheme(
+    headlineMedium: TextStyle(
+      fontFamily: bodyFont,
+      fontSize: 26,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.4,
+      color: t.ink,
+    ),
+    titleLarge: TextStyle(
+      fontFamily: bodyFont,
+      fontSize: 20,
+      fontWeight: FontWeight.w700,
+      letterSpacing: -0.2,
+      color: t.ink,
+    ),
+    titleMedium: TextStyle(
+      fontFamily: bodyFont,
+      fontSize: 16,
+      fontWeight: FontWeight.w600,
+      color: t.ink,
+    ),
+    bodyMedium: TextStyle(
+      fontFamily: bodyFont,
+      fontSize: 14,
+      height: 1.45,
+      color: t.ink,
+    ),
+    bodySmall: TextStyle(
+      fontFamily: bodyFont,
+      fontSize: 12,
+      height: 1.4,
+      color: t.muted,
+    ),
   );
 
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.light,
+    fontFamily: bodyFont,
     scaffoldBackgroundColor: t.bg,
     colorScheme: ColorScheme.light(
       primary: t.primary,
@@ -191,35 +223,7 @@ ThemeData buildHarvqTheme() {
       outline: t.borderStrong,
       outlineVariant: t.border,
     ),
-    textTheme: baseText.copyWith(
-      headlineMedium: baseText.headlineMedium?.copyWith(
-        fontSize: 26,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
-        color: t.ink,
-      ),
-      titleLarge: baseText.titleLarge?.copyWith(
-        fontSize: 20,
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.2,
-        color: t.ink,
-      ),
-      titleMedium: baseText.titleMedium?.copyWith(
-        fontSize: 16,
-        fontWeight: FontWeight.w600,
-        color: t.ink,
-      ),
-      bodyMedium: baseText.bodyMedium?.copyWith(
-        fontSize: 14,
-        height: 1.45,
-        color: t.ink,
-      ),
-      bodySmall: baseText.bodySmall?.copyWith(
-        fontSize: 12,
-        height: 1.4,
-        color: t.muted,
-      ),
-    ),
+    textTheme: baseText,
     appBarTheme: AppBarTheme(
       backgroundColor: t.surface,
       foregroundColor: t.ink,
