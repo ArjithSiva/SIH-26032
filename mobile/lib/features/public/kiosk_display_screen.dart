@@ -164,9 +164,14 @@ class _KioskDisplayScreenState extends ConsumerState<KioskDisplayScreen> {
     final clockText =
         '${_now.hour.toString().padLeft(2, '0')}:${_now.minute.toString().padLeft(2, '0')}:${_now.second.toString().padLeft(2, '0')}';
 
-    return Listener(
-      onPointerDown: (_) => _touch(),
-      child: Scaffold(
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _promptExit();
+      },
+      child: Listener(
+        onPointerDown: (_) => _touch(),
+        child: Scaffold(
         backgroundColor: t.bg,
         body: SafeArea(
           child: Padding(
@@ -360,6 +365,7 @@ class _KioskDisplayScreenState extends ConsumerState<KioskDisplayScreen> {
           ),
         ),
       ),
+    ),
     );
   }
 }

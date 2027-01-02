@@ -10,6 +10,7 @@ import '../../core/speech/speak_button.dart';
 import '../../core/speech/speech_builders.dart';
 import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
+import '../notifications/push_opt_in_banner.dart';
 import 'farmer_data_provider.dart';
 
 class FarmerHomeScreen extends ConsumerWidget {
@@ -55,6 +56,7 @@ class FarmerHomeScreen extends ConsumerWidget {
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 14),
+          const PushOptInBanner(),
 
           // Announcements with Read-Aloud
           announcementsAsync.when(

@@ -6,6 +6,12 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+// Conditionally apply Google Services only when google-services.json is present
+// (injected via CI secret or placed locally — never committed to git).
+if (file("google-services.json").exists()) {
+    apply(plugin = "com.google.gms.google-services")
+}
+
 // Release signing credentials are loaded from mobile/android/key.properties
 // (local) or environment variables (CI). Never commit keystores or passwords.
 val keystoreProperties = Properties()

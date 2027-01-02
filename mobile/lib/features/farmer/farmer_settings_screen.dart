@@ -8,6 +8,7 @@ import '../../core/i18n/i18n_controller.dart';
 import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
 import '../auth/language_picker_sheet.dart';
+import '../notifications/push_controller.dart';
 
 class FarmerSettingsScreen extends ConsumerStatefulWidget {
   const FarmerSettingsScreen({super.key});
@@ -122,10 +123,44 @@ class _FarmerSettingsScreenState extends ConsumerState<FarmerSettingsScreen> {
               ),
             ),
             const SizedBox(height: 12),
-            HarvqBanner(
-              message: i18n.tx('Push notifications (FCM) will be enabled in Phase 6 once Firebase credentials are added.'),
-              icon: LucideIcons.bellOff,
-              isInfo: true,
+            Builder(
+              builder: (context) {
+                final push = ref.watch(pushControllerProvider);
+                final (msg, icon) = switch (push.availability) {
+                  PushAvailability.enabled => (
+                      'Push alerts are enabled on this device.',
+                      LucideIcons.bellRing,
+                    ),
+                  PushAvailability.permanentlyDenied => (
+                      'Notifications are blocked in Android Settings.',
+                      LucideIcons.bellOff,
+                    ),
+                  PushAvailability.needsPermission || PushAvailability.denied => (
+                      'Tap below to enable queue and call push alerts.',
+                      LucideIcons.bell,
+                    ),
+                  _ => (
+                      'Push notifications (FCM) are safely disabled until Firebase credentials are configured in CI/Vercel.',
+                      LucideIcons.bellOff,
+                    ),
+                };
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    HarvqBanner(message: msg, icon: icon, isInfo: push.availability == PushAvailability.enabled),
+                    if (push.availability == PushAvailability.needsPermission ||
+                        push.availability == PushAvailability.denied) ...[
+                      const SizedBox(height: 8),
+                      HarvqButton(
+                        label: 'Enable Push Alerts',
+                        icon: LucideIcons.bell,
+                        variant: HarvqButtonVariant.secondary,
+                        onPressed: () => ref.read(pushControllerProvider.notifier).requestOptIn(),
+                      ),
+                    ],
+                  ],
+                );
+              },
             ),
             const SizedBox(height: 18),
             HarvqButton(

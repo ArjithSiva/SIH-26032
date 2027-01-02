@@ -19,6 +19,7 @@ import 'features/farmer/farmer_settings_screen.dart';
 import 'features/farmer/payment_status_screen.dart';
 import 'features/farmer/report_complaint_screen.dart';
 import 'features/farmer/track_booking_screen.dart';
+import 'features/notifications/push_controller.dart';
 import 'features/officer/officer_shell.dart';
 import 'features/public/centre_map_screen.dart';
 import 'features/public/centre_schedules_screen.dart';
@@ -164,6 +165,13 @@ class HarvqApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final router = ref.watch(routerProvider);
+    ref.listen<PushState>(pushControllerProvider, (_, next) {
+      final target = next.pendingRoute;
+      if (target != null && target.isNotEmpty) {
+        ref.read(pushControllerProvider.notifier).consumePendingRoute();
+        router.go(target);
+      }
+    });
     return MaterialApp.router(
       title: AppConfig.appName,
       debugShowCheckedModeBanner: false,

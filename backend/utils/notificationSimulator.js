@@ -1,6 +1,7 @@
 const Notification = require('../models/Notification');
 const Farmer = require('../models/Farmer');
 const { sendPush } = require('../services/pushService');
+const { sendFcmToUser, sendFcmToCentre, sendFcmToRole } = require('../services/fcmService');
 
 /**
  * Records a notification as a real SMS/WhatsApp/push send would. Nothing is
@@ -33,7 +34,7 @@ function templatesFor(templates, preferences = {}) {
  * WhatsApp, push). Each channel gets its own row/message so the simulator
  * panel can show all three "arriving" the way a farmer would actually see them.
  */
-async function broadcastEvent({ recipientRole = 'farmer', farmer, centre, event, templates: all }) {
+async function broadcastEvent({ recipientRole = 'farmer', farmer, centre, event, templates: all, data = {} }) {
   let templates = all;
   if (recipientRole === 'farmer' && (all.sms || all.whatsapp)) {
     const found = await Farmer.findById(farmer).select('preferences.notifySms preferences.notifyWhatsapp').lean();
@@ -45,9 +46,22 @@ async function broadcastEvent({ recipientRole = 'farmer', farmer, centre, event,
       sendNotification({ recipientRole, farmer, centre, channel, event, message: templates[channel] })
     )
   );
+  const pushBody = all.push || all.sms || Object.values(all)[0];
+  const fcmPayload = {
+    title: event === 'call_requested' ? 'Incoming voice call' : 'HarvQ',
+    body: pushBody,
+    highPriority: event === 'call_requested',
+    data: { event, role: recipientRole, ...data },
+  };
   if (recipientRole === 'farmer') {
-    await sendPush(farmer, all.push || all.sms || Object.values(all)[0])
-      .catch((err) => console.warn('[push]', err.message));
+    await Promise.all([
+      sendPush(farmer, pushBody).catch((err) => console.warn('[push]', err.message)),
+      sendFcmToUser(farmer, fcmPayload).catch((err) => console.warn('[fcm]', err.message)),
+    ]);
+  } else if (recipientRole === 'officer' && centre) {
+    await sendFcmToCentre(centre, fcmPayload).catch((err) => console.warn('[fcm]', err.message));
+  } else if (recipientRole === 'admin') {
+    await sendFcmToRole('admin', fcmPayload).catch((err) => console.warn('[fcm]', err.message));
   }
   return results;
 }

@@ -1,6 +1,10 @@
 /// Pure helpers for Kiosk exit guard & idle reset logic (unit-tested).
 class KioskLogic {
-  static const String defaultExitPin = '2603';
+  /// Override at build time via `--dart-define=KIOSK_EXIT_PIN=XXXX`.
+  static const String defaultExitPin = String.fromEnvironment(
+    'KIOSK_EXIT_PIN',
+    defaultValue: '2603',
+  );
   static const Duration idleResetTimeout = Duration(seconds: 60);
 
   /// Validates the 4-digit exit guard PIN.

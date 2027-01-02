@@ -30,6 +30,19 @@ jobs:
           channel: 'stable'
           cache: true
 
+      - name: Decode optional google-services.json
+        working-directory: .
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n' | base64 -d > mobile/android/app/google-services.json
+            echo "Decoded google-services.json for FCM build."
+          else
+            echo "GOOGLE_SERVICES_JSON_BASE64 not set; building with FCM safely disabled."
+          fi
+
       - name: Verify Flutter version
         run: flutter --version
 
@@ -44,6 +57,12 @@ jobs:
 
       - name: Build debug APK
         run: flutter build apk --debug
+
+      - name: Remove decoded google-services.json
+        if: always()
+        working-directory: .
+        shell: bash
+        run: rm -f mobile/android/app/google-services.json
 
       - name: Upload debug APK artifact
         uses: actions/upload-artifact@v4

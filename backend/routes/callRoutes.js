@@ -29,6 +29,7 @@ router.post('/:bookingId/join', requireAuth(['farmer', 'officer']), async (req, 
           recipientRole: 'officer',
           centre: booking.centre,
           event: 'call_requested',
+          data: { bookingId: String(booking._id), token: booking.token },
           templates: { push: `Token ${booking.token} is asking to talk. Open the queue and press Join call.` },
         });
       }

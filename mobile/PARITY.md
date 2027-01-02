@@ -84,14 +84,14 @@ Status legend: `[ ]` Not started · `[~]` In progress · `[x]` Done & verified �
 
 | Status | Requirement | Web Implementation | Native Flutter Plan |
 |---|---|---|---|
-| [ ] | **Role-based Auth & Secure Storage** | `localStorage` JWT (`farmer`, `officer`, `admin`) | `flutter_secure_storage` (Android Keystore-backed AES encryption); clears offline caches on logout or user switch. |
-| [ ] | **22-Language i18n** | `frontend/src/locales/*.json` (23 files: `en` + 22) + `POST /api/i18n/translate` | Copy/symlink or bundle `frontend/src/locales/*.json` as Flutter assets (single source of truth), load lazily by locale code, fall back to `POST /api/i18n/translate` with local SQLite/JSON cache. |
-| [ ] | **Offline QR Gate Pass** | Workbox + `localStorage` snapshot | Persist farmer's active/recent bookings + pass snapshots in local JSON (`shared_preferences` / `sqflite` / Hive-style box) purged on logout; `qr_flutter` renders QR offline. |
-| [ ] | **Farmer Read-Aloud + PII Filtering** | `utils/speechText.js`, `readAloud.js`, `speechCache.js`, `POST /api/voice/tts` | Port exact `sanitizeForSpeech` regexes + token formatting (`formatTokenForSpeech`) to Dart with unit tests matching `frontend/tests/readAloud.test.js`; client-side bounded cache (memory + temp files, 24h TTL); `audioplayers` playback -> `flutter_tts` fallback -> plain message. Single active playback controller. |
-| [ ] | **LiveKit Voice Calls** | `livekit-client`, `CallContext.jsx`, `/api/calls/*` | `livekit_client` Flutter SDK, audio-only, foreground/background mic permission (`permission_handler`), persistent bottom call bar above router. |
-| [ ] | **Notifications Bell & Panel** | `NotificationBell.jsx`, `NotificationCentre.jsx`, `useLiveNotifications.js` | Native bell in app bar + modal bottom sheet, ETag polling every 8s while app is in foreground (`WidgetsBindingObserver`). |
-| [ ] | **Push Notifications (FCM)** | Web Push (VAPID) via `/api/push/*` | **Flagged — requires additive backend change & Firebase setup.** See Section 7 below. |
-| [ ] | **Design Tokens & Logo** | `tokens.css` (`#FAF8F3`, `#14532D`, `#B45309`, `#1C1917`), plough-Q SVG, `Noto Sans` / `Noto Sans Tamil` / `IBM Plex Mono` | `HarvqThemeExtension` with exact hex tokens, uniform `1px` hairline borders, zero decorative dots/edge accent strips, `google_fonts` (`Noto Sans` + `Noto Sans Tamil` + `IBM Plex Mono`), `flutter_svg` / PNG plough-Q logo, `lucide_icons_flutter`. |
+| [x] | **Role-based Auth & Secure Storage** | `localStorage` JWT (`farmer`, `officer`, `admin`) | `flutter_secure_storage` (Android Keystore-backed AES encryption); clears offline caches on logout or user switch. |
+| [x] | **22-Language i18n** | `frontend/src/locales/*.json` (23 files: `en` + 22) + `POST /api/i18n/translate` | All 23 locale JSON files bundled in `mobile/assets/locales/`; falls back to `POST /api/i18n/translate` with local cache. |
+| [x] | **Offline QR Gate Pass** | Workbox + `localStorage` snapshot | User-scoped `harvq_offline_` JSON storage purged on logout; `qr_flutter` renders QR offline. |
+| [x] | **Farmer Read-Aloud + PII Filtering** | `utils/speechText.js`, `readAloud.js`, `speechCache.js`, `POST /api/voice/tts` | `SpeechSanitizer` + `SpeechBuilders` + `ReadAloudController` (24h client cache + `flutter_tts` fallback) + inline `SpeakButton`. |
+| [x] | **LiveKit Voice Calls** | `livekit-client`, `CallContext.jsx`, `/api/calls/*` | `livekit_client` 2.16.0 audio-only, on-tap `RECORD_AUDIO`, persistent floating `CallBarOverlay` above router, auto-hangup on sign-out. |
+| [x] | **Notifications Bell & Panel** | `NotificationBell.jsx`, `NotificationCentre.jsx`, `useLiveNotifications.js` | Native bell + bottom sheet with `SpeakButton` and Clear All. |
+| [x] | **Push Notifications (FCM)** | Web Push (VAPID) via `/api/push/*` | **Additive backend complete (`DeviceToken`, `/api/push/device-token`, `fcmService.js` HTTP v1) + Flutter `firebase_messaging` + `flutter_local_notifications` + 4 Android channels + deep-link role guards.** Activates automatically once `GOOGLE_SERVICES_JSON_BASE64` & `FIREBASE_SERVICE_ACCOUNT_JSON` secrets are added. |
+| [x] | **Design Tokens & Logo** | `tokens.css` (`#FAF8F3`, `#14532D`, `#B45309`, `#1C1917`), plough-Q SVG, `Noto Sans` / `IBM Plex Mono` | `HarvqTokens` `ThemeExtension`, uniform `1px` borders, zero decorative dots/edge strips, plough-Q logo, `lucide_icons_flutter`. |
 
 ---
 

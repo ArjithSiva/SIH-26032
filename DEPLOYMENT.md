@@ -4,7 +4,11 @@
 - Package ID: `com.harvq.tndpc`, version `2.0.0` (`versionCode 20000`), `minSdk 24`.
 - **Upgrading from v1.0.0 TWA:** Browser/TWA logins and offline passes do not carry over into the native app; first launch prompts users to sign in once.
 - **Release signing (strict):** Gradle fails if `mobile/android/key.properties` or env vars `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` are missing (never falls back to debug signing).
-- **FCM Push (Phase 6, optional):** App builds and runs with push disabled until Firebase is configured. Never commit `google-services.json` or Firebase service account JSON. When ready, add `FIREBASE_SERVICE_ACCOUNT_JSON` to Vercel backend env (and `google-services.json` via CI secret or local gitignored file).
+- **FCM Push (Phase 6, ready & safe-disabled until configured):** App builds and runs cleanly with push disabled until Firebase secrets are added. Never commit `google-services.json` or Firebase service account JSON.
+  - **Vercel Backend (`harvq-backend`):** Add `FIREBASE_SERVICE_ACCOUNT_JSON` (single-line JSON of the Firebase service account from Firebase Console → Project Settings → Service Accounts → Generate new private key).
+  - **GitHub Actions Secret:** Encode `google-services.json` (register both `com.harvq.tndpc` and `com.harvq.tndpc.debug` in the same Firebase project) via PowerShell:
+    `[Convert]::ToBase64String([IO.File]::ReadAllBytes("google-services.json")) | gh secret set GOOGLE_SERVICES_JSON_BASE64 --repo ArjithSiva/SIH-26032`
+  - **Web Push (PWA):** Completely untouched; existing `VAPID_*` env vars keep working as before.
 - **Android runtime permissions (Phase 3):** `ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, and `CAMERA` are declared in `mobile/android/app/src/main/AndroidManifest.xml` and requested only when the user invokes GPS nearest-centre search, camera complaints, or AI photo check. No backend env changes were needed for Phase 3.
 
 ## Deploying the 2026-12-30 update (Farmer Read-Aloud)
