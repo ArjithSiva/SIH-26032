@@ -11,11 +11,13 @@ import 'features/auth/farmer_login_screen.dart';
 import 'features/auth/farmer_register_screen.dart';
 import 'features/auth/officer_login_screen.dart';
 import 'features/auth/staff_login_screen.dart';
+import 'features/calls/call_bar_overlay.dart';
 import 'features/farmer/farmer_shell.dart';
 import 'features/farmer/farmer_settings_screen.dart';
 import 'features/farmer/payment_status_screen.dart';
 import 'features/farmer/report_complaint_screen.dart';
 import 'features/farmer/track_booking_screen.dart';
+import 'features/officer/officer_shell.dart';
 import 'features/public/centre_map_screen.dart';
 import 'features/public/centre_schedules_screen.dart';
 import 'features/shell/role_placeholder_screen.dart';
@@ -132,14 +134,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/officer/dashboard',
-        pageBuilder: (_, s) => _fastTransition(
-          s,
-          const RolePlaceholderScreen(
-            expectedRole: UserRole.officer,
-            nextPhaseNote:
-                'Phase 1 complete: Officer sign-in and forced password change are live. Phase 4 adds live queue, native QR scanner, stock, walk-in, and LiveKit calls.',
-          ),
-        ),
+        pageBuilder: (_, s) => _fastTransition(s, const OfficerShellScreen()),
       ),
       GoRoute(
         path: '/admin',
@@ -167,6 +162,9 @@ class HarvqApp extends ConsumerWidget {
       debugShowCheckedModeBanner: false,
       theme: buildHarvqTheme(),
       routerConfig: router,
+      builder: (context, child) => CallBarOverlay(
+        child: child ?? const SizedBox.shrink(),
+      ),
     );
   }
 }

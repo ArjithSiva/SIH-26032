@@ -13,6 +13,7 @@ import '../../core/speech/speak_button.dart';
 import '../../core/speech/speech_builders.dart';
 import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
+import '../calls/call_controller.dart';
 import 'farmer_data_provider.dart';
 
 class TrackBookingScreen extends ConsumerStatefulWidget {
@@ -324,6 +325,26 @@ class _TrackBookingScreenState extends ConsumerState<TrackBookingScreen> {
                           ),
 
                         const SizedBox(height: 14),
+                        if (ref.watch(callsEnabledProvider).valueOrNull == true &&
+                            !_fromCache &&
+                            (b['queueStatus'] == 'waiting' ||
+                                b['queueStatus'] == 'processing')) ...[
+                          HarvqButton(
+                            label: i18n.tx('Call Centre'),
+                            icon: LucideIcons.phoneCall,
+                            onPressed: ref.watch(callControllerProvider).isActive
+                                ? null
+                                : () => ref
+                                    .read(callControllerProvider.notifier)
+                                    .startCall(
+                                      bookingId: b['_id'].toString(),
+                                      label: b['centre'] is Map
+                                          ? (b['centre']['name'] ?? 'TNCSC DPC').toString()
+                                          : 'TNCSC DPC',
+                                    ),
+                          ),
+                          const SizedBox(height: 10),
+                        ],
                         HarvqButton(
                           label: i18n.tx('Share Gate Pass'),
                           icon: LucideIcons.share2,
