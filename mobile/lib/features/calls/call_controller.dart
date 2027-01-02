@@ -30,8 +30,16 @@ class CallController extends StateNotifier<CallState> {
   EventsListener<RoomEvent>? _listener;
   Timer? _timer;
   bool _busy = false;
+  bool _sdkInitialized = false;
 
-  CallController(this._ref) : super(const CallState());
+  CallController(this._ref) : super(const CallState()) {
+    // Automatically disconnect LiveKit & release wakelock on sign-out.
+    _ref.listen<AuthState>(authControllerProvider, (prev, next) {
+      if (prev?.session != null && next.session == null) {
+        hangUp();
+      }
+    });
+  }
 
   Future<void> startCall({
     required String bookingId,
@@ -78,6 +86,11 @@ class CallController extends StateNotifier<CallState> {
 
       final url = data['url'].toString();
       final token = data['token'].toString();
+
+      if (!_sdkInitialized) {
+        await LiveKitClient.initialize();
+        _sdkInitialized = true;
+      }
 
       final room = Room(
         roomOptions: const RoomOptions(

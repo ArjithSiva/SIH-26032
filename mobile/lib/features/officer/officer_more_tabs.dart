@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:share_plus/share_plus.dart';
@@ -489,6 +490,21 @@ class _OfficerMoreTabState extends ConsumerState<OfficerMoreTab> {
           icon: LucideIcons.fileSpreadsheet,
           variant: HarvqButtonVariant.secondary,
           onPressed: _shareDaySheet,
+        ),
+        const SizedBox(height: 10),
+        HarvqButton(
+          label: 'Open Yard Kiosk Display',
+          icon: LucideIcons.monitor,
+          variant: HarvqButtonVariant.outline,
+          onPressed: () {
+            final code = ref
+                    .read(authControllerProvider)
+                    .session
+                    ?.profile['centreCode']
+                    ?.toString() ??
+                'ARY-001';
+            context.push('/kiosk/$code');
+          },
         ),
         const SizedBox(height: 16),
         Text('Upcoming Closures (${_closures.length})', style: Theme.of(context).textTheme.titleMedium),

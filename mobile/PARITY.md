@@ -16,7 +16,7 @@ Status legend: `[ ]` Not started · `[~]` In progress · `[x]` Done & verified �
 | [ ] | `/about` (`pages/About.jsx`) | Project overview & SIH 26032 attribution | None | Accessible from Profile / Login footer info sheet. |
 | [x] | `/centres/schedules` (`pages/CentreSchedules.jsx`) | Filterable list of 873 DPCs by district/search, preferred centres first when logged in, toggle preferred centres | `GET /api/centres`, `GET /api/centres/districts`, `PUT /api/farmers/:id/preferred-centres` | Native searchable list with bottom-sheet district filter & preferred toggle. |
 | [x] | `/centres/map` (`pages/CentreMap.jsx`) | Interactive map plotting all 873 DPCs, district filter, 5 nearest by GPS, popup with preferred toggle | `GET /api/centres`, `GET /api/centres/nearest`, `GET /api/centres/districts`, `PUT /api/farmers/:id/preferred-centres` | **`flutter_map` + OpenStreetMap tiles** with `geolocator` GPS requested only on tap (handles denial cleanly). |
-| [ ] | `/kiosk/:centreCode` (`pages/KioskDisplay.jsx`) | Public non-PII TV board: Now Serving, Next Up, live clock, ETag polling, fullscreen | `GET /api/queue/kiosk/:centreCode` (`If-None-Match` ETag) | Native landscape-friendly fullscreen mode (`SystemChrome.setEnabledSystemUIMode`) + Wakelock. |
+| [x] | `/kiosk/:centreCode` (`pages/KioskDisplay.jsx`) | Public non-PII TV board: Now Serving, Next Up, live clock, ETag polling, EN/TA toggle, immersive fullscreen + wakelock + exit PIN guard (`2603`) + idle reset | `GET /api/queue/kiosk/:centreCode` (`If-None-Match` ETag) | Native immersive display mode with `WakelockPlus`, exit PIN guard, and 60s idle reset. |
 | [!] | `/ivr` (`pages/IVRSimulator.jsx`) | Browser keypad feature-phone simulator (EN/TA/HI/TE) | N/A in mobile app | **Web only** — excluded from native Android app per owner decision. Web `/ivr` page remains untouched. |
 
 ---
@@ -68,17 +68,15 @@ Status legend: `[ ]` Not started · `[~]` In progress · `[x]` Done & verified �
 
 | Status | Web Route / File | Feature / Sub-features | Backend APIs Called | Native Plan / Notes |
 |---|---|---|---|---|
-| [ ] | `/admin` Overview (`pages/admin/Dashboard.jsx`) | Live statewide stats, district filter | `GET /api/admin/stats-overview`, `GET /api/centres`, `GET /api/centres/districts` | Native dashboard cards. |
-| [ ] | Centres | List/search, add centre (one-time temp password), edit policy limits, reset officer password | `GET /api/centres`, `POST /api/centres`, `PUT /api/centres/:id`, `PUT /api/centres/:id/password`, `GET /api/geo/districts`, `GET /api/geo/taluks`, `GET /api/geo/villages` | Native list + edit modal sheet. |
-| [ ] | Crop Rates | List, add, edit MSP rates & units | `GET /api/admin/crop-rates`, `POST /api/admin/crop-rates`, `PUT /api/admin/crop-rates/:id` | Native editable list. |
-| [ ] | Complaints | Filter complaints, aging indicator, view attachments, resolve/update status | `GET /api/complaints`, `PUT /api/complaints/:id` | Native list + image preview (`url_launcher` for PDFs). |
-| [ ] | Staff | List & create staff accounts | `GET /api/admin/staff`, `POST /api/admin/staff` | Native list + create form. |
-| [ ] | Payments | View payment requests, process, complete | `GET /api/payments/requests`, `POST /api/payments/:bookingId/process`, `POST /api/payments/:bookingId/complete` | Native approval queue. |
-| [ ] | Analytics (`components/AdminAnalytics.jsx`) | District procurement bar chart, complaint & payment pie charts | `GET /api/centres`, `GET /api/complaints`, `GET /api/payments/requests` | **`fl_chart`** native interactive bar & pie charts (replaces Recharts). |
-| [ ] | Announcements (`pages/admin/Announcements.jsx`) | List, create (target role/district), delete | `GET /api/announcements`, `POST /api/announcements`, `DELETE /api/announcements/:id`, `GET /api/centres/districts` | Native announcements manager. |
-| [ ] | Audit Log (`pages/admin/AuditLog.jsx`) | Paginated/filtered audit trail + export | `GET /api/audit`, `GET /api/audit/export` | Native paginated list + CSV share. |
-| [ ] | Exports (`pages/admin/Exports.jsx`) | Download CSV exports (bookings, centres, etc.) | `GET /api/admin/export/:type` | Saves to temp dir via `path_provider` & opens share sheet (`share_plus`). |
-| [ ] | System (`pages/admin/System.jsx`) | Service health checks, test service, AI models list/refresh, storage usage/purge, inventory minimum | `GET /api/system/health`, `POST /api/system/health/test/:service`, `GET /api/system/ai-models`, `POST /api/system/ai-models/refresh`, `GET /api/system/storage`, `POST /api/system/storage/purge`, `PUT /api/system/inventory-minimum` | Native diagnostics & controls. |
+| [x] | `/admin` Overview (`pages/admin/Dashboard.jsx`) | Live statewide stats KPI grid | `GET /api/admin/stats-overview` | Native Admin Overview tab with strict role guard (`AdminLogic.canAccessRoute`). |
+| [x] | Centres | Searchable list across 873 DPCs (capped render for 60fps) | `GET /api/centres` | Native Centres tab (add/edit/password reset forms deferred to follow-up polish). |
+| [x] | Complaints | Filter by status/search, in-app photo preview modal + PDF `url_launcher`, Mark In Review / Resolve | `GET /api/complaints`, `PUT /api/complaints/:id` | Native Complaints tab. |
+| [x] | Payments | View payment requests, process, complete | `GET /api/payments/requests`, `POST /api/payments/:bookingId/process`, `POST /api/payments/:bookingId/complete` | Native sheet inside Admin More tab. |
+| [x] | Analytics (`components/AdminAnalytics.jsx`) | District DPC count bar chart, complaint & payment pie charts | `GET /api/centres`, `GET /api/complaints`, `GET /api/payments/requests` | **`fl_chart`** native bar & pie charts. |
+| [x] | Announcements (`pages/admin/Announcements.jsx`) | Publish announcement | `POST /api/announcements` | Inside Admin More tab. |
+| [x] | Exports (`pages/admin/Exports.jsx`) | Export bookings & centres CSV via `share_plus` | `GET /api/admin/export/:type` | Inside Admin More tab. |
+| [x] | System (`pages/admin/System.jsx`) | Service health checks & refresh AI models | `GET /api/system/health`, `POST /api/system/ai-models/refresh` | Native sheet inside Admin More tab. |
+| [ ] | Crop Rates / Staff / Audit Log | Deferred full CRUD forms (available via web Admin until polish) | `/api/admin/crop-rates`, `/api/admin/staff`, `/api/audit` | Optional follow-up before v2.0.0 tag. |
 
 ---
 

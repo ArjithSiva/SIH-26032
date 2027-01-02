@@ -6,6 +6,8 @@ import 'core/auth/auth_controller.dart';
 import 'core/auth/auth_models.dart';
 import 'core/config/app_config.dart';
 import 'core/theme/harvq_theme.dart';
+import 'features/admin/admin_logic.dart';
+import 'features/admin/admin_shell.dart';
 import 'features/auth/change_password_screen.dart';
 import 'features/auth/farmer_login_screen.dart';
 import 'features/auth/farmer_register_screen.dart';
@@ -20,7 +22,7 @@ import 'features/farmer/track_booking_screen.dart';
 import 'features/officer/officer_shell.dart';
 import 'features/public/centre_map_screen.dart';
 import 'features/public/centre_schedules_screen.dart';
-import 'features/shell/role_placeholder_screen.dart';
+import 'features/public/kiosk_display_screen.dart';
 
 Page<void> _fastTransition(GoRouterState state, Widget child) {
   return CustomTransitionPage<void>(
@@ -67,6 +69,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           loc == '/staff/login';
 
       if (session == null) {
+        if (loc.startsWith('/kiosk/')) return null;
         return isAuthRoute ? null : '/farmer/login';
       }
 
@@ -75,6 +78,10 @@ final routerProvider = Provider<GoRouter>((ref) {
       }
 
       if (isAuthRoute) {
+        return homeForRole(session.role);
+      }
+
+      if (!AdminLogic.canAccessRoute(session.role, loc)) {
         return homeForRole(session.role);
       }
 
@@ -96,6 +103,13 @@ final routerProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/centres/schedules',
         pageBuilder: (_, s) => _fastTransition(s, const CentreSchedulesScreen()),
+      ),
+      GoRoute(
+        path: '/kiosk/:centreCode',
+        pageBuilder: (_, s) => _fastTransition(
+          s,
+          KioskDisplayScreen(centreCode: s.pathParameters['centreCode'] ?? 'ARY-001'),
+        ),
       ),
       GoRoute(
         path: '/farmer/complaint',
@@ -138,14 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
       ),
       GoRoute(
         path: '/admin',
-        pageBuilder: (_, s) => _fastTransition(
-          s,
-          const RolePlaceholderScreen(
-            expectedRole: UserRole.admin,
-            nextPhaseNote:
-                'Phase 1 complete: State Admin sign-in is live. Phase 5 adds all 11 admin tabs, fl_chart analytics, and CSV exports.',
-          ),
-        ),
+        pageBuilder: (_, s) => _fastTransition(s, const AdminShellScreen()),
       ),
     ],
   );

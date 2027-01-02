@@ -37,6 +37,8 @@ dependencies:
   livekit_client: ^2.16.0
   permission_handler: ^11.4.0
   wakelock_plus: ^1.2.10
+  fl_chart: ^0.70.2
+  url_launcher: ^6.3.1
 
 dev_dependencies:
   flutter_test:
