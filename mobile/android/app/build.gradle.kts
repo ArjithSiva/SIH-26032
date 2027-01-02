@@ -78,10 +78,13 @@ android {
 
     buildTypes {
         debug {
-            // Debug builds keep default debug signing for local testing.
+            // Installs side-by-side with the v1.0.0 release app (com.harvq.tndpc).
+            applicationIdSuffix = ".debug"
+            manifestPlaceholders["appName"] = "HarvQ Dev"
             isMinifyEnabled = false
         }
         release {
+            manifestPlaceholders["appName"] = "HarvQ"
             if (hasReleaseSigning) {
                 signingConfig = signingConfigs.getByName("release")
             }
