@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/api/api_client.dart';
 import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
+import '../notifications/push_opt_in_banner.dart';
 import 'admin_analytics_tab.dart';
 import 'admin_complaints_tab.dart';
 import 'admin_more_tabs.dart';
@@ -145,6 +146,7 @@ class _AdminOverviewTabState extends ConsumerState<_AdminOverviewTab> {
       child: ListView(
         padding: const EdgeInsets.all(16),
         children: [
+          const PushOptInBanner(),
           Text('Statewide Overview', style: Theme.of(context).textTheme.headlineMedium),
           const SizedBox(height: 12),
           if (_error != null) ...[

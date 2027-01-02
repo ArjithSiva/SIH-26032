@@ -10,6 +10,7 @@ import '../../core/theme/harvq_theme.dart';
 import '../../core/theme/harvq_widgets.dart';
 import '../calls/call_controller.dart';
 import '../calls/call_models.dart';
+import '../notifications/push_opt_in_banner.dart';
 import 'officer_more_tabs.dart';
 import 'officer_qr_scanner_screen.dart';
 import 'officer_queue_logic.dart';
@@ -279,6 +280,7 @@ class _OfficerShellScreenState extends ConsumerState<OfficerShellScreen> {
             child: ListView(
               padding: const EdgeInsets.all(16),
               children: [
+                const PushOptInBanner(),
                 Row(
                   children: [
                     Expanded(

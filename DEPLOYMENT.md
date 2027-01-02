@@ -1,8 +1,13 @@
 # Deployment Guide — HarvQ Procurement Queue System
 
-## Native Flutter Android App (v2.0.0 — In Progress on `feature/flutter-app`)
+## Native Flutter Android App (v2.0.0 — Release Ready on `feature/flutter-app`)
 - Package ID: `com.harvq.tndpc`, version `2.0.0` (`versionCode 20000`), `minSdk 24`.
-- **Upgrading from v1.0.0 TWA:** Browser/TWA logins and offline passes do not carry over into the native app; first launch prompts users to sign in once.
+- **Signed Release CI:** `.github/workflows/flutter-release.yml` (replaces removed Bubblewrap `android-release.yml`). Uses existing GitHub Secrets: `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` (plus optional `GOOGLE_SERVICES_JSON_BASE64` and `KIOSK_EXIT_PIN`).
+- **Cutover steps (run only after signed APK is tested & approved):**
+  1. Merge `feature/flutter-app` → `main`
+  2. `git tag v2.0.0 && git push origin v2.0.0` (publishes signed APK + SHA-256 + `HarvQ-latest.apk`)
+  3. Remove old TWA release(s): `gh release delete v1.0.0 --repo ArjithSiva/SIH-26032 --yes` (and any other `v1.0.x` releases)
+- **Upgrading from v1.0.x TWA:** Browser/TWA logins and offline passes do not carry over into the native app; first launch prompts users to sign in once.
 - **Release signing (strict):** Gradle fails if `mobile/android/key.properties` or env vars `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` are missing (never falls back to debug signing).
 - **FCM Push (Phase 6, ready & safe-disabled until configured):** App builds and runs cleanly with push disabled until Firebase secrets are added. Never commit `google-services.json` or Firebase service account JSON.
   - **Vercel Backend (`harvq-backend`):** Add `FIREBASE_SERVICE_ACCOUNT_JSON` (single-line JSON of the Firebase service account from Firebase Console → Project Settings → Service Accounts → Generate new private key).

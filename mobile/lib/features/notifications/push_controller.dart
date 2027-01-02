@@ -12,6 +12,16 @@ import '../../core/api/api_client.dart';
 import '../../core/auth/auth_controller.dart';
 import 'notification_router.dart';
 
+/// Top-level background FCM handler required by Android release AOT builds.
+@pragma('vm:entry-point')
+Future<void> harvqFirebaseBackgroundHandler(RemoteMessage message) async {
+  try {
+    if (Firebase.apps.isEmpty) {
+      await Firebase.initializeApp();
+    }
+  } catch (_) {}
+}
+
 enum PushAvailability {
   unknown,
   unavailable, // google-services.json not present in this build
@@ -101,6 +111,7 @@ class PushController extends StateNotifier<PushState> {
     }
 
     await _initLocalChannels();
+    FirebaseMessaging.onBackgroundMessage(harvqFirebaseBackgroundHandler);
 
     final messaging = FirebaseMessaging.instance;
     final perm = await Permission.notification.status;

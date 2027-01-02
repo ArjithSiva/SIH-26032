@@ -4,10 +4,10 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
-## Latest update (2027-01-02 — Native Flutter Android App, Phase 3)
-- Completed **Phase 3 (DPC Map with GPS, Centre Schedules, Camera Complaints, 6-step Registration with lease PDF upload, Agri AI 5 tabs)** in `mobile/` on branch `feature/flutter-app`.
-- Runtime permissions (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`, `CAMERA`, file picker) are requested **only** when the user taps the corresponding feature, with clean denial messaging and fallbacks.
-- `flutter analyze` 0 issues, `flutter test` 10/10 passing. Debug APK (`HarvQ Dev`, `com.harvq.tndpc.debug`) built automatically via `.github/workflows/flutter-debug.yml`.
+## Latest update (2027-01-02 — Native Flutter Android App, Phase 7 Prep)
+- Replaced Bubblewrap TWA (`android-twa/` and `.github/workflows/android-release.yml` removed) with native Flutter signed release workflow (`.github/workflows/flutter-release.yml`) for `com.harvq.tndpc` (`2.0.0`, `versionCode 20000`). Web/PWA stays 100% intact.
+- Added `mobile/android/app/proguard-rules.pro` (WebRTC, LiveKit, `flutter_local_notifications`, Firebase keep rules), `@pragma('vm:entry-point')` background FCM handler, and `PushOptInBanner` on Officer & Admin shells.
+- **Cutover pending owner approval:** Do not merge to `main`, tag `v2.0.0`, or delete `v1.0.x` releases until signed release APK is tested on device.
 - Started native Flutter Android app in `mobile/` (`com.harvq.tndpc`, `2.0.0+20000`, `minSdk 24`) on branch `feature/flutter-app` to replace the Bubblewrap TWA (`android-twa/` kept until Flutter APK builds and runs).
 - Option A theme (`HarvqTokens`), `google_fonts` (`Noto Sans` + `IBM Plex Mono`), `lucide_icons_flutter`, plough-Q logo, 23 synced locale files + `/api/i18n/translate` fallback, `flutter_secure_storage` JWT auth, `EtagPoller`, `SpeechSanitizer` PII filter + tests, and native Farmer / Officer / Staff login + Change Password screens.
 - Release builds fail loudly if signing credentials (`key.properties` or `ANDROID_KEYSTORE_*` env vars) are missing — never falls back to debug signing. IVR simulator remains web-only.

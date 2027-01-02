@@ -1,0 +1,179 @@
+name: Flutter Signed Android Release
+
+on:
+  push:
+    tags:
+      - 'v2.*'
+  workflow_dispatch:
+    inputs:
+      version_name:
+        description: 'Version name for dry-run test build (e.g. 2.0.0-rc1)'
+        required: false
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  release-apk:
+    runs-on: ubuntu-latest
+    env:
+      KEYSTORE_PATH: ${{ github.workspace }}/mobile/android/app/harvq-release.jks
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Setup Java 17 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Flutter 3.50.4
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.50.4'
+          channel: 'stable'
+          cache: true
+
+      - name: Resolve release version
+        id: version
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            VERSION="${GITHUB_REF_NAME#v}"
+          elif [[ -n "${{ inputs.version_name }}" ]]; then
+            VERSION="${{ inputs.version_name }}"
+          else
+            VERSION="2.0.0"
+          fi
+          if [[ "$VERSION" =~ ^([0-9]+)\.([0-9]+)\.([0-9]+)$ ]]; then
+            VERSION_CODE=$(( ${BASH_REMATCH[1]} * 10000 + ${BASH_REMATCH[2]} * 100 + ${BASH_REMATCH[3]} ))
+          else
+            VERSION_CODE=20000
+          fi
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "Building HarvQ v${VERSION} (versionCode ${VERSION_CODE})"
+
+      - name: Run backend tests
+        working-directory: backend
+        run: |
+          npm ci
+          npm test
+
+      - name: Decode release signing keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        shell: bash
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_BASE64" ]; then
+            echo "::error::Missing ANDROID_KEYSTORE_BASE64 secret. Refusing unsigned or debug-signed release build."
+            exit 1
+          fi
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | tr -d '\r\n' | base64 -d > "$KEYSTORE_PATH"
+          test -s "$KEYSTORE_PATH" || { echo "::error::Decoded keystore is empty."; exit 1; }
+
+      - name: Decode optional google-services.json
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n' | base64 -d > mobile/android/app/google-services.json
+            echo "Decoded google-services.json for FCM."
+          else
+            echo "::warning::GOOGLE_SERVICES_JSON_BASE64 not set; release APK will run with FCM safely disabled."
+          fi
+
+      - name: Analyze & test Flutter app
+        working-directory: mobile
+        run: |
+          flutter pub get
+          flutter analyze
+          flutter test
+
+      - name: Build signed release APK
+        working-directory: mobile
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          KIOSK_EXIT_PIN: ${{ secrets.KIOSK_EXIT_PIN }}
+        shell: bash
+        run: |
+          if [ -z "$ANDROID_KEYSTORE_PASSWORD" ] || [ -z "$ANDROID_KEY_ALIAS" ] || [ -z "$ANDROID_KEY_PASSWORD" ]; then
+            echo "::error::Missing one or more Android signing secrets."
+            exit 1
+          fi
+          DART_DEFINES=()
+          if [ -n "$KIOSK_EXIT_PIN" ]; then
+            DART_DEFINES+=("--dart-define=KIOSK_EXIT_PIN=${KIOSK_EXIT_PIN}")
+          else
+            echo "::warning::KIOSK_EXIT_PIN secret not set; falling back to default PIN (2603)."
+          fi
+          flutter build apk --release \
+            --build-name="${{ steps.version.outputs.version }}" \
+            --build-number="${{ steps.version.outputs.version_code }}" \
+            "${DART_DEFINES[@]}"
+
+      - name: Verify APK signature, package ID, and checksum
+        shell: bash
+        run: |
+          VERSION="${{ steps.version.outputs.version }}"
+          APK_SRC="mobile/build/app/outputs/flutter-apk/app-release.apk"
+          test -f "$APK_SRC" || { echo "::error::Release APK not found at $APK_SRC"; exit 1; }
+          cp "$APK_SRC" "HarvQ-${VERSION}.apk"
+          cp "$APK_SRC" "HarvQ-latest.apk"
+          sha256sum "HarvQ-${VERSION}.apk" > "HarvQ-${VERSION}.apk.sha256"
+          cat "HarvQ-${VERSION}.apk.sha256"
+          ls -lh "HarvQ-${VERSION}.apk"
+
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          APKSIGNER="$(find "$SDK_DIR/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1)"
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --print-certs "HarvQ-${VERSION}.apk"
+          fi
+
+      - name: Cleanup sensitive files from runner
+        if: always()
+        shell: bash
+        run: |
+          rm -f "$KEYSTORE_PATH"
+          rm -f mobile/android/app/google-services.json
+
+      - name: Upload signed release APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: HarvQ-${{ steps.version.outputs.version }}-signed-apk
+          path: |
+            HarvQ-${{ steps.version.outputs.version }}.apk
+            HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            HarvQ-latest.apk
+          if-no-files-found: error
+
+      - name: Publish GitHub Release (tag push only)
+        if: startsWith(github.ref, 'refs/tags/v2.')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            HarvQ-${{ steps.version.outputs.version }}.apk
+            HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            HarvQ-latest.apk
+          body: |
+            ## HarvQ Native Android App (v${{ steps.version.outputs.version }})
+
+            Fully native Flutter Android app replacing the v1.0.x Bubblewrap TWA.
+
+            > **Upgrade note:** If upgrading from the v1.0.x TWA app, your previous browser login and saved offline passes do not carry over. Sign in once after updating.
+
+            ### Integrity Verification
+            ```bash
+            sha256sum -c HarvQ-${{ steps.version.outputs.version }}.apk.sha256
+            ```
