@@ -1,5 +1,11 @@
 # Deployment Guide — HarvQ Procurement Queue System
 
+## Native Flutter Android App (v2.0.0 — In Progress on `feature/flutter-app`)
+- Package ID: `com.harvq.tndpc`, version `2.0.0` (`versionCode 20000`), `minSdk 24`.
+- **Upgrading from v1.0.0 TWA:** Browser/TWA logins and offline passes do not carry over into the native app; first launch prompts users to sign in once.
+- **Release signing (strict):** Gradle fails if `mobile/android/key.properties` or env vars `ANDROID_KEYSTORE_PATH`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` are missing (never falls back to debug signing).
+- **FCM Push (Phase 6, optional):** App builds and runs with push disabled until Firebase is configured. Never commit `google-services.json` or Firebase service account JSON. When ready, add `FIREBASE_SERVICE_ACCOUNT_JSON` to Vercel backend env (and `google-services.json` via CI secret or local gitignored file).
+
 ## Deploying the 2026-12-30 update (Farmer Read-Aloud)
 No new environment variables, no database migration, and **no Bubblewrap APK rebuild** are needed (TWA `com.harvq.tndpc` loads `https://harvq.vercel.app` directly via Custom Tabs with no extra permissions required).
 - Ensure `BHASHINI_USER_ID` and `BHASHINI_API_KEY` remain set on the backend project for server-side Tamil/regional TTS; otherwise clients automatically fall back to browser `speechSynthesis` (and show a plain message if unavailable).

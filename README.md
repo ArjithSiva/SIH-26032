@@ -4,6 +4,12 @@ Dual-channel procurement queue platform connecting Tamil Nadu farmers with **873
 
 > **Honest Demo Note:** OTP verification, DBT payments, and IVR telephony are intentionally simulated for SIH/hackathon evaluation (no paid telecom/payment gateway required).
 
+## Latest update (2027-01-02 — Native Flutter Android App, Phase 1)
+- Started native Flutter Android app in `mobile/` (`com.harvq.tndpc`, `2.0.0+20000`, `minSdk 24`) on branch `feature/flutter-app` to replace the Bubblewrap TWA (`android-twa/` kept until Flutter APK builds and runs).
+- Option A theme (`HarvqTokens`), `google_fonts` (`Noto Sans` + `IBM Plex Mono`), `lucide_icons_flutter`, plough-Q logo, 23 synced locale files + `/api/i18n/translate` fallback, `flutter_secure_storage` JWT auth, `EtagPoller`, `SpeechSanitizer` PII filter + tests, and native Farmer / Officer / Staff login + Change Password screens.
+- Release builds fail loudly if signing credentials (`key.properties` or `ANDROID_KEYSTORE_*` env vars) are missing — never falls back to debug signing. IVR simulator remains web-only.
+- See [`mobile/PARITY.md`](./mobile/PARITY.md) for the full screen/API parity checklist.
+
 ## Latest update (2026-12-30 — Farmer Read-Aloud)
 - Inline **Listen / Stop / Repeat** speaker controls (`SpeakButton.jsx`) added on farmer screens only: announcements, notifications (in Home and `NotificationBell`), active gate pass card on Home, booking cards in My Bookings, QR Gate Pass (replacing the old English-only readout), and live queue status on Track Booking.
 - Uses the user's chosen app language via existing Bhashini TTS (`POST /api/voice/tts`) with **client-side caching** (in-memory + bounded IndexedDB, 24h TTL — no WAV audio in Redis), browser `speechSynthesis` fallback, and a plain message if voice playback is unavailable.

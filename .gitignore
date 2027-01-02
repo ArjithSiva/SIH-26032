@@ -16,6 +16,9 @@ frontend/.env
 android-twa/app/build/
 android-twa/.gradle/
 android-twa/keystore.properties
+mobile/android/key.properties
+mobile/android/app/google-services.json
+*service-account*.json
 
 # Uploaded files (complaint photos) created at runtime
 backend/uploads/

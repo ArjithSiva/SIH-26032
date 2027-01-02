@@ -1,0 +1,34 @@
+name: harvq_mobile
+description: "HarvQ native Android app (TNCSC DPC Smart Procurement Queue System)."
+publish_to: 'none'
+version: 2.0.0+20000
+
+environment:
+  sdk: ^3.14.4
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.8.1
+  dio: ^5.8.0+1
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+  connectivity_plus: ^6.1.3
+  google_fonts: ^6.2.1
+  lucide_icons_flutter: ^3.0.4
+  flutter_animate: ^4.5.2
+  shimmer: ^3.0.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/logo/
+    - assets/locales/

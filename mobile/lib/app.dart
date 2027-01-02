@@ -1,0 +1,139 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+
+import 'core/auth/auth_controller.dart';
+import 'core/auth/auth_models.dart';
+import 'core/config/app_config.dart';
+import 'core/theme/harvq_theme.dart';
+import 'features/auth/change_password_screen.dart';
+import 'features/auth/farmer_login_screen.dart';
+import 'features/auth/officer_login_screen.dart';
+import 'features/auth/staff_login_screen.dart';
+import 'features/shell/role_placeholder_screen.dart';
+
+Page<void> _fastTransition(GoRouterState state, Widget child) {
+  return CustomTransitionPage<void>(
+    key: state.pageKey,
+    transitionDuration: const Duration(milliseconds: 170),
+    reverseTransitionDuration: const Duration(milliseconds: 140),
+    child: child,
+    transitionsBuilder: (context, animation, _, pageChild) {
+      if (MediaQuery.disableAnimationsOf(context)) return pageChild;
+      final curved = CurvedAnimation(parent: animation, curve: Curves.easeOutCubic);
+      return FadeTransition(
+        opacity: curved,
+        child: SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0.02, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: pageChild,
+        ),
+      );
+    },
+  );
+}
+
+final routerProvider = Provider<GoRouter>((ref) {
+  final auth = ref.watch(authControllerProvider);
+
+  String homeForRole(UserRole role) => switch (role) {
+        UserRole.farmer => '/farmer/home',
+        UserRole.officer => '/officer/dashboard',
+        UserRole.admin => '/admin',
+      };
+
+  return GoRouter(
+    initialLocation: '/farmer/login',
+    redirect: (context, state) {
+      if (!auth.initialized) return null;
+      final loc = state.matchedLocation;
+      final session = auth.session;
+
+      final isAuthRoute = loc == '/farmer/login' ||
+          loc == '/officer/login' ||
+          loc == '/staff/login';
+
+      if (session == null) {
+        return isAuthRoute ? null : '/farmer/login';
+      }
+
+      if (session.mustChangePassword && loc != '/change-password') {
+        return '/change-password';
+      }
+
+      if (isAuthRoute) {
+        return homeForRole(session.role);
+      }
+
+      return null;
+    },
+    routes: [
+      GoRoute(
+        path: '/farmer/login',
+        pageBuilder: (_, s) => _fastTransition(s, const FarmerLoginScreen()),
+      ),
+      GoRoute(
+        path: '/officer/login',
+        pageBuilder: (_, s) => _fastTransition(s, const OfficerLoginScreen()),
+      ),
+      GoRoute(
+        path: '/staff/login',
+        pageBuilder: (_, s) => _fastTransition(s, const StaffLoginScreen()),
+      ),
+      GoRoute(
+        path: '/change-password',
+        pageBuilder: (_, s) => _fastTransition(s, const ChangePasswordScreen()),
+      ),
+      GoRoute(
+        path: '/farmer/home',
+        pageBuilder: (_, s) => _fastTransition(
+          s,
+          const RolePlaceholderScreen(
+            expectedRole: UserRole.farmer,
+            nextPhaseNote:
+                'Phase 1 complete: secure sign-in, 23 languages, and Option A theme are live. Phase 2 adds Farmer Home, Book Slot, Offline QR Gate Pass, and Read-Aloud.',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/officer/dashboard',
+        pageBuilder: (_, s) => _fastTransition(
+          s,
+          const RolePlaceholderScreen(
+            expectedRole: UserRole.officer,
+            nextPhaseNote:
+                'Phase 1 complete: Officer sign-in and forced password change are live. Phase 4 adds live queue, native QR scanner, stock, walk-in, and LiveKit calls.',
+          ),
+        ),
+      ),
+      GoRoute(
+        path: '/admin',
+        pageBuilder: (_, s) => _fastTransition(
+          s,
+          const RolePlaceholderScreen(
+            expectedRole: UserRole.admin,
+            nextPhaseNote:
+                'Phase 1 complete: State Admin sign-in is live. Phase 5 adds all 11 admin tabs, fl_chart analytics, and CSV exports.',
+          ),
+        ),
+      ),
+    ],
+  );
+});
+
+class HarvqApp extends ConsumerWidget {
+  const HarvqApp({super.key});
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final router = ref.watch(routerProvider);
+    return MaterialApp.router(
+      title: AppConfig.appName,
+      debugShowCheckedModeBanner: false,
+      theme: buildHarvqTheme(),
+      routerConfig: router,
+    );
+  }
+}
